@@ -75,13 +75,12 @@ repositories {
 dependencies {
 
     implementation("io.dropwizard:dropwizard-core:$dropwizardVersion")
+    implementation("io.dropwizard:dropwizard-assets:$dropwizardVersion")
     // slf4j in governator was causing race condition with dropwizard start up code on initial get of logger
     implementation('com.netflix.governator:governator:1.17.13') {
         exclude group: 'org.slf4j', module: 'slf4j-api'
     }
     implementation 'com.google.inject:guice:7.0.0'
-    // note: exclude of org.glassfish.jersey.inject needed as it clashed with version in DropWizard causing a
-    // failure to load the DynamicServiceLocator in glassfish
 
     implementation 'com.github.cliftonlabs:json-simple:4.0.1',
             'commons-io:commons-io:2.22.0',
@@ -96,11 +95,16 @@ dependencies {
             "com.fasterxml.jackson.module:jackson-module-blackbird:$jacksonVersion",
             "com.fasterxml.jackson.dataformat:jackson-dataformat-csv:$jacksonVersion",
             "com.fasterxml.jackson.dataformat:jackson-dataformat-xml:$jacksonVersion"
-    implementation('com.smoketurner:dropwizard-swagger:4.0.5-1') {
-        exclude group: 'org.glassfish.jersey.containers', module: 'jersey-container-servlet-core'
-        exclude group: 'org.glassfish.jersey.core', module: 'jersey-server'
-        exclude group: 'org.glassfish.jersey.core', module: 'jersey-common'
-    }
+
+    // NO LONGER MAINTAINED
+//    implementation('com.smoketurner:dropwizard-swagger:4.0.5-1') {
+//        exclude group: 'org.glassfish.jersey.containers', module: 'jersey-container-servlet-core'
+//        exclude group: 'org.glassfish.jersey.core', module: 'jersey-server'
+//        exclude group: 'org.glassfish.jersey.core', module: 'jersey-common'
+//    }
+
+    implementation("io.swagger.core.v3:swagger-annotations:3.0.0")
+
     implementation 'org.reflections:reflections:0.10.2'
     implementation('com.google.auto.service:auto-service:1.1.1')
 

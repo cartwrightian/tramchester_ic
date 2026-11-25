@@ -9,7 +9,6 @@ import com.tramchester.domain.time.TramDuration;
 import com.tramchester.geo.BoundingBox;
 import com.tramchester.geo.MarginInMeters;
 import io.dropwizard.core.Configuration;
-import io.federecio.dropwizard.swagger.SwaggerBundleConfiguration;
 import tech.units.indriya.ComparableQuantity;
 import tech.units.indriya.quantity.Quantities;
 
@@ -96,7 +95,8 @@ public abstract class TramchesterConfig extends Configuration implements HasRemo
     // maximum length of a journey in minutes
     public abstract int getMaxJourneyDuration();
 
-    public abstract SwaggerBundleConfiguration getSwagger();
+    // this solution was no longer maintained
+//    public abstract SwaggerBundleConfiguration getSwagger();
 
     // number of days before data expiry to start warning
     public abstract int getDataExpiryThreshold();

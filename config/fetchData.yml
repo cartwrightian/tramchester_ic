@@ -16,9 +16,9 @@ planningEnabled: false
 
 %[shared/infra.yml]
 
-swagger:
-  resourcePackage: com.tramchester.resources
-  title: tramchester
+#swagger:
+#  resourcePackage: com.tramchester.resources
+#  title: tramchester
 
 logging:
   level: INFO

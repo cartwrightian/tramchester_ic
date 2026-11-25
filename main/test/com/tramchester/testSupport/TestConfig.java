@@ -9,7 +9,6 @@ import io.dropwizard.core.server.DefaultServerFactory;
 import io.dropwizard.core.server.ServerFactory;
 import io.dropwizard.jetty.GzipHandlerFactory;
 import io.dropwizard.util.DataSize;
-import io.federecio.dropwizard.swagger.SwaggerBundleConfiguration;
 import jakarta.validation.Valid;
 
 import java.nio.file.Path;
@@ -163,12 +162,12 @@ public abstract class TestConfig extends AppConfiguration {
         return true;
     }
 
-    @Override
-    public SwaggerBundleConfiguration getSwagger() {
-        SwaggerBundleConfiguration bundleConfiguration = new SwaggerBundleConfiguration();
-        bundleConfiguration.setResourcePackage("com.tramchester.resources");
-        return bundleConfiguration;
-    }
+//    @Override
+//    public SwaggerBundleConfiguration getSwagger() {
+//        SwaggerBundleConfiguration bundleConfiguration = new SwaggerBundleConfiguration();
+//        bundleConfiguration.setResourcePackage("com.tramchester.resources");
+//        return bundleConfiguration;
+//    }
 
     @Override
     public int getDataExpiryThreshold() { return 3; }

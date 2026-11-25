@@ -31,8 +31,6 @@ import io.dropwizard.jersey.setup.JerseyEnvironment;
 import io.dropwizard.jetty.MutableServletContextHandler;
 import io.dropwizard.lifecycle.setup.ScheduledExecutorServiceBuilder;
 import io.dropwizard.metrics.servlets.HealthCheckServlet;
-import io.federecio.dropwizard.swagger.SwaggerBundle;
-import io.federecio.dropwizard.swagger.SwaggerBundleConfiguration;
 import jakarta.servlet.DispatcherType;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringSubstitutor;
@@ -139,20 +137,20 @@ public class App extends Application<AppConfiguration>  {
         AssetsBundle appBundle = new AssetsBundle("/app", "/app", "index.html", "app");
         bootstrap.addBundle(appBundle);
 
+        // Previous swagger solution no longer support
         // api/swagger.json and api/swagger
-        bootstrap.addBundle(new SwaggerBundle<>() {
-            @Override
-            protected SwaggerBundleConfiguration getSwaggerBundleConfiguration(AppConfiguration configuration) {
-                final SwaggerBundleConfiguration bundleConfiguration = configuration.getSwagger();
-                bundleConfiguration.setVersion(getBuildNumber());
-                return bundleConfiguration;
-            }
-        });
-
-        // find me at https://www.tramchester.com/api/swagger
-        logger.info("Add asset bundle for swagger-ui");
-        bootstrap.addBundle(new AssetsBundle("/assets/swagger-ui", "/swagger-ui"));
-        logger.info("init bootstrap finished");
+//        bootstrap.addBundle(new SwaggerBundle<>() {
+//            @Override
+//            protected SwaggerBundleConfiguration getSwaggerBundleConfiguration(AppConfiguration configuration) {
+//                final SwaggerBundleConfiguration bundleConfiguration = configuration.getSwagger();
+//                bundleConfiguration.setVersion(getBuildNumber());
+//                return bundleConfiguration;
+//            }
+//        });
+//        // find me at https://www.tramchester.com/api/swagger
+//        logger.info("Add asset bundle for swagger-ui");
+//        bootstrap.addBundle(new AssetsBundle("/assets/swagger-ui", "/swagger-ui"));
+//        logger.info("init bootstrap finished");
     }
 
 

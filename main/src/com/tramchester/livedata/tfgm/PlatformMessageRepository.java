@@ -23,7 +23,6 @@ import com.tramchester.metrics.RegistersMetrics;
 import com.tramchester.repository.ReportsCacheStats;
 import jakarta.inject.Inject;
 import org.apache.commons.lang3.tuple.Pair;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -230,8 +229,8 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
         return (int) messageCache.estimatedSize();
     }
 
-    private Optional<PlatformMessage> messagesFor(IdFor<Platform> platformId) {
-        @Nullable PlatformMessage ifPresent = messageCache.getIfPresent(platformId);
+    private Optional<PlatformMessage> messagesFor(final IdFor<Platform> platformId) {
+        PlatformMessage ifPresent = messageCache.getIfPresent(platformId);
 
         if (ifPresent==null) {
             return Optional.empty();

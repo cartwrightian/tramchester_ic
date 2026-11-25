@@ -18,6 +18,6 @@ secureHost: tramchester.com
 redirectToSecure: true
 staticAssetCacheTimeSeconds: 300
 
-swagger:
-  resourcePackage: com.tramchester.resources
-  title: tramchester
+#swagger:
+#  resourcePackage: com.tramchester.resources
+#  title: tramchester

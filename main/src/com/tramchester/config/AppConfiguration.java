@@ -3,7 +3,6 @@ package com.tramchester.config;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.geo.BoundingBox;
-import io.federecio.dropwizard.swagger.SwaggerBundleConfiguration;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -56,9 +55,6 @@ public class AppConfiguration extends TramchesterConfig {
 
     @NotNull
     private Integer recentStopsToShow;
-
-    @Valid
-    private SwaggerBundleConfiguration swagger;
 
     private Integer dataExpiryThreshold;
     
@@ -176,12 +172,6 @@ public class AppConfiguration extends TramchesterConfig {
     @Override
     public int getRecentStopsToShow() {
         return recentStopsToShow;
-    }
-
-    @JsonProperty("swagger")
-    @Override
-    public SwaggerBundleConfiguration getSwagger() {
-        return swagger;
     }
 
     @JsonProperty("dataExpiryThreshold")
