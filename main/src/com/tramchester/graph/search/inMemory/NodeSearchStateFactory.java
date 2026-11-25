@@ -14,12 +14,12 @@ public class NodeSearchStateFactory<T> {
         this.comparison = comparison;
     }
 
-    public NodeSearchState<T> createNodeSearchState(SearchStateKey stateKey, TramDuration tramDuration,
-                                                 GraphPathInMemory path, boolean towardsDest, T metric) {
+    public NodeSearchState<T> createNodeSearchState(final SearchStateKey stateKey, final TramDuration tramDuration,
+                                                    final GraphPathInMemory path, final boolean towardsDest, final T metric) {
         return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, metric, comparison);
     }
 
-    public NodeSearchState<T> createInitialState(SearchStateKey stateKey, GraphPathInMemory pathToHere, T metric) {
+    public NodeSearchState<T> createInitialState(final SearchStateKey stateKey, final GraphPathInMemory pathToHere, final T metric) {
         return NodeSearchState.createInitialState(stateKey, pathToHere, metric, comparison);
     }
 }
