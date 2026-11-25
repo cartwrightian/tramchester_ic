@@ -65,14 +65,14 @@ public class FindPathsForJourney {
 
         final SearchStateKey stateKey = SearchStateKey.create(initialPath, startNode.getId());
 
-        final NodeSearchState initial = nodeSearchStateFactory.createInitialState(stateKey, initialPath, 0L);
+        final NodeSearchState<Long> initial = nodeSearchStateFactory.createInitialState(stateKey, initialPath, 0L);
 
-        final PathSearchState searchState = new PathSearchState(stateKey, numberJourneys, pathRequest, initial);
+        final PathSearchState<Long> searchState = new PathSearchState<>(stateKey, numberJourneys, pathRequest, initial);
         searchState.setJourneyState(stateKey, journeyState);
 
         // TODO ideally want yield/stream here
         while (searchState.continueSearch() && running.isRunning()) {
-            final NodeSearchState nodeSearchState = searchState.getNext();
+            final NodeSearchState<Long> nodeSearchState = searchState.getNext();
             visitNodeOnPath(nodeSearchState, searchState);
         }
 
@@ -83,7 +83,7 @@ public class FindPathsForJourney {
         return results.stream().map(item -> item);
     }
 
-    private void visitNodeOnPath(final NodeSearchState nodeSearchState, final PathSearchState searchState) {
+    private void visitNodeOnPath(final NodeSearchState<Long> nodeSearchState, final PathSearchState<Long> searchState) {
 
         final boolean debugEnabled = logger.isDebugEnabled();
 
@@ -127,11 +127,11 @@ public class FindPathsForJourney {
         expandRelationshipsForNode(searchState, graphStateForChildren, outgoing, currentCostToNode, pathToCurrentNode);
     }
 
-    private void expandRelationshipsForNode(final PathSearchState searchState, final JourneyState journeyStateForChildren,
+    private void expandRelationshipsForNode(final PathSearchState<Long> searchState, final JourneyState journeyStateForChildren,
                                             final Stream<GraphRelationship> outgoing,
                                             final TramDuration costToParentNode, final GraphPathInMemory pathToParentNode) {
-        final List<NodeSearchState> updatedNodes = new LinkedList<>();
-        final List<NodeSearchState> notVisitedYet = new LinkedList<>();
+        final List<NodeSearchState<Long>> updatedNodes = new LinkedList<>();
+        final List<NodeSearchState<Long>> notVisitedYet = new LinkedList<>();
 
         outgoing.forEach(graphRelationship -> {
             final GraphNodeId endNodeId = graphRelationship.getEndNodeId(txn);
@@ -151,7 +151,7 @@ public class FindPathsForJourney {
 
             // prioritise those Towards Dest
             final boolean towardsDest = evaluator.matchesDestination(endNodeId);
-            final NodeSearchState nextSearchNodeState = nodeSearchStateFactory.createNodeSearchState(endStateKey, newCost,
+            final NodeSearchState<Long> nextSearchNodeState = nodeSearchStateFactory.createNodeSearchState(endStateKey, newCost,
                     continuePath, towardsDest, newCost.toSeconds());
 
             if (alreadySeen) {

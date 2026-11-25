@@ -10,11 +10,11 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
-public class PathSearchState {
+public class PathSearchState<M> {
     private static final Logger logger = LoggerFactory.getLogger(PathSearchState.class);
 
     // remaining working
-    private final PriorityQueue<NodeSearchState> nodeQueue;
+    private final PriorityQueue<NodeSearchState<M>> nodeQueue;
     // state
     private final Map<SearchStateKey, TramDuration> currentCost;
     private final Map<SearchStateKey, JourneyState> journeyStates;
@@ -23,12 +23,12 @@ public class PathSearchState {
     private final long numberJourneys;
     private final PathRequest diagnostics;
 
-    PathSearchState(final SearchStateKey searchStateKey, final long numberJourneys, final PathRequest diagnostics, final NodeSearchState initial) {
+    PathSearchState(final SearchStateKey searchStateKey, final long numberJourneys, final PathRequest diagnostics,
+                    final NodeSearchState<M> initial) {
         this.numberJourneys = numberJourneys;
         this.diagnostics = diagnostics;
         nodeQueue = new PriorityQueue<>();
 
-        //nodeQueue.add(NodeSearchState.createInitialState(searchStateKey, pathToHere));
         nodeQueue.add(initial);
 
         currentCost = new HashMap<>();
@@ -45,7 +45,7 @@ public class PathSearchState {
         foundPaths.clear();
     }
 
-    public NodeSearchState getNext() {
+    public NodeSearchState<M> getNext() {
         return nodeQueue.poll();
     }
 
@@ -66,7 +66,7 @@ public class PathSearchState {
         }
     }
 
-    void updateCostAndUpdateQueue(final NodeSearchState update) {
+    void updateCostAndUpdateQueue(final NodeSearchState<M> update) {
         synchronized (nodeQueue) {
             // clunky, relies on NodeSearchState defining equals to be on NodeId only
             if (nodeQueue.contains(update)) {
@@ -81,7 +81,7 @@ public class PathSearchState {
         }
     }
 
-    void addCostAndQueue(final NodeSearchState update) {
+    void addCostAndQueue(final NodeSearchState<M> update) {
         synchronized (nodeQueue) {
             if (nodeQueue.contains(update)) {
                 String message = "Already in queue " + update.getStateKey();

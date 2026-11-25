@@ -38,7 +38,7 @@ public class NodeSearchState<T> implements Comparable<NodeSearchState<T>> {
     }
 
     @Override
-    public int compareTo(final @NonNull NodeSearchState other) {
+    public int compareTo(final @NonNull NodeSearchState<T> other) {
         if (towardsDest && other.towardsDest) {
             // shortest path here
             return compareWith(this, other);
@@ -64,13 +64,15 @@ public class NodeSearchState<T> implements Comparable<NodeSearchState<T>> {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        NodeSearchState<T> nodeSearchState = (NodeSearchState) o;
-        return Objects.equals(stateKey, nodeSearchState.stateKey);
+        NodeSearchState<?> that = (NodeSearchState<?>) o;
+        return towardsDest == that.towardsDest && Objects.equals(stateKey, that.stateKey)
+                && Objects.equals(duration, that.duration) && Objects.equals(pathToHere, that.pathToHere)
+                && Objects.equals(metric, that.metric) && Objects.equals(comparison, that.comparison);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(stateKey);
+        return Objects.hash(stateKey, duration, pathToHere, towardsDest, metric, comparison);
     }
 
     public GraphPathInMemory getPathToHere() {
@@ -83,6 +85,9 @@ public class NodeSearchState<T> implements Comparable<NodeSearchState<T>> {
                 "stateKey=" + stateKey +
                 ", duration=" + duration +
                 ", pathToHere=" + pathToHere +
+                ", towardsDest=" + towardsDest +
+                ", metric=" + metric +
+                ", comparison=" + comparison +
                 '}';
     }
 
@@ -90,7 +95,4 @@ public class NodeSearchState<T> implements Comparable<NodeSearchState<T>> {
         return duration;
     }
 
-//    public boolean getTowardsDest() {
-//        return towardsDest;
-//    }
 }
