@@ -21,6 +21,7 @@ import com.tramchester.geo.StationsBoxSimpleGrid;
 import com.tramchester.graph.core.*;
 import com.tramchester.graph.search.diagnostics.CreateJourneyDiagnostics;
 import com.tramchester.graph.search.diagnostics.ServiceReasons;
+import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
 import com.tramchester.graph.search.stateMachine.TowardsDestination;
 import com.tramchester.metrics.CacheMetrics;
 import com.tramchester.repository.*;
@@ -127,7 +128,8 @@ public abstract class RouteCalculatorSupport {
     public Stream<TimedPath> findShortestPath(final GraphTransaction txn, final ServiceReasons reasons, final PathRequest pathRequest,
                                               final PreviousVisits previousSuccessfulVisit, final ArrivalHandler arrivalHandler,
                                               final Running running, final TramNetworkTraverserFactory traverserFactory,
-                                              final TowardsDestination towardsDestination, InterchangeGraphNodeLookup interchangeLookup) {
+                                              final TowardsDestination towardsDestination, InterchangeGraphNodeLookup interchangeLookup,
+                                              NodeSearchStateFactory<?> nodeSearchStateFactory) {
         if (!txn.isImmutable()) {
             throw new RuntimeException("Not an immutable transaction");
         }
@@ -143,7 +145,7 @@ public abstract class RouteCalculatorSupport {
         final TramNetworkTraverser tramNetworkTraverser = traverserFactory.get(txn);
 
         final Stream<GraphPath> paths = tramNetworkTraverser.findPaths(pathRequest, previousSuccessfulVisit, reasons,
-                arrivalHandler, towardsDestination, running, interchangeLookup);
+                arrivalHandler, towardsDestination, running, interchangeLookup, nodeSearchStateFactory);
 
         logger.info("Arrivals " + arrivalHandler);
 
@@ -271,8 +273,6 @@ public abstract class RouteCalculatorSupport {
             return Stream.empty();
         }
 
-        //final ImmutableEnumSet<TransportMode> requestedModes = journeyRequest.getRequestedModes();
-
         final Set<GraphNodeId> destinationNodeIds = Collections.singleton(endNode.getId());
         final TramDate tramDate = journeyRequest.getDate();
 
@@ -305,6 +305,8 @@ public abstract class RouteCalculatorSupport {
 
         final TramNetworkTraverserFactory traverserFactory = getTraverserFactory(destinations, destinationNodeIds);
 
+        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
+
         final Stream<Journey> results = numChangesRange(journeyRequest, possibleMinNumChanges).
                 flatMap(actualNumChanges ->
                         queryTimes.stream().map(actualQueryTime -> createPathRequest(journeyRequest, startNode, actualQueryTime,
@@ -313,7 +315,7 @@ public abstract class RouteCalculatorSupport {
                                 createServiceReasons(journeyRequest, pathRequest),
                                 pathRequest,
                                 createPreviousVisits(journeyRequest),
-                                arrivalHandler, running, traverserFactory, towardsDestination, interchangeLookup)).
+                                arrivalHandler, running, traverserFactory, towardsDestination, interchangeLookup, nodeSearchStateFactory)).
                         map(path -> createJourney(journeyRequest, path, towardsDestination, journeyIndex, txn)).
                         filter(journey -> validJourney(journey,journeyRequest));
 
@@ -365,8 +367,11 @@ public abstract class RouteCalculatorSupport {
 
         TramNetworkTraverserFactory traverserFactory = getTraverserFactory(destinations, destinationNodeIds);
 
+        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
+
         final Stream<Journey> results = findShortestPath(txn.asImmutable(), serviceReasons, singlePathRequest,
-                        createPreviousVisits(journeyRequest), lowestCostSeen, running, traverserFactory, towardsDestination, interchangeLookup).
+                        createPreviousVisits(journeyRequest), lowestCostSeen, running, traverserFactory, towardsDestination, interchangeLookup,
+                                    nodeSearchStateFactory).
                 map(path -> createJourney(journeyRequest, path, towardsDestination, journeyIndex, txn)).
                 filter(journey -> validJourney(journey, journeyRequest));
 

@@ -1,10 +1,15 @@
 package com.tramchester.graph.search.inMemory;
 
+import com.tramchester.domain.places.Location;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
 import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
+import com.tramchester.mappers.Geography;
+import com.tramchester.repository.LocationRepository;
+import tech.units.indriya.ComparableQuantity;
 
+import javax.measure.quantity.Length;
 import java.util.function.BiFunction;
 
 public interface NodeSearchStateFactory<T> {
@@ -28,7 +33,35 @@ public interface NodeSearchStateFactory<T> {
         public NodeSearchState<Long> createInitialState(SearchStateKey stateKey, GraphPathInMemory pathToHere) {
             return NodeSearchState.createInitialState(stateKey, pathToHere, 0L, Long::compare);
         }
+    }
 
+    class SearchStateDistanceFactory implements NodeSearchStateFactory<ComparableQuantity<Length>> {
+
+        private final Geography geography;
+        private final LocationRepository locationRepository;
+        private final Location<?> destination;
+        private final ComparableQuantity<Length> initial;
+
+        public SearchStateDistanceFactory(Geography geography, LocationRepository locationRepository, Location<?> start, Location<?> destination) {
+            this.geography = geography;
+            this.locationRepository = locationRepository;
+            this.destination = destination;
+            initial = geography.getDistanceBetweenInMeters(start, destination);
+        }
+
+        @Override
+        public NodeSearchState<ComparableQuantity<Length>> createNodeSearchState(SearchStateKey stateKey, TramDuration tramDuration, GraphPathInMemory path,
+                                                           boolean towardsDest, JourneyState journeyState) {
+            final Location<?> currentLocation = locationRepository.getLocation(journeyState.approxPosition());
+            final ComparableQuantity<Length> distance = geography.getDistanceBetweenInMeters(destination, currentLocation);
+
+            return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, distance, Comparable::compareTo);
+        }
+
+        @Override
+        public NodeSearchState<ComparableQuantity<Length>> createInitialState(SearchStateKey stateKey, GraphPathInMemory pathToHere) {
+            return NodeSearchState.createInitialState(stateKey, pathToHere, initial, Comparable::compareTo);
+        }
     }
 
     class GenericSearchStateFactory<T>  implements NodeSearchStateFactory<T> {

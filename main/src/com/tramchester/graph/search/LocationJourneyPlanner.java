@@ -166,7 +166,8 @@ public class LocationJourneyPlanner {
         return journeys;
     }
 
-    private Stream<Journey> quickestRouteWalkAtStartAndEnd(final TramRouteCalculator calculator, final MutableGraphTransaction txn, final Location<?> start, final Location<?> dest,
+    private Stream<Journey> quickestRouteWalkAtStartAndEnd(final TramRouteCalculator calculator, final MutableGraphTransaction txn,
+                                                           final Location<?> start, final Location<?> dest,
                                                            final JourneyRequest journeyRequest) {
         logger.info(format("Finding shortest path for %s --> %s on %s", start, dest, journeyRequest));
 

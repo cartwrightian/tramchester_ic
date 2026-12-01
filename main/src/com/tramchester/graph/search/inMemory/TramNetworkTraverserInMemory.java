@@ -31,7 +31,8 @@ public class TramNetworkTraverserInMemory implements TramNetworkTraverser {
     @Override
     public Stream<GraphPath> findPaths(final PathRequest pathRequest, final PreviousVisits previousVisits, final ServiceReasons reasons,
                                        final ArrivalHandler arrivalHandler, final TowardsDestination towardsDestination,
-                                       final Running running, InterchangeGraphNodeLookup interchangeLookup) {
+                                       final Running running, InterchangeGraphNodeLookup interchangeLookup,
+                                       NodeSearchStateFactory<?> nodeSearchStateFactory) {
 
         final StateBuilderParameters builderParameters = new StateBuilderParameters(pathRequest.getQueryDate(), pathRequest.getActualQueryTime(),
                 towardsDestination, config, pathRequest.getRequestedModes());
@@ -44,8 +45,6 @@ public class TramNetworkTraverserInMemory implements TramNetworkTraverser {
                 startNodeId, txn, running);
 
         final TraversalStateFactory traversalStateFactory = new TraversalStateFactory(builderParameters);
-
-        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
 
         final FindPathsForJourney<?> searchAlgo = new FindPathsForJourney<>(txn, startNode, config, tramRouteEvaluator,
                 traversalStateFactory, pathRequest.getMaxNumberJourneys(), interchangeLookup, nodeSearchStateFactory);
