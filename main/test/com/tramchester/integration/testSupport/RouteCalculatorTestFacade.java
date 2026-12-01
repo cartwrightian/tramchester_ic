@@ -14,7 +14,8 @@ import com.tramchester.graph.core.GraphTransaction;
 import com.tramchester.graph.search.RouteCalculatorArriveBy;
 import com.tramchester.graph.search.TramRouteCalculator;
 import com.tramchester.graph.search.diagnostics.DiagnosticsToGraphViz;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.repository.StationGroupsRepository;
 import com.tramchester.repository.StationRepository;
 import com.tramchester.testSupport.reference.FakeStation;
@@ -42,14 +43,17 @@ public class RouteCalculatorTestFacade {
     private final GraphTransaction txn;
     private final StationGroupsRepository stationGroupsRepository;
     private final DiagnosticsToGraphViz diagnosticsToGraphViz;
+    private final SearchStateFactoryProvider searchStateFactoryProvider;
 
     public  RouteCalculatorTestFacade(ComponentContainer componentContainer, GraphTransaction txn) {
         this.routeCalculator = componentContainer.get(TramRouteCalculator.class);
         this.arriveByRouteCalculator = componentContainer.get(RouteCalculatorArriveBy.class);
         this.stationRepository = componentContainer.get(StationRepository.class);
         this.stationGroupsRepository = componentContainer.get(StationGroupsRepository.class);
-        this.txn = txn;
         this.diagnosticsToGraphViz = componentContainer.get(DiagnosticsToGraphViz.class);
+        this.searchStateFactoryProvider = componentContainer.get(SearchStateFactoryProvider.class);
+
+        this.txn = txn;
     }
 
     public List<Journey> calculateRouteAsList(FakeStation start, FakeStation end, JourneyRequest journeyRequest) {
@@ -72,7 +76,7 @@ public class RouteCalculatorTestFacade {
         final TramRouteCalculator calculator = request.getArriveBy() ? arriveByRouteCalculator : routeCalculator;
         final Running running = new TimesOutRunner(Duration.ofSeconds(30));
 
-        final NodeSearchStateFactory<?> searchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+        final NodeSearchStateFactory<?> searchStateFactory = searchStateFactoryProvider.getFactory();
 
         return calculator.calculateRoute(txn, start, dest, request, running, searchStateFactory);
     }

@@ -12,6 +12,7 @@ import com.tramchester.graph.core.GraphDatabase;
 import com.tramchester.graph.core.GraphNodeId;
 import com.tramchester.graph.search.*;
 import com.tramchester.graph.search.diagnostics.CreateJourneyDiagnostics;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.metrics.CacheMetrics;
 import com.tramchester.repository.*;
 import jakarta.inject.Inject;
@@ -28,10 +29,12 @@ public class RouteCalculatorForBoxesInMemory extends RouteCalculatorForBoxes {
                                            BetweenRoutesCostRepository routeToRouteCosts, ClosedStationsRepository closedStationsRepository,
                                            RunningRoutesAndServices runningRoutesAndService, RouteCostCalculator routeCostCalculator,
                                            CreateJourneyDiagnostics failedJourneyDiagnostics, NumberOfNodesAndRelationshipsRepository countsNodes,
-                                           InterchangeRepository interchangeRepository, CacheMetrics cacheMetrics, CreateQueryTimes createQueryTimes) {
+                                           InterchangeRepository interchangeRepository, CacheMetrics cacheMetrics, CreateQueryTimes createQueryTimes,
+                                           SearchStateFactoryProvider searchStateFactoryProvider) {
         super(config, transportData, graphDatabaseService, pathToStages, providesNow, mapPathToLocations, routeToRouteCosts,
                 closedStationsRepository, runningRoutesAndService, routeCostCalculator,
-                failedJourneyDiagnostics, countsNodes, interchangeRepository, cacheMetrics, createQueryTimes);
+                failedJourneyDiagnostics, countsNodes, interchangeRepository, cacheMetrics, createQueryTimes,
+                searchStateFactoryProvider);
     }
 
     @Override

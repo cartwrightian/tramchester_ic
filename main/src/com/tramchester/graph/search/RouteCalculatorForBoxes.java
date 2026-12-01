@@ -23,10 +23,13 @@ import com.tramchester.graph.core.GraphNodeId;
 import com.tramchester.graph.core.GraphTransaction;
 import com.tramchester.graph.search.diagnostics.CreateJourneyDiagnostics;
 import com.tramchester.graph.search.diagnostics.ServiceReasons;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.stateMachine.TowardsDestination;
 import com.tramchester.metrics.CacheMetrics;
-import com.tramchester.repository.*;
+import com.tramchester.repository.ClosedStationsRepository;
+import com.tramchester.repository.InterchangeRepository;
+import com.tramchester.repository.RunningRoutesAndServices;
+import com.tramchester.repository.TransportData;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,12 +60,12 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
                                    RunningRoutesAndServices runningRoutesAndService, @SuppressWarnings("unused") RouteCostCalculator routeCostCalculator,
                                    CreateJourneyDiagnostics failedJourneyDiagnostics,
                                    NumberOfNodesAndRelationshipsRepository countsNodes, InterchangeRepository interchangeRepository,
-                                   CacheMetrics cacheMetrics, CreateQueryTimes createQueryTimes) {
+                                   CacheMetrics cacheMetrics, CreateQueryTimes createQueryTimes, SearchStateFactoryProvider searchStateFactoryProvider) {
         super(pathToStages, graphDatabaseService,
                 providesNow, mapPathToLocations,
                 transportData, config, routeToRouteCosts, failedJourneyDiagnostics,
                 countsNodes, closedStationsRepository, cacheMetrics,
-                interchangeRepository, createQueryTimes, runningRoutesAndService);
+                interchangeRepository, createQueryTimes, runningRoutesAndService, searchStateFactoryProvider);
         this.config = config;
         this.graphDatabaseService = graphDatabaseService;
         this.closedStationsRepository = closedStationsRepository;
@@ -155,10 +158,6 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
         });
 
         return result.setStream(stream);
-    }
-
-    private NodeSearchStateFactory<?> getNodeSearchStateFactory() {
-        return NodeSearchStateFactory.getNodeSearchStateFactory();
     }
 
     private static void scheduleLogging(final Running results, final ServiceReasons serviceReasons) {

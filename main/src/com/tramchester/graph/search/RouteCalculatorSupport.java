@@ -21,7 +21,8 @@ import com.tramchester.geo.StationsBoxSimpleGrid;
 import com.tramchester.graph.core.*;
 import com.tramchester.graph.search.diagnostics.CreateJourneyDiagnostics;
 import com.tramchester.graph.search.diagnostics.ServiceReasons;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.stateMachine.TowardsDestination;
 import com.tramchester.metrics.CacheMetrics;
 import com.tramchester.repository.*;
@@ -56,6 +57,7 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
     private final CreateJourneyDiagnostics failedJourneyDiagnostics;
     private final boolean fullLogging; // turn down logging for grid searches
     private final NumberOfNodesAndRelationshipsRepository countsNodes;
+    private final SearchStateFactoryProvider searchStateFactoryProvider;
 
     protected RouteCalculatorSupport(PathToStages pathToStages,
                                      GraphDatabase graphDatabaseService,
@@ -64,7 +66,9 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
                                      BetweenRoutesCostRepository routeToRouteCosts,
                                      CreateJourneyDiagnostics failedJourneyDiagnostics,
                                      NumberOfNodesAndRelationshipsRepository countsNodes, ClosedStationsRepository closedStationsRepository,
-                                     CacheMetrics cacheMetrics, InterchangeRepository interchangeRepository, CreateQueryTimes createQueryTimes, RunningRoutesAndServices runningRoutesAndServices) {
+                                     CacheMetrics cacheMetrics, InterchangeRepository interchangeRepository,
+                                     CreateQueryTimes createQueryTimes, RunningRoutesAndServices runningRoutesAndServices,
+                                     SearchStateFactoryProvider searchStateFactoryProvider) {
         this.pathToStages = pathToStages;
         this.graphDatabaseService = graphDatabaseService;
         this.providesNow = providesNow;
@@ -72,6 +76,7 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
         this.stationRepository = stationRepository;
         this.routeToRouteCosts = routeToRouteCosts;
         this.failedJourneyDiagnostics = failedJourneyDiagnostics;
+        this.searchStateFactoryProvider = searchStateFactoryProvider;
         this.fullLogging = this instanceof RouteCalculatorForBoxes;
         this.countsNodes = countsNodes;
         this.config = config;
@@ -214,6 +219,11 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
             logger.warn("Caching is disabled");
         }
         return new PreviousVisits(cacheDisabled, countsNodes);
+    }
+
+
+    protected NodeSearchStateFactory<?> getNodeSearchStateFactory() {
+        return searchStateFactoryProvider.getFactory();
     }
 
     @NotNull

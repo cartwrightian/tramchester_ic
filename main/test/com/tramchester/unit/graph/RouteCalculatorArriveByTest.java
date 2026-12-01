@@ -16,7 +16,8 @@ import com.tramchester.graph.RouteCostCalculator;
 import com.tramchester.graph.core.GraphTransaction;
 import com.tramchester.graph.search.RouteCalculatorArriveBy;
 import com.tramchester.graph.search.TramRouteCalculator;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.reference.TramStations;
 import org.easymock.EasyMock;
@@ -68,7 +69,7 @@ class RouteCalculatorArriveByTest extends EasyMockSupport {
 
         JourneyRequest.MaxNumberOfChanges maxChanges = JourneyRequest.MaxNumberOfChanges.of(2);
 
-        NodeSearchStateFactory<?> searchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+        NodeSearchStateFactory<?> searchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
 
         JourneyRequest updatedWithComputedDepartTime = new JourneyRequest(localDate, requiredDepartTime, true,
                 maxChanges, TramDuration.ofMinutes(120), maxNumberOfJourneys, modes);

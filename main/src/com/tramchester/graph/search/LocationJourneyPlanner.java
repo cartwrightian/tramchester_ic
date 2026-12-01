@@ -21,7 +21,8 @@ import com.tramchester.geo.StationLocationsRepository;
 import com.tramchester.graph.core.MutableGraphNode;
 import com.tramchester.graph.core.MutableGraphTransaction;
 import com.tramchester.graph.filters.GraphFilter;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.routes.RouteToRouteCosts;
 import com.tramchester.mappers.Geography;
 import org.slf4j.Logger;
@@ -47,11 +48,12 @@ public class LocationJourneyPlanner {
     private final MarginInMeters margin;
     private final BetweenRoutesCostRepository routeToRouteCosts;
     private final Geography geography;
+    private final SearchStateFactoryProvider searchStateFactoryProvider;
 
     @Inject
     public LocationJourneyPlanner(StationLocations stationLocations, TramchesterConfig config, TramRouteCalculator routeCalculator,
                                   RouteCalculatorArriveBy routeCalculatorArriveBy, GraphFilter graphFilter,
-                                  RouteToRouteCosts routeToRouteCosts, Geography geography) {
+                                  RouteToRouteCosts routeToRouteCosts, Geography geography, SearchStateFactoryProvider searchStateFactoryProvider) {
         logger.info("created");
 
         this.geography = geography;
@@ -62,6 +64,7 @@ public class LocationJourneyPlanner {
         this.graphFilter = graphFilter;
         this.margin = config.getWalkingDistanceRange();
         this.routeToRouteCosts = routeToRouteCosts;
+        this.searchStateFactoryProvider = searchStateFactoryProvider;
     }
 
     public Stream<Journey> quickestRouteForLocation(final MutableGraphTransaction txn, final Location<?> start, final Location<?> destination,
@@ -89,9 +92,9 @@ public class LocationJourneyPlanner {
         return calculator.calculateRoute(txn, start, destination, journeyRequest, running, createNodeSearchStateFactory());
     }
 
-    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
-        return NodeSearchStateFactory.getNodeSearchStateFactory();
-    }
+//    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
+//        return NodeSearchStateFactory.getNodeSearchStateFactory();
+//    }
 
     private Stream<Journey> quickRouteWalkAtStart(final TramRouteCalculator calculator, final MutableGraphTransaction txn,
                                                   final Location<?> start, final Location<?> destination,
@@ -211,6 +214,10 @@ public class LocationJourneyPlanner {
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
         return journeys;
+    }
+
+    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
+        return searchStateFactoryProvider.getFactory();
     }
 
     public Set<StationWalk> getStationWalks(final Location<?> location, final ImmutableEnumSet<TransportMode> modes) {

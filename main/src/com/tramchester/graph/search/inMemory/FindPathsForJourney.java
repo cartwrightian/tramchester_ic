@@ -13,6 +13,8 @@ import com.tramchester.graph.reference.GraphLabels;
 import com.tramchester.graph.search.InterchangeGraphNodeLookup;
 import com.tramchester.graph.search.PathRequest;
 import com.tramchester.graph.search.diagnostics.GraphEvaluationAction;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchState;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
 import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
 import com.tramchester.graph.search.stateMachine.states.ImmutableTraversalState;
 import com.tramchester.graph.search.stateMachine.states.NotStartedState;

@@ -16,7 +16,7 @@ public class TestForGraphDatabaseDependency {
                 .layer("Graph").definedBy("com.tramchester.graph")
                 .layer("Caches").definedBy("com.tramchester.graph.caches")
                 .layer("Search").definedBy("com.tramchester.graph.search")
-                .layer("InMemorySearch").definedBy("com.tramchester.graph.search.inMemory")
+                .layer("InMemorySearch").definedBy("com.tramchester.graph.search.inMemory..")
                 .layer("Diag").definedBy("com.tramchester.graph.search.diagnostics")
                 .layer("DTODiag").definedBy("com.tramchester.domain.presentation.DTO.diagnostics")
                 .layer("Build").definedBy("com.tramchester.graph.graphbuild..")

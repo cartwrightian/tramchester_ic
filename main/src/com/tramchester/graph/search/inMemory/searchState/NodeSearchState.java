@@ -1,4 +1,4 @@
-package com.tramchester.graph.search.inMemory;
+package com.tramchester.graph.search.inMemory.searchState;
 
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;

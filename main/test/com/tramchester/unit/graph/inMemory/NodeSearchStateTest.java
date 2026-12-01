@@ -5,8 +5,9 @@ import com.tramchester.graph.core.inMemory.GraphIdListInMem;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
 import com.tramchester.graph.core.inMemory.NodeIdInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
-import com.tramchester.graph.search.inMemory.NodeSearchState;
-import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchState;
+import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
+import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
 import org.easymock.EasyMock;
 import org.easymock.EasyMockSupport;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import java.util.PriorityQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class NodeSearchStateTest extends EasyMockSupport {
 
@@ -27,7 +29,7 @@ public class NodeSearchStateTest extends EasyMockSupport {
     @BeforeEach
     void onceBeforeEachTestRuns() {
 //        nodeSearchStateFactory = new NodeSearchStateFactory.GenericSearchStateFactory<>(Long::compare, 0L, (_, tramDuration) -> tramDuration.toSeconds());
-        nodeSearchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+        nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
         journeyState = EasyMock.createMock(JourneyState.class);
     }
 
@@ -165,6 +167,11 @@ public class NodeSearchStateTest extends EasyMockSupport {
         assertEquals(stateB, first);
         assertEquals(stateC, second);
         assertEquals(stateA, thrid);
+    }
+
+    @Test
+    void shouldTestForDistance() {
+        fail("todo");
     }
 
     private GraphPathInMemory createMockPathOfLength(final int len) {
