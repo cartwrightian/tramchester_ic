@@ -7,6 +7,7 @@ import com.tramchester.graph.core.inMemory.NodeIdInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
 import com.tramchester.graph.search.inMemory.NodeSearchState;
 import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
+import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
 import org.easymock.EasyMock;
 import org.easymock.EasyMockSupport;
 import org.jetbrains.annotations.NotNull;
@@ -21,10 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class NodeSearchStateTest extends EasyMockSupport {
 
     NodeSearchStateFactory<Long> nodeSearchStateFactory;
+    private JourneyState journeyState;
 
     @BeforeEach
     void onceBeforeEachTestRuns() {
-        nodeSearchStateFactory = new NodeSearchStateFactory<>(Long::compare);
+//        nodeSearchStateFactory = new NodeSearchStateFactory.GenericSearchStateFactory<>(Long::compare, 0L, (_, tramDuration) -> tramDuration.toSeconds());
+        nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
+        journeyState = EasyMock.createMock(JourneyState.class);
     }
 
     @Test
@@ -32,9 +36,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         GraphPathInMemory path = createMockPathOfLength(1);
 
         replayAll();
-        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, 8L);
-        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(2), path, false, 2L);
-        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(11), path, false, 11L);
+        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, journeyState);
+        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(2), path, false, journeyState);
+        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(11), path, false, journeyState);
 
         PriorityQueue<NodeSearchState<Long>> queue = new PriorityQueue<>();
         queue.add(stateA);
@@ -63,9 +67,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         GraphPathInMemory pathC = createMockPathOfLength(4);
 
         replayAll();
-        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofSeconds(50L), pathA, false, 50L);
-        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofSeconds(45L), pathB, false, 45L);
-        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofSeconds(60L), pathC, false, 60L);
+        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofSeconds(50L), pathA, false, journeyState);
+        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofSeconds(45L), pathB, false, journeyState);
+        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofSeconds(60L), pathC, false, journeyState);
 
         PriorityQueue<NodeSearchState<Long>> queue = new PriorityQueue<>();
         queue.add(stateA);
@@ -89,9 +93,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         GraphPathInMemory path = createMockPathOfLength(8);
 
         replayAll();
-        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, true, 8L);
-        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(2), path, true, 2L);
-        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(11), path, true, 11L);
+        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, true, journeyState);
+        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(2), path, true, journeyState);
+        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(11), path, true, journeyState);
 
         PriorityQueue<NodeSearchState<Long>> queue = new PriorityQueue<>();
         queue.add(stateA);
@@ -118,9 +122,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         GraphPathInMemory pathC = createMockPathOfLength(11);
 
         replayAll();
-        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofSeconds(40L), pathA, true, 40L);
-        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofSeconds(30L), pathB, true, 30L);
-        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofSeconds(10L), pathC, true, 10L);
+        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofSeconds(40L), pathA, true, journeyState);
+        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofSeconds(30L), pathB, true, journeyState);
+        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofSeconds(10L), pathC, true, journeyState);
 
         PriorityQueue<NodeSearchState<Long>> queue = new PriorityQueue<>();
         queue.add(stateA);
@@ -143,9 +147,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         GraphPathInMemory path = createMockPathOfLength(8);
 
         replayAll();
-        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, 8L);
-        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(8), path, true, 8L);
-        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(8), path, false,8L);
+        NodeSearchState<Long> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, journeyState);
+        NodeSearchState<Long> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(8), path, true, journeyState);
+        NodeSearchState<Long> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(8), path, false, journeyState);
 
         PriorityQueue<NodeSearchState<Long>> queue = new PriorityQueue<>();
         queue.add(stateA);

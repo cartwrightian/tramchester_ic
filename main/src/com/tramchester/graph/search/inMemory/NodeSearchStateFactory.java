@@ -3,23 +3,58 @@ package com.tramchester.graph.search.inMemory;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
+import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
 
 import java.util.function.BiFunction;
 
-public class NodeSearchStateFactory<T> {
+public interface NodeSearchStateFactory<T> {
 
-    private final BiFunction<T, T, Integer> comparison;
+    NodeSearchState<T> createNodeSearchState (final SearchStateKey stateKey,
+                                                     final TramDuration tramDuration,
+                                                     final GraphPathInMemory path, final boolean towardsDest,
+                                                     final JourneyState journeyState);
 
-    public NodeSearchStateFactory(BiFunction<T, T, Integer> comparison) {
-        this.comparison = comparison;
+    NodeSearchState<T> createInitialState ( final SearchStateKey stateKey, final GraphPathInMemory pathToHere);
+
+    class SearchStateDurationFactory implements NodeSearchStateFactory<Long> {
+        @Override
+        public NodeSearchState<Long> createNodeSearchState(SearchStateKey stateKey, TramDuration tramDuration, GraphPathInMemory path, boolean towardsDest,
+                                                           JourneyState journeyState) {
+                return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, tramDuration.toSeconds(),
+                        Long::compare);
+        }
+
+        @Override
+        public NodeSearchState<Long> createInitialState(SearchStateKey stateKey, GraphPathInMemory pathToHere) {
+            return NodeSearchState.createInitialState(stateKey, pathToHere, 0L, Long::compare);
+        }
+
     }
 
-    public NodeSearchState<T> createNodeSearchState(final SearchStateKey stateKey, final TramDuration tramDuration,
-                                                    final GraphPathInMemory path, final boolean towardsDest, final T metric) {
-        return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, metric, comparison);
-    }
+    class GenericSearchStateFactory<T>  implements NodeSearchStateFactory<T> {
+        private final BiFunction<T, T, Integer> comparison;
+        private final T initial;
+        private final BiFunction<JourneyState, TramDuration, T> mapper;
 
-    public NodeSearchState<T> createInitialState(final SearchStateKey stateKey, final GraphPathInMemory pathToHere, final T metric) {
-        return NodeSearchState.createInitialState(stateKey, pathToHere, metric, comparison);
+        public GenericSearchStateFactory(BiFunction < T, T, Integer > comparison, T initial,
+                BiFunction < JourneyState, TramDuration, T > mapper) {
+            this.comparison = comparison;
+            this.initial = initial;
+            this.mapper = mapper;
+        }
+
+        public NodeSearchState<T> createNodeSearchState (final SearchStateKey stateKey,
+            final TramDuration tramDuration,
+            final GraphPathInMemory path, final boolean towardsDest,
+            final JourneyState journeyState) {
+
+            final T metric = mapper.apply(journeyState, tramDuration);
+            return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, metric, comparison);
+        }
+
+        public NodeSearchState<T> createInitialState ( final SearchStateKey stateKey, final GraphPathInMemory pathToHere) {
+            return NodeSearchState.createInitialState(stateKey, pathToHere, initial, comparison);
+        }
+
     }
 }

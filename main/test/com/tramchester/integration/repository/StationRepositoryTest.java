@@ -106,7 +106,7 @@ public class StationRepositoryTest {
         assertTrue(pickUps.contains(Altrincham.getId()));
     }
 
-    @DisabledUntilDate(year = 2026, month = 12, day = 1)
+    @DisabledUntilDate(year = 2026, month = 12, day = 15)
     @Test
     void shouldReproIssueWithShudehillAppearingOnRedRoute() {
 

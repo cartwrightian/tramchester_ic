@@ -5,12 +5,8 @@ import com.tramchester.domain.LocationCollection;
 import com.tramchester.domain.collections.Running;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.core.*;
-import com.tramchester.graph.search.ArrivalHandler;
-import com.tramchester.graph.search.PathRequest;
-import com.tramchester.graph.search.PreviousVisits;
-import com.tramchester.graph.search.TramNetworkTraverser;
+import com.tramchester.graph.search.*;
 import com.tramchester.graph.search.diagnostics.ServiceReasons;
-import com.tramchester.graph.search.InterchangeGraphNodeLookup;
 import com.tramchester.graph.search.stateMachine.TowardsDestination;
 import com.tramchester.graph.search.stateMachine.states.StateBuilderParameters;
 import com.tramchester.graph.search.stateMachine.states.TraversalStateFactory;
@@ -49,12 +45,14 @@ public class TramNetworkTraverserInMemory implements TramNetworkTraverser {
 
         final TraversalStateFactory traversalStateFactory = new TraversalStateFactory(builderParameters);
 
-        final FindPathsForJourney searchAlgo = new FindPathsForJourney(txn, startNode, config, tramRouteEvaluator,
-                traversalStateFactory, pathRequest.getMaxNumberJourneys(), interchangeLookup);
+        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
+
+        final FindPathsForJourney<?> searchAlgo = new FindPathsForJourney<>(txn, startNode, config, tramRouteEvaluator,
+                traversalStateFactory, pathRequest.getMaxNumberJourneys(), interchangeLookup, nodeSearchStateFactory);
 
         final TramTime actualQueryTime = pathRequest.getActualQueryTime();
 
-        Stream<GraphPath> results = searchAlgo.findPaths(actualQueryTime, running, pathRequest);
+        final Stream<GraphPath> results = searchAlgo.findPaths(actualQueryTime, running, pathRequest);
 
         reasons.reportReasons(txn, pathRequest, destinations);
         previousVisits.reportStats();
