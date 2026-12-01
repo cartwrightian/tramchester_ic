@@ -5,7 +5,6 @@ import com.tramchester.ComponentsBuilder;
 import com.tramchester.config.TramchesterConfig;
 import com.tramchester.domain.Journey;
 import com.tramchester.domain.JourneyRequest;
-import com.tramchester.domain.collections.Running;
 import com.tramchester.domain.dates.TramDate;
 import com.tramchester.domain.places.Location;
 import com.tramchester.domain.places.Station;
@@ -20,9 +19,9 @@ import com.tramchester.graph.core.GraphNode;
 import com.tramchester.graph.core.MutableGraphTransaction;
 import com.tramchester.graph.graphbuild.StagedTransportGraphBuilder;
 import com.tramchester.graph.search.LocationJourneyPlanner;
-import com.tramchester.graph.search.TramRouteCalculator;
 import com.tramchester.graph.search.inMemory.FindPathsForJourney;
 import com.tramchester.graph.search.inMemory.ShortestPath;
+import com.tramchester.integration.testSupport.RouteCalculatorTestFacade;
 import com.tramchester.mappers.Geography;
 import com.tramchester.repository.StationRepository;
 import com.tramchester.repository.TransportData;
@@ -128,7 +127,8 @@ class RouteCalculatorWithTestRouteInMemoryTest {
 
     @Test
     void shouldDoInMemoryRouteCalcSimple() {
-        TramRouteCalculator tramRouteCalculator = componentContainer.get(TramRouteCalculator.class);
+        RouteCalculatorTestFacade tramRouteCalculator = new RouteCalculatorTestFacade(componentContainer, txn);
+        //componentContainer.get(TramRouteCalculator.class);
 
         Station begin = transportData.getFirst();
         Station dest = transportData.getSecond();
@@ -137,11 +137,8 @@ class RouteCalculatorWithTestRouteInMemoryTest {
         TramTime queryTime = TramTime.of(7, 57);
 
         JourneyRequest request = standardJourneyRequest(queryDate, queryTime, 1);
-        Running running = () -> true;
 
-        //request.setDiag(true);
-
-        List<Journey> result = tramRouteCalculator.calculateRoute(txn.asImmutable(), begin, dest, request, running).toList();
+        List<Journey> result = tramRouteCalculator.calculateRouteAsList(begin, dest, request);
 
         assertFalse(result.isEmpty());
 
@@ -149,7 +146,9 @@ class RouteCalculatorWithTestRouteInMemoryTest {
 
     @Test
     void shouldDoInMemoryRouteCalc() {
-        TramRouteCalculator tramRouteCalculator = componentContainer.get(TramRouteCalculator.class);
+        RouteCalculatorTestFacade tramRouteCalculator = new RouteCalculatorTestFacade(componentContainer, txn);
+
+//        TramRouteCalculator tramRouteCalculator = componentContainer.get(TramRouteCalculator.class);
 
         Station begin = transportData.getFirst();
         Station dest = transportData.getLast();
@@ -158,11 +157,8 @@ class RouteCalculatorWithTestRouteInMemoryTest {
         TramTime queryTime = TramTime.of(7, 57);
 
         JourneyRequest request = standardJourneyRequest(queryDate, queryTime, 1);
-        Running running = () -> true;
 
-        //request.setDiag(true);
-
-        List<Journey> result = tramRouteCalculator.calculateRoute(txn.asImmutable(), begin, dest, request, running).toList();
+        List<Journey> result = tramRouteCalculator.calculateRouteAsList(begin, dest, request);
 
         assertFalse(result.isEmpty());
 
@@ -170,7 +166,9 @@ class RouteCalculatorWithTestRouteInMemoryTest {
 
     @Test
     void shouldDoInMemoryRouteCalcWithChange() {
-        TramRouteCalculator tramRouteCalculator = componentContainer.get(TramRouteCalculator.class);
+//        TramRouteCalculator tramRouteCalculator = componentContainer.get(TramRouteCalculator.class);
+
+        RouteCalculatorTestFacade tramRouteCalculator = new RouteCalculatorTestFacade(componentContainer, txn);
 
         Station begin = transportData.getFirst();
         Station dest = transportData.getFifthStation();
@@ -179,11 +177,8 @@ class RouteCalculatorWithTestRouteInMemoryTest {
         TramTime queryTime = TramTime.of(7, 57);
 
         JourneyRequest request = standardJourneyRequest(queryDate, queryTime, 1);
-        Running running = () -> true;
 
-        //request.setDiag(true);
-
-        List<Journey> result = tramRouteCalculator.calculateRoute(txn.asImmutable(), begin, dest, request, running).toList();
+        List<Journey> result = tramRouteCalculator.calculateRouteAsList(begin, dest, request);
 
         assertFalse(result.isEmpty());
 

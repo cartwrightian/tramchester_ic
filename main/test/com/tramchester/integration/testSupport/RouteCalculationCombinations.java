@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RouteCalculationCombinations<T extends Location<T>> {
 
     private final GraphDatabase database;
-    private final TramRouteCalculator calculator;
+    private final RouteCalculatorTestFacade calculator;
     private final StationRepository stationRepository;
     private final InterchangeRepository interchangeRepository;
     private final TripEndsRepository routeEndRepository;
@@ -47,7 +47,8 @@ public class RouteCalculationCombinations<T extends Location<T>> {
 
     public RouteCalculationCombinations(ComponentContainer componentContainer, ChecksOpen<T> checksOpen) {
         this.database = componentContainer.get(GraphDatabase.class);
-        this.calculator = componentContainer.get(TramRouteCalculator.class);
+        GraphTransaction txn = database.beginTx();
+        this.calculator = new RouteCalculatorTestFacade(componentContainer, txn); //componentContainer.get(TramRouteCalculator.class);
         this.stationRepository = componentContainer.get(StationRepository.class);
         this.locationRepository = componentContainer.get(LocationRepository.class);
         this.interchangeRepository = componentContainer.get(InterchangeRepository.class);
@@ -86,8 +87,8 @@ public class RouteCalculationCombinations<T extends Location<T>> {
 
     public Optional<Journey> findJourneys(final GraphTransaction txn, final LocationId<T> start, final LocationId<T> dest,
                                           final JourneyRequest journeyRequest, final Running running) {
-        return calculator.calculateRoute(txn, locationRepository.getLocation(start), locationRepository.getLocation(dest),
-                        journeyRequest, running)
+        return calculator.calculateRouteAsStream(locationRepository.getLocation(start), locationRepository.getLocation(dest),
+                        journeyRequest)
                 .limit(1).
                 findAny();
     }

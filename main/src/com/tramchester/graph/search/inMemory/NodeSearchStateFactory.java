@@ -21,7 +21,15 @@ public interface NodeSearchStateFactory<T> {
 
     NodeSearchState<T> createInitialState ( final SearchStateKey stateKey, final GraphPathInMemory pathToHere);
 
+    static NodeSearchStateFactory<Long> getNodeSearchStateFactory() {
+        return new SearchStateDurationFactory();
+    }
+
     class SearchStateDurationFactory implements NodeSearchStateFactory<Long> {
+        private SearchStateDurationFactory() {
+
+        }
+
         @Override
         public NodeSearchState<Long> createNodeSearchState(SearchStateKey stateKey, TramDuration tramDuration, GraphPathInMemory path, boolean towardsDest,
                                                            JourneyState journeyState) {
@@ -42,7 +50,7 @@ public interface NodeSearchStateFactory<T> {
         private final Location<?> destination;
         private final ComparableQuantity<Length> initial;
 
-        public SearchStateDistanceFactory(Geography geography, LocationRepository locationRepository, Location<?> start, Location<?> destination) {
+        private SearchStateDistanceFactory(Geography geography, LocationRepository locationRepository, Location<?> start, Location<?> destination) {
             this.geography = geography;
             this.locationRepository = locationRepository;
             this.destination = destination;

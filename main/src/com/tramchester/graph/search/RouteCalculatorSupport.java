@@ -38,7 +38,7 @@ import java.util.stream.Stream;
 
 import static java.lang.String.format;
 
-public abstract class RouteCalculatorSupport {
+public abstract class RouteCalculatorSupport implements TramRouteCalculator {
     private static final Logger logger = LoggerFactory.getLogger(RouteCalculatorSupport.class);
     protected final TramchesterConfig config;
     protected final ClosedStationsRepository closedStationsRepository;
@@ -125,7 +125,7 @@ public abstract class RouteCalculatorSupport {
         return IntStream.rangeClosed(computedMinChanges, max).boxed();
     }
 
-    public Stream<TimedPath> findShortestPath(final GraphTransaction txn, final ServiceReasons reasons, final PathRequest pathRequest,
+    protected Stream<TimedPath> findShortestPath(final GraphTransaction txn, final ServiceReasons reasons, final PathRequest pathRequest,
                                               final PreviousVisits previousSuccessfulVisit, final ArrivalHandler arrivalHandler,
                                               final Running running, final TramNetworkTraverserFactory traverserFactory,
                                               final TowardsDestination towardsDestination, InterchangeGraphNodeLookup interchangeLookup,
@@ -265,7 +265,8 @@ public abstract class RouteCalculatorSupport {
     protected Stream<Journey> getJourneyStream(final GraphTransaction txn, final GraphNode startNode, final GraphNode endNode,
                                                final LocationCollection destinations, final JourneyRequest journeyRequest,
                                                final List<TramTime> queryTimes, final RunningRoutesAndServices.FilterForDate runningRoutesAndServicesFilter,
-                                               final int possibleMinNumChanges, final TramDuration maxInitialWait, final Running running) {
+                                               final int possibleMinNumChanges, final TramDuration maxInitialWait, final Running running,
+                                               final NodeSearchStateFactory<?> nodeSearchStateFactory) {
 
         if (possibleMinNumChanges==Integer.MAX_VALUE) {
             logger.error(format("Computed min number of changes is MAX_VALUE, journey %s is not possible?", journeyRequest));
@@ -305,8 +306,6 @@ public abstract class RouteCalculatorSupport {
 
         final TramNetworkTraverserFactory traverserFactory = getTraverserFactory(destinations, destinationNodeIds);
 
-        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
-
         final Stream<Journey> results = numChangesRange(journeyRequest, possibleMinNumChanges).
                 flatMap(actualNumChanges ->
                         queryTimes.stream().map(actualQueryTime -> createPathRequest(journeyRequest, startNode, actualQueryTime,
@@ -331,7 +330,7 @@ public abstract class RouteCalculatorSupport {
     protected Stream<Journey> getSingleJourneyStream(final GraphTransaction txn, final GraphNode startNode, final GraphNode endNode,
                                                      final JourneyRequest journeyRequest, RunningRoutesAndServices.FilterForDate routesAndServicesFilter,
                                                      final LocationCollection destinations,
-                                                     final TramDuration maxInitialWait, final Running running) {
+                                                     final TramDuration maxInitialWait, final Running running, NodeSearchStateFactory<?> nodeSearchStateFactory) {
 
         final TramDate tramDate = journeyRequest.getDate();
         final Set<GraphNodeId> destinationNodeIds = Collections.singleton(endNode.getId());
@@ -366,8 +365,6 @@ public abstract class RouteCalculatorSupport {
         towardsDestination.start();
 
         TramNetworkTraverserFactory traverserFactory = getTraverserFactory(destinations, destinationNodeIds);
-
-        final NodeSearchStateFactory<?> nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
 
         final Stream<Journey> results = findShortestPath(txn.asImmutable(), serviceReasons, singlePathRequest,
                         createPreviousVisits(journeyRequest), lowestCostSeen, running, traverserFactory, towardsDestination, interchangeLookup,
@@ -409,8 +406,10 @@ public abstract class RouteCalculatorSupport {
 
     }
 
+    @Override
     public Stream<Journey> calculateRoute(final GraphTransaction txn, final Location<?> start, final Location<?> destination,
-                                          final JourneyRequest journeyRequest, final Running running) {
+                                          final JourneyRequest journeyRequest, final Running running,
+                                          final NodeSearchStateFactory<?> nodeSearchStateFactory) {
         logger.info(format("Finding shortest path for %s (%s) --> %s (%s) for %s",
                 start.getName(), start.getId(), destination.getName(), destination.getId(), journeyRequest));
 
@@ -426,18 +425,80 @@ public abstract class RouteCalculatorSupport {
 
         final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
 
+        //final NodeSearchStateFactory<?> nodeSearchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+
         final LocationCollection destinations = LocationCollectionSingleton.of(destination);
         if (journeyRequest.getDiagnosticsEnabled()) {
             logger.warn("Diagnostics enabled, will only query for single result");
 
             return getSingleJourneyStream(txn, startNode, endNode, journeyRequest, routesAndServicesFilter,
-                    destinations, maxInitialWait, running).
+                    destinations, maxInitialWait, running, nodeSearchStateFactory).
                     limit(journeyRequest.getMaxNumberOfJourneys());
         } else {
             return getJourneyStream(txn, startNode, endNode, destinations, journeyRequest, queryTimes, routesAndServicesFilter,
-                    numberOfChanges, maxInitialWait, running).
+                    numberOfChanges, maxInitialWait, running, nodeSearchStateFactory).
                     limit(journeyRequest.getMaxNumberOfJourneys());
         }
+    }
+
+    @Override
+    public Stream<Journey> calculateRouteWalkAtEnd(GraphTransaction txn, Location<?> start, GraphNode endOfWalk,
+                                                   LocationCollection destinations,
+                                                   JourneyRequest journeyRequest, int numberOfChanges, Running running,
+                                                   final NodeSearchStateFactory<?> nodeSearchStateFactory) {
+        final GraphNode startNode = getLocationNodeSafe(txn, start);
+        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), start,
+                journeyRequest.getDate(), journeyRequest.getRequestedModes());
+
+        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
+
+        final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(start, config);
+
+        return getJourneyStream(txn, startNode, endOfWalk, destinations, journeyRequest, queryTimes, routesAndServicesFilter, numberOfChanges, maxInitialWait,
+                    running, nodeSearchStateFactory).
+                limit(journeyRequest.getMaxNumberOfJourneys());
+    }
+
+    @Override
+    public Stream<Journey> calculateRouteWalkAtStart(GraphTransaction txn, Set<StationWalk> stationWalks,
+                                                     GraphNode startOfWalkNode, Location<?> destination,
+                                                     JourneyRequest journeyRequest, int numberOfChanges, Running running,
+                                                     final NodeSearchStateFactory<?> nodeSearchStateFactory) {
+
+        final InitialWalksFinished finished = new InitialWalksFinished(journeyRequest, stationWalks);
+        final GraphNode endNode = getLocationNodeSafe(txn, destination);
+        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), stationWalks, journeyRequest.getDate(),
+                journeyRequest.getRequestedModes());
+
+        TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
+
+        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
+
+        final LocationCollection destinations = LocationCollectionSingleton.of(destination);
+
+        return getJourneyStream(txn, startOfWalkNode, endNode, destinations, journeyRequest, queryTimes, routesAndServicesFilter, numberOfChanges, maxInitialWait,
+                    running, nodeSearchStateFactory).
+                limit(journeyRequest.getMaxNumberOfJourneys()).
+                takeWhile(finished::notDoneYet);
+    }
+
+    @Override
+    public Stream<Journey> calculateRouteWalkAtStartAndEnd(GraphTransaction txn, Set<StationWalk> stationWalks,
+                                                           GraphNode startNode, GraphNode endNode,
+                                                           LocationCollection destinations, JourneyRequest journeyRequest,
+                                                           int numberOfChanges, Running running,
+                                                           final NodeSearchStateFactory<?> nodeSearchStateFactory) {
+
+        final InitialWalksFinished finished = new InitialWalksFinished(journeyRequest, stationWalks);
+        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), stationWalks,
+                journeyRequest.getDate(), journeyRequest.getRequestedModes());
+
+        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
+
+        final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
+        return getJourneyStream(txn, startNode, endNode, destinations, journeyRequest, queryTimes, routesAndServicesFilter,
+                numberOfChanges, maxInitialWait, running, nodeSearchStateFactory).
+                takeWhile(finished::notDoneYet);
     }
 
     private int getPossibleMinNumberOfChanges(final Location<?> start, final Location<?> destination,
@@ -452,57 +513,6 @@ public abstract class RouteCalculatorSupport {
 
         return routeToRouteCosts.getNumberOfChanges(start, destination, journeyRequest,
                 journeyRequest.getJourneyTimeRange(maxInitialWait));
-    }
-
-    public Stream<Journey> calculateRouteWalkAtEnd(GraphTransaction txn, Location<?> start, GraphNode endOfWalk, LocationCollection destinations,
-                                                   JourneyRequest journeyRequest, int numberOfChanges, Running running)
-    {
-        final GraphNode startNode = getLocationNodeSafe(txn, start);
-        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), start,
-                journeyRequest.getDate(), journeyRequest.getRequestedModes());
-
-        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
-
-        final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(start, config);
-
-        return getJourneyStream(txn, startNode, endOfWalk, destinations, journeyRequest, queryTimes, routesAndServicesFilter, numberOfChanges, maxInitialWait, running).
-                limit(journeyRequest.getMaxNumberOfJourneys());
-    }
-
-    public Stream<Journey> calculateRouteWalkAtStart(GraphTransaction txn, Set<StationWalk> stationWalks, GraphNode startOfWalkNode,
-                                                     Location<?> destination,
-                                                     JourneyRequest journeyRequest, int numberOfChanges, Running running) {
-
-        final InitialWalksFinished finished = new InitialWalksFinished(journeyRequest, stationWalks);
-        final GraphNode endNode = getLocationNodeSafe(txn, destination);
-        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), stationWalks, journeyRequest.getDate(),
-                journeyRequest.getRequestedModes());
-
-        TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
-
-        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
-
-        final LocationCollection destinations = LocationCollectionSingleton.of(destination);
-
-        return getJourneyStream(txn, startOfWalkNode, endNode, destinations, journeyRequest, queryTimes, routesAndServicesFilter, numberOfChanges, maxInitialWait, running).
-                limit(journeyRequest.getMaxNumberOfJourneys()).
-                takeWhile(finished::notDoneYet);
-    }
-
-    public Stream<Journey> calculateRouteWalkAtStartAndEnd(GraphTransaction txn, Set<StationWalk> stationWalks, GraphNode startNode, GraphNode endNode,
-                                                           LocationCollection destinations, JourneyRequest journeyRequest,
-                                                           int numberOfChanges, Running running) {
-
-        final InitialWalksFinished finished = new InitialWalksFinished(journeyRequest, stationWalks);
-        final List<TramTime> queryTimes = createQueryTimes.generate(journeyRequest.getOriginalTime(), stationWalks,
-                journeyRequest.getDate(), journeyRequest.getRequestedModes());
-
-        final RunningRoutesAndServices.FilterForDate routesAndServicesFilter = runningRoutesAndServices.getFor(journeyRequest);
-
-        final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
-        return getJourneyStream(txn, startNode, endNode, destinations, journeyRequest, queryTimes, routesAndServicesFilter,
-                numberOfChanges, maxInitialWait, running).
-                takeWhile(finished::notDoneYet);
     }
 
     protected abstract TramNetworkTraverserFactory getTraverserFactoryForGrids(StationsBoxSimpleGrid destinationBox,

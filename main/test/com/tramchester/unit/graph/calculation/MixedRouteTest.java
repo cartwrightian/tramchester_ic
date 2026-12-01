@@ -16,7 +16,7 @@ import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.core.GraphDatabase;
 import com.tramchester.graph.core.GraphTransaction;
-import com.tramchester.graph.search.TramRouteCalculator;
+import com.tramchester.integration.testSupport.RouteCalculatorTestFacade;
 import com.tramchester.integration.testSupport.TestGroupType;
 import com.tramchester.integration.testSupport.config.IntegrationTestConfig;
 import com.tramchester.integration.testSupport.tfgm.TFGMGTFSSourceTestConfig;
@@ -31,8 +31,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import static com.tramchester.testSupport.reference.MixedTransportTestDataFactory.MixedTransportTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class MixedRouteTest {
 
     private static MixedTransportTestDataFactory.MixedTransportTestData transportData;
-    private static TramRouteCalculator calculator;
     private static ComponentContainer componentContainer;
     private static GraphDatabase database;
     private static SimpleMixedRouteGraphConfig config;
@@ -49,6 +46,7 @@ class MixedRouteTest {
     private TramTime queryTime;
     private GraphTransaction txn;
     private ImmutableEnumSet<TransportMode> modes;
+    private RouteCalculatorTestFacade testFacade;
 
     @BeforeAll
     static void onceBeforeAllTestRuns() throws IOException {
@@ -63,7 +61,6 @@ class MixedRouteTest {
 
         transportData = (MixedTransportTestDataFactory.MixedTransportTestData) componentContainer.get(TransportData.class);
         database = componentContainer.get(GraphDatabase.class);
-        calculator = componentContainer.get(TramRouteCalculator.class);
     }
 
     @AfterAll
@@ -76,6 +73,7 @@ class MixedRouteTest {
     @BeforeEach
     void beforeEachTestRuns() {
         txn = database.beginTx();
+        testFacade = new RouteCalculatorTestFacade(componentContainer, txn);
 
         queryDate = TramDate.of(2014,6,30);
         queryTime = TramTime.of(7, 57);
@@ -98,9 +96,13 @@ class MixedRouteTest {
     @Test
     void shouldTestSimpleJourneyIsPossible() {
         JourneyRequest journeyRequest = createJourneyRequest(queryTime, 0);
-        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(),
-                transportData.getSecond(), journeyRequest, () -> true).
-                collect(Collectors.toSet());
+
+//        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(),
+//                transportData.getSecond(), journeyRequest, () -> true).
+//                collect(Collectors.toSet());
+
+        List<Journey> journeys = testFacade.calculateRouteAsList(transportData.getFirst(), transportData.getSecond(), journeyRequest);
+
         assertEquals(1, journeys.size());
         assertFirstAndLastForOneStage(journeys, FIRST_STATION, SECOND_STATION, 0, queryTime);
     }
@@ -108,8 +110,12 @@ class MixedRouteTest {
     @Test
     void shouldTestMultiStopJourneyIsPossible() {
         JourneyRequest journeyRequest = createJourneyRequest(queryTime, 0);
-        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(), transportData.getLast(),
-                journeyRequest, () -> true).collect(Collectors.toSet());
+
+//        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(), transportData.getLast(),
+//                journeyRequest, () -> true).collect(Collectors.toSet());
+
+        List<Journey> journeys = testFacade.calculateRouteAsList(transportData.getFirst(), transportData.getLast(), journeyRequest);
+
         assertEquals(1, journeys.size());
         assertFirstAndLastForOneStage(journeys, FIRST_STATION, LAST_STATION, 2, queryTime);
     }
@@ -123,8 +129,10 @@ class MixedRouteTest {
         assertTrue(config.getChangeAtInterchangeOnly(),"valid precondition");
         JourneyRequest journeyRequest = createJourneyRequest(queryTime, 1);
 
-        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(),
-                transportData.getFourthStation(), journeyRequest, () -> true).collect(Collectors.toSet());
+//        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(),
+//                transportData.getFourthStation(), journeyRequest, () -> true).collect(Collectors.toSet());
+
+        List<Journey> journeys = testFacade.calculateRouteAsList(transportData.getFirst(), transportData.getFourthStation(), journeyRequest);
 
         assertFalse(journeys.isEmpty());
 
@@ -147,9 +155,9 @@ class MixedRouteTest {
                 Integer.MAX_VALUE, false));
     }
 
-    private static void assertFirstAndLastForOneStage(Set<Journey> journeys, String firstStation, String secondStation,
+    private static void assertFirstAndLastForOneStage(List<Journey> journeys, String firstStation, String secondStation,
                                                       int passedStops, TramTime queryTime) {
-        Journey journey = (Journey)journeys.toArray()[0]; // TODO YUCK!
+        Journey journey = journeys.getFirst(); // (Journey)journeys.toArray()[0]; // TODO YUCK!
         List<TransportStage<?,?>> stages = journey.getStages();
 
         TransportStage<?,?> vehicleStage = stages.getFirst();

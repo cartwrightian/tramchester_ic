@@ -14,6 +14,7 @@ import com.tramchester.graph.core.GraphTransaction;
 import com.tramchester.graph.search.RouteCalculatorArriveBy;
 import com.tramchester.graph.search.TramRouteCalculator;
 import com.tramchester.graph.search.diagnostics.DiagnosticsToGraphViz;
+import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
 import com.tramchester.repository.StationGroupsRepository;
 import com.tramchester.repository.StationRepository;
 import com.tramchester.testSupport.reference.FakeStation;
@@ -67,11 +68,18 @@ public class RouteCalculatorTestFacade {
         return calculateRouteAsList(begin.from(stationGroupsRepository), end.from(stationGroupsRepository), request);
     }
 
-    public @NotNull List<Journey> calculateRouteAsList(final Location<?> start, final Location<?> dest, final JourneyRequest request) {
+    public Stream<Journey> calculateRouteAsStream(Location<?> start, Location<?> dest, JourneyRequest request) {
         final TramRouteCalculator calculator = request.getArriveBy() ? arriveByRouteCalculator : routeCalculator;
-
         final Running running = new TimesOutRunner(Duration.ofSeconds(30));
-        final Stream<Journey> stream = calculator.calculateRoute(txn, start, dest, request, running);
+
+        final NodeSearchStateFactory<?> searchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+
+        return calculator.calculateRoute(txn, start, dest, request, running, searchStateFactory);
+    }
+
+    public @NotNull List<Journey> calculateRouteAsList(final Location<?> start, final Location<?> dest, final JourneyRequest request) {
+
+        final Stream<Journey> stream =  calculateRouteAsStream(start, dest, request);
         final List<Journey> result = stream.toList();
         stream.close();
         if (request.getDiagnosticsEnabled()) {

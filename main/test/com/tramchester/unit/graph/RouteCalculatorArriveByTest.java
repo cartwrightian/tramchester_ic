@@ -16,6 +16,7 @@ import com.tramchester.graph.RouteCostCalculator;
 import com.tramchester.graph.core.GraphTransaction;
 import com.tramchester.graph.search.RouteCalculatorArriveBy;
 import com.tramchester.graph.search.TramRouteCalculator;
+import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.reference.TramStations;
 import org.easymock.EasyMock;
@@ -67,15 +68,17 @@ class RouteCalculatorArriveByTest extends EasyMockSupport {
 
         JourneyRequest.MaxNumberOfChanges maxChanges = JourneyRequest.MaxNumberOfChanges.of(2);
 
+        NodeSearchStateFactory<?> searchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
+
         JourneyRequest updatedWithComputedDepartTime = new JourneyRequest(localDate, requiredDepartTime, true,
                 maxChanges, TramDuration.ofMinutes(120), maxNumberOfJourneys, modes);
-        EasyMock.expect(routeCalculator.calculateRoute(txn, start, destinationId, updatedWithComputedDepartTime, running)).andReturn(journeyStream);
+        EasyMock.expect(routeCalculator.calculateRoute(txn, start, destinationId, updatedWithComputedDepartTime, running, searchStateFactory)).andReturn(journeyStream);
         EasyMock.expect(config.getInitialMaxWaitFor(DataSourceID.tfgm)).andReturn(TramDuration.ofMinutes(34));
 
         replayAll();
         JourneyRequest originalRequest = new JourneyRequest(localDate, arriveByTime, true, maxChanges,
                 TramDuration.ofMinutes(120), maxNumberOfJourneys, modes);
-        Stream<Journey> result = routeCalculatorArriveBy.calculateRoute(txn, start, destinationId, originalRequest, running);
+        Stream<Journey> result = routeCalculatorArriveBy.calculateRoute(txn, start, destinationId, originalRequest, running, searchStateFactory);
         verifyAll();
         assertSame(journeyStream, result);
     }

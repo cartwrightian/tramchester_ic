@@ -14,6 +14,7 @@ import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.RouteCostCalculator;
 import com.tramchester.graph.core.GraphNode;
 import com.tramchester.graph.core.GraphTransaction;
+import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +41,7 @@ public class RouteCalculatorArriveBy implements TramRouteCalculator {
 
     @Override
     public Stream<Journey> calculateRoute(GraphTransaction txn, Location<?> start, Location<?> destination, JourneyRequest journeyRequest,
-                                          Running running) {
+                                          Running running, final NodeSearchStateFactory<?> nodeSearchStateFactory) {
         try {
             final TramDuration costToDest = costCalculator.getAverageCostBetween(txn, start, destination, journeyRequest.getDate(),
                     journeyRequest.getRequestedModes());
@@ -49,7 +50,7 @@ public class RouteCalculatorArriveBy implements TramRouteCalculator {
             final JourneyRequest updatedRequest = calcDepartTime(journeyRequest, costToDest, maxInitialWait);
 
             logger.info(format("Plan journey, arrive by %s so depart by %s", journeyRequest, updatedRequest));
-            return routeCalculator.calculateRoute(txn, start, destination, updatedRequest, running);
+            return routeCalculator.calculateRoute(txn, start, destination, updatedRequest, running, nodeSearchStateFactory);
         } catch (InvalidDurationException invalidDurationException) {
             logger.error("Unable to compute cost from %s to %s for %s".formatted(start.getId(), destination.getId(), journeyRequest),
                     invalidDurationException);
@@ -60,13 +61,15 @@ public class RouteCalculatorArriveBy implements TramRouteCalculator {
 
     @Override
     public Stream<Journey> calculateRouteWalkAtEnd(GraphTransaction txn, Location<?> start, GraphNode endOfWalk, LocationCollection destStations,
-                                                   JourneyRequest journeyRequest, int possibleMinChanges, Running running) {
+                                                   JourneyRequest journeyRequest, int possibleMinChanges, Running running,
+                                                   final NodeSearchStateFactory<?> nodeSearchStateFactory) {
         try {
             final TramDuration costToDest = costCalculator.getAverageCostBetween(txn, start, endOfWalk, journeyRequest.getDate(), journeyRequest.getRequestedModes());
             final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(start, config);
             final JourneyRequest departureTime = calcDepartTime(journeyRequest, costToDest, maxInitialWait);
             logger.info(format("Plan journey, arrive by %s so depart by %s", journeyRequest, departureTime));
-            return routeCalculator.calculateRouteWalkAtEnd(txn, start, endOfWalk, destStations, departureTime, possibleMinChanges, running);
+            return routeCalculator.calculateRouteWalkAtEnd(txn, start, endOfWalk, destStations, departureTime, possibleMinChanges,
+                    running, nodeSearchStateFactory);
         } catch (InvalidDurationException invalidDurationException) {
             logger.error("Unable to compute cost from %s to node %s for %s".formatted(start.getId(), endOfWalk.getId(), journeyRequest),
                     invalidDurationException);
@@ -76,13 +79,15 @@ public class RouteCalculatorArriveBy implements TramRouteCalculator {
 
     @Override
     public Stream<Journey> calculateRouteWalkAtStart(GraphTransaction txn, Set<StationWalk> stationWalks, GraphNode origin, Location<?> destination,
-                                                     JourneyRequest journeyRequest, int possibleMinChanges, Running running) {
+                                                     JourneyRequest journeyRequest, int possibleMinChanges, Running running,
+                                                     final NodeSearchStateFactory<?> nodeSearchStateFactory) {
         try {
             final TramDuration costToDest = costCalculator.getAverageCostBetween(txn, origin, destination, journeyRequest.getDate(), journeyRequest.getRequestedModes());
             final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
             final JourneyRequest departureTime = calcDepartTime(journeyRequest, costToDest, maxInitialWait);
             logger.info(format("Plan journey, arrive by %s so depart by %s", journeyRequest, departureTime));
-            return routeCalculator.calculateRouteWalkAtStart(txn, stationWalks, origin, destination, departureTime, possibleMinChanges, running);
+            return routeCalculator.calculateRouteWalkAtStart(txn, stationWalks, origin, destination, departureTime,
+                    possibleMinChanges, running, nodeSearchStateFactory);
         } catch (InvalidDurationException invalidDurationException) {
             logger.error("Unable to compute cost from node %s to %s for %s".formatted(origin.getId(), destination.getId(), journeyRequest),
                     invalidDurationException);
@@ -93,13 +98,15 @@ public class RouteCalculatorArriveBy implements TramRouteCalculator {
     @Override
     public Stream<Journey> calculateRouteWalkAtStartAndEnd(GraphTransaction txn, Set<StationWalk> stationWalks, GraphNode startNode,
                                                            GraphNode endNode, LocationCollection destinationStations,
-                                                           JourneyRequest journeyRequest, int possibleMinChanges, Running running) {
+                                                           JourneyRequest journeyRequest, int possibleMinChanges, Running running,
+                                                           final NodeSearchStateFactory<?> nodeSearchStateFactory) {
         try {
             final TramDuration costToDest = costCalculator.getAverageCostBetween(txn, startNode, endNode, journeyRequest.getDate(), journeyRequest.getRequestedModes());
             final TramDuration maxInitialWait = TramchesterConfig.getMaxInitialWaitFor(stationWalks, config);
             final JourneyRequest departureTime = calcDepartTime(journeyRequest, costToDest, maxInitialWait);
             logger.info(format("Plan journey, arrive by %s so depart by %s", journeyRequest, departureTime));
-            return routeCalculator.calculateRouteWalkAtStartAndEnd(txn, stationWalks, startNode, endNode, destinationStations, departureTime, possibleMinChanges, running);
+            return routeCalculator.calculateRouteWalkAtStartAndEnd(txn, stationWalks, startNode, endNode, destinationStations,
+                    departureTime, possibleMinChanges, running, nodeSearchStateFactory);
         } catch (InvalidDurationException invalidDurationException) {
             logger.error("Unable to compute cost from node %s to node %s [walks:%s] for %s".formatted(
                     startNode.getId(), endNode.getId(), stationWalks, journeyRequest), invalidDurationException);

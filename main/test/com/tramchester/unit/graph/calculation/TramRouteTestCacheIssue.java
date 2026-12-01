@@ -10,7 +10,7 @@ import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.core.GraphDatabase;
 import com.tramchester.graph.core.GraphTransaction;
-import com.tramchester.graph.search.TramRouteCalculator;
+import com.tramchester.integration.testSupport.RouteCalculatorTestFacade;
 import com.tramchester.repository.TransportData;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.UnitTestOfGraphConfig;
@@ -23,8 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.Collections;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,7 +33,7 @@ class TramRouteTestCacheIssue {
     private static UnitTestOfGraphConfig config;
 
     private TramTransportDataForTestFactory.TramTransportDataForTest transportData;
-    private TramRouteCalculator calculator;
+    private RouteCalculatorTestFacade calculator;
 
     private TramDate queryDate;
     private GraphTransaction txn;
@@ -51,11 +50,12 @@ class TramRouteTestCacheIssue {
 
         transportData = (TramTransportDataForTestFactory.TramTransportDataForTest) componentContainer.get(TransportData.class);
         GraphDatabase database = componentContainer.get(GraphDatabase.class);
-        calculator = componentContainer.get(TramRouteCalculator.class);
 
         queryDate = TramDate.of(2014,6,30);
 
         txn = database.beginTx();
+
+        calculator = new RouteCalculatorTestFacade(componentContainer, txn);
 
     }
 
@@ -77,9 +77,8 @@ class TramRouteTestCacheIssue {
 
         JourneyRequest journeyRequest = createJourneyRequest(TramTime.of(10, 0), 1);
 
-        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getFirst(),
-                transportData.getInterchange(),
-                journeyRequest, () -> true).collect(Collectors.toSet());
+        List<Journey> journeys = calculator.calculateRouteAsList(transportData.getFirst(),
+                transportData.getInterchange(), journeyRequest);
 
         assertEquals(Collections.emptySet(), journeys);
     }
@@ -89,13 +88,13 @@ class TramRouteTestCacheIssue {
         JourneyRequest journeyRequest = createJourneyRequest(TramTime.of(7,56), 0);
         //journeyRequest.setDiag(true);
 
-        Set<Journey> journeys = calculator.calculateRoute(txn, transportData.getInterchange(),
-                transportData.getFifthStation(), journeyRequest, () -> true).collect(Collectors.toSet());
+        List<Journey> journeys = calculator.calculateRouteAsList(transportData.getInterchange(),
+                transportData.getFifthStation(), journeyRequest);
         assertTrue(journeys.isEmpty());
 
         JourneyRequest journeyRequestB = createJourneyRequest(TramTime.of(8, 10), 3);
-        journeys = calculator.calculateRoute(txn, transportData.getInterchange(),
-                transportData.getFifthStation(), journeyRequestB, () -> true).collect(Collectors.toSet());
+        journeys = calculator.calculateRouteAsList(transportData.getInterchange(),
+                transportData.getFifthStation(), journeyRequestB);
         assertFalse(journeys.isEmpty());
         journeys.forEach(journey-> assertEquals(1, journey.getStages().size()));
     }

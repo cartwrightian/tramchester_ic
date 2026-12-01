@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 @LazySingleton
-public class RouteCalculatorInMemory extends RouteCalculatorSupport implements TramRouteCalculator {
+public class RouteCalculatorInMemory extends RouteCalculatorSupport {
 
     @Inject
     public RouteCalculatorInMemory(PathToStages pathToStages, GraphDatabase graphDatabaseService, ProvidesNow providesNow,

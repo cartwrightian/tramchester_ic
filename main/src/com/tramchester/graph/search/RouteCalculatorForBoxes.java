@@ -138,10 +138,10 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
                         flatMap(nodeAndStation -> changesForDestinations.getNumberOfChangesRange(startBox, timeRange).
                                 map(numChanges -> createPathRequest(journeyRequest, nodeAndStation,  numChanges, journeyConstraints))).
 
-                        filter(item -> result.isRunning()).
+                        filter(_ -> result.isRunning()).
                         flatMap(pathRequest -> findShortestPath(txn, serviceReasons, pathRequest, createPreviousVisits(journeyRequest),
                                 lowestCostSeenForBox, result, tramNetworkTraverserFactory, towardsDestination, interchangeLookup, getNodeSearchStateFactory())).
-                        filter(item -> result.isRunning()).
+                        filter(_ -> result.isRunning()).
                         map(timedPath -> createJourney(journeyRequest, timedPath, towardsDestination, journeyIndex, txn));
 
                 final Set<Journey> collect = journeys.
@@ -158,7 +158,7 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
     }
 
     private NodeSearchStateFactory<?> getNodeSearchStateFactory() {
-        return new NodeSearchStateFactory.SearchStateDurationFactory();
+        return NodeSearchStateFactory.getNodeSearchStateFactory();
     }
 
     private static void scheduleLogging(final Running results, final ServiceReasons serviceReasons) {

@@ -27,7 +27,7 @@ public class NodeSearchStateTest extends EasyMockSupport {
     @BeforeEach
     void onceBeforeEachTestRuns() {
 //        nodeSearchStateFactory = new NodeSearchStateFactory.GenericSearchStateFactory<>(Long::compare, 0L, (_, tramDuration) -> tramDuration.toSeconds());
-        nodeSearchStateFactory = new NodeSearchStateFactory.SearchStateDurationFactory();
+        nodeSearchStateFactory = NodeSearchStateFactory.getNodeSearchStateFactory();
         journeyState = EasyMock.createMock(JourneyState.class);
     }
 

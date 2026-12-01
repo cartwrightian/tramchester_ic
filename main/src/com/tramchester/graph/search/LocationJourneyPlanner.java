@@ -21,6 +21,7 @@ import com.tramchester.geo.StationLocationsRepository;
 import com.tramchester.graph.core.MutableGraphNode;
 import com.tramchester.graph.core.MutableGraphTransaction;
 import com.tramchester.graph.filters.GraphFilter;
+import com.tramchester.graph.search.inMemory.NodeSearchStateFactory;
 import com.tramchester.graph.search.routes.RouteToRouteCosts;
 import com.tramchester.mappers.Geography;
 import org.slf4j.Logger;
@@ -85,10 +86,15 @@ public class LocationJourneyPlanner {
 
         // station => station
         final Running running = () -> true;
-        return calculator.calculateRoute(txn, start, destination, journeyRequest, running);
+        return calculator.calculateRoute(txn, start, destination, journeyRequest, running, createNodeSearchStateFactory());
     }
 
-    private Stream<Journey> quickRouteWalkAtStart(final TramRouteCalculator calculator, final MutableGraphTransaction txn, final Location<?> start, final Location<?> destination,
+    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
+        return NodeSearchStateFactory.getNodeSearchStateFactory();
+    }
+
+    private Stream<Journey> quickRouteWalkAtStart(final TramRouteCalculator calculator, final MutableGraphTransaction txn,
+                                                  final Location<?> start, final Location<?> destination,
                                                   final JourneyRequest journeyRequest) {
         logger.info(format("Finding shortest path for %s --> %s (%s) for %s", start.getId(),
                 destination.getId(), destination.getName(), journeyRequest));
@@ -114,14 +120,16 @@ public class LocationJourneyPlanner {
         final int numberOfChanges = findNumberChangesWalkAtStart(walksToStart, destination, journeyRequest, timeRange);
         final Stream<Journey> journeys;
         Running running = () -> true;
-        journeys = calculator.calculateRouteWalkAtStart(txn, walksToStart, startOfWalkNode, destination, journeyRequest, numberOfChanges, running);
+        journeys = calculator.calculateRouteWalkAtStart(txn, walksToStart, startOfWalkNode, destination, journeyRequest,
+                numberOfChanges, running, createNodeSearchStateFactory());
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
         return journeys;
     }
 
-    private Stream<Journey> quickestRouteWalkAtEnd(final TramRouteCalculator calculator, final MutableGraphTransaction txn, final Location<?> start, final Location<?> destination,
+    private Stream<Journey> quickestRouteWalkAtEnd(final TramRouteCalculator calculator, final MutableGraphTransaction txn,
+                                                   final Location<?> start, final Location<?> destination,
                                                    final JourneyRequest journeyRequest) {
         logger.info(format("Finding shortest path for %s (%s) --> %s for %s", start.getId(), start.getName(),
                 destination, journeyRequest));
@@ -158,7 +166,8 @@ public class LocationJourneyPlanner {
 
         final Stream<Journey> journeys;
         final Running running = () -> true;
-        journeys = calculator.calculateRouteWalkAtEnd(txn, start, endWalk, destinationStations, journeyRequest, numberOfChanges, running);
+        journeys = calculator.calculateRouteWalkAtEnd(txn, start, endWalk, destinationStations,
+                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory());
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
@@ -197,7 +206,7 @@ public class LocationJourneyPlanner {
         Running running = () -> true;
 
         journeys = calculator.calculateRouteWalkAtStartAndEnd(txn, walksAtStart, startNode, endWalk, destinationStations,
-                journeyRequest, numberOfChanges, running);
+                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory());
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
