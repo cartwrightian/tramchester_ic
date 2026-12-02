@@ -152,9 +152,13 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
         // no-op
     }
 
+    /***
+     * No longer used
+     */
+    @Deprecated
     @Override
     public void incrementDiversions() {
-        coreState.incrementDiversions();
+        //coreState.incrementDiversions();
     }
 
     @Override
@@ -343,7 +347,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
         private int numberOfBoardings;
         private int numberOfWalkingConnections;
         private int numberNeighbourConnections;
-        private int numberOfDiversionsTaken;
+//        private int numberOfDiversionsTaken;
 //        private boolean currentlyOnDiversion;
         private LocationId<?> lastSeenStation;
 
@@ -353,7 +357,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
 
         public CoreState(final TramTime queryTime) {
             this(queryTime, queryTime, false, 0,
-                    TransportMode.NotSet, 0, 0,
+                    TransportMode.NotSet, 0,
                     0, LocationId.wrap(Station.InvalidId()),
                     false, TramTime.INVALID);
         }
@@ -364,14 +368,15 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             this(previous.queryTime, previous.journeyClock, previous.hasBegun, previous.numberOfBoardings,
                     previous.currentMode, previous.numberOfWalkingConnections,
                     previous.numberNeighbourConnections,
-                    previous.numberOfDiversionsTaken, previous.lastSeenStation.copy(),
+                    previous.lastSeenStation.copy(),
                     previous.duplicatedBoardingSeen, previous.firstBoardTime);
         }
 
         private CoreState(final TramTime queryTime, final TramTime journeyClock, final boolean hasBegun, final int numberOfBoardings,
                                                   final TransportMode currentMode, final int numberOfWalkingConnections,
                                                   final int numberNeighbourConnections,
-                                                  final int numberOfDiversionsTaken, final LocationId<?> lastSeenStation,
+//                                                  final int numberOfDiversionsTaken,
+                          final LocationId<?> lastSeenStation,
                                                     final boolean duplicatedBoardingSeen, TramTime firstBoardTime) {
             this.hasBegun = hasBegun;
             this.queryTime = queryTime;
@@ -380,7 +385,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             this.numberOfBoardings = numberOfBoardings;
             this.numberOfWalkingConnections = numberOfWalkingConnections;
             this.numberNeighbourConnections = numberNeighbourConnections;
-            this.numberOfDiversionsTaken = numberOfDiversionsTaken;
+//            this.numberOfDiversionsTaken = numberOfDiversionsTaken;
             this.lastSeenStation = lastSeenStation;
             this.duplicatedBoardingSeen = duplicatedBoardingSeen;
             this.firstBoardTime = firstBoardTime;
@@ -429,7 +434,8 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
                 return 0;
             }
             // diversions don't count against number of changes
-            return Math.max(0, withoutInitial-numberOfDiversionsTaken);
+//            return Math.max(0, withoutInitial-numberOfDiversionsTaken);
+            return Math.max(0, withoutInitial);
         }
 
         @Override
@@ -439,7 +445,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             return hasBegun == coreState.hasBegun && numberOfBoardings == coreState.numberOfBoardings &&
                     numberOfWalkingConnections == coreState.numberOfWalkingConnections &&
                     numberNeighbourConnections == coreState.numberNeighbourConnections &&
-                    numberOfDiversionsTaken == coreState.numberOfDiversionsTaken &&
+//                    numberOfDiversionsTaken == coreState.numberOfDiversionsTaken &&
                     duplicatedBoardingSeen == coreState.duplicatedBoardingSeen &&
                     Objects.equals(journeyClock, coreState.journeyClock) &&
                     currentMode == coreState.currentMode &&
@@ -449,8 +455,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
         @Override
         public int hashCode() {
             return Objects.hash(hasBegun, journeyClock, currentMode, numberOfBoardings, numberOfWalkingConnections,
-                    numberNeighbourConnections, numberOfDiversionsTaken,
-                    lastSeenStation, duplicatedBoardingSeen);
+                    numberNeighbourConnections, lastSeenStation, duplicatedBoardingSeen);
         }
 
         @Override
@@ -463,7 +468,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
                     ", numberOfBoardings=" + numberOfBoardings +
                     ", numberOfWalkingConnections=" + numberOfWalkingConnections +
                     ", numberNeighbourConnections=" + numberNeighbourConnections +
-                    ", numberOfDiversionsTaken=" + numberOfDiversionsTaken +
+//                    ", numberOfDiversionsTaken=" + numberOfDiversionsTaken +
                     ", lastSeenStation=" + lastSeenStation +
                     ", queryTime=" + queryTime +
                     ", duplicatedBoardingSeen=" + duplicatedBoardingSeen +
@@ -511,9 +516,9 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             this.duplicatedBoardingSeen = true;
         }
 
-        public void incrementDiversions() {
-            //this.numberOfDiversionsTaken++;
-        }
+//        public void incrementDiversions() {
+//            //this.numberOfDiversionsTaken++;
+//        }
     }
 
 }

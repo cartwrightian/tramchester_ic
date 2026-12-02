@@ -6,10 +6,10 @@ import com.tramchester.domain.id.IdFor;
 import java.util.Objects;
 
 /***
- * Facade around IdFor<T> to assist with handling of Location<?> scenarios when we need to getId()
- * @param <T>
+ * Facade around IdFor<T> to assist with handling of scenarios when we need to a handle different types of locations
+ * @param <T extends Location<T>>
  */
-public class LocationId<T extends Location<?>> implements HasId<T> {
+public class LocationId<T extends Location<T>> implements HasId<T> {
 
     private final IdFor<T> theId;
 
@@ -17,7 +17,7 @@ public class LocationId<T extends Location<?>> implements HasId<T> {
         theId = id;
     }
 
-    public static <S extends Location<?>> LocationId<S> wrap(final IdFor<S> baseId) {
+    public static <S extends Location<S>> LocationId<S> wrap(final IdFor<S> baseId) {
         return new LocationId<>(baseId);
     }
 
@@ -58,7 +58,7 @@ public class LocationId<T extends Location<?>> implements HasId<T> {
         return theId.getDomainType();
     }
 
-    public LocationId<?> copy() {
+    public LocationId<T> copy() {
         return new LocationId<>(this.theId);
     }
 }

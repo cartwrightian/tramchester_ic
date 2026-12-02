@@ -53,6 +53,10 @@ public class LocationRepository {
     }
 
     public Location<?> getLocation(final LocationId<?> locationId) {
+        if (!locationId.isValid()) {
+            throw new RuntimeException("InvalidLocationId");
+        }
+
         final LocationType type = locationId.getLocationType();
         return switch (type) {
             case Station -> getStation(locationId);

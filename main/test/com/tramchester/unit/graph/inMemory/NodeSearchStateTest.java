@@ -1,14 +1,19 @@
 package com.tramchester.unit.graph.inMemory;
 
+import com.tramchester.config.TramchesterConfig;
+import com.tramchester.domain.places.Location;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.graph.core.inMemory.GraphIdListInMem;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
 import com.tramchester.graph.core.inMemory.NodeIdInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
 import com.tramchester.graph.search.inMemory.searchState.NodeSearchState;
-import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
 import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
+import com.tramchester.mappers.Geography;
+import com.tramchester.repository.LocationRepository;
+import com.tramchester.testSupport.TestEnv;
+import com.tramchester.testSupport.reference.KnownLocations;
 import org.easymock.EasyMock;
 import org.easymock.EasyMockSupport;
 import org.jetbrains.annotations.NotNull;
@@ -23,18 +28,17 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class NodeSearchStateTest extends EasyMockSupport {
 
-    NodeSearchStateFactory<Long> nodeSearchStateFactory;
     private JourneyState journeyState;
 
     @BeforeEach
     void onceBeforeEachTestRuns() {
-//        nodeSearchStateFactory = new NodeSearchStateFactory.GenericSearchStateFactory<>(Long::compare, 0L, (_, tramDuration) -> tramDuration.toSeconds());
-        nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
         journeyState = EasyMock.createMock(JourneyState.class);
     }
 
     @Test
     void shouldOrderOnDurationPathFirst() {
+        SearchStateFactoryProvider.SearchStateDurationFactory nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
+
         GraphPathInMemory path = createMockPathOfLength(1);
 
         replayAll();
@@ -46,7 +50,6 @@ public class NodeSearchStateTest extends EasyMockSupport {
         queue.add(stateA);
         queue.add(stateB);
         queue.add(stateC);
-
 
         NodeSearchState<Long> first = queue.poll();
         NodeSearchState<Long> second = queue.poll();
@@ -63,6 +66,7 @@ public class NodeSearchStateTest extends EasyMockSupport {
     @Disabled("no longer using path length")
     @Test
     void shouldOrderOnDurationAfterLongestPath() {
+        SearchStateFactoryProvider.SearchStateDurationFactory nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
 
         GraphPathInMemory pathA = createMockPathOfLength(8);
         GraphPathInMemory pathB = createMockPathOfLength(8);
@@ -92,6 +96,8 @@ public class NodeSearchStateTest extends EasyMockSupport {
 
     @Test
     void shouldOrderOnShortestPathFirstWhenMultipleJumpQueue() {
+        SearchStateFactoryProvider.SearchStateDurationFactory nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
+
         GraphPathInMemory path = createMockPathOfLength(8);
 
         replayAll();
@@ -118,6 +124,8 @@ public class NodeSearchStateTest extends EasyMockSupport {
     @Disabled("no longer using path length")
     @Test
     void shouldOrderOnDurationWhenSamePathLenAndMultipleJumpQueue() {
+
+        SearchStateFactoryProvider.SearchStateDurationFactory nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
 
         GraphPathInMemory pathA = createMockPathOfLength(2);
         GraphPathInMemory pathB = createMockPathOfLength(2);
@@ -146,6 +154,8 @@ public class NodeSearchStateTest extends EasyMockSupport {
 
     @Test
     void shouldJumpQueue() {
+        SearchStateFactoryProvider.SearchStateDurationFactory nodeSearchStateFactory = new SearchStateFactoryProvider.SearchStateDurationFactory();
+
         GraphPathInMemory path = createMockPathOfLength(8);
 
         replayAll();
@@ -172,7 +182,47 @@ public class NodeSearchStateTest extends EasyMockSupport {
     @Disabled("WIP")
     @Test
     void shouldTestForDistance() {
-        fail("todo");
+
+        fail("WIP");
+
+        TramchesterConfig config = TestEnv.GET();
+        Geography geography = new Geography(config);
+        LocationRepository locationRepository = EasyMock.createMock(LocationRepository.class);
+
+        Location<?> start = KnownLocations.nearBury.location();
+        Location<?> destination = KnownLocations.nearAltrincham.location();
+
+        JourneyState journeyStateA = EasyMock.createMock(JourneyState.class);
+        JourneyState journeyStateB = EasyMock.createMock(JourneyState.class);
+        JourneyState journeyStateC = EasyMock.createMock(JourneyState.class);
+
+        //EasyMock.expect(journeyStateA.approxPosition()).andReturn(id);
+
+        GraphPathInMemory path = createMockPathOfLength(8);
+
+        SearchStateFactoryProvider.SearchStateDistanceFactory nodeSearchStateFactory =
+                new SearchStateFactoryProvider.SearchStateDistanceFactory(geography, locationRepository, start, destination);
+
+        replayAll();
+        NodeSearchState<?> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, journeyStateA);
+        NodeSearchState<?> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(8), path, false, journeyStateB);
+        NodeSearchState<?> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(8), path, false, journeyStateC);
+
+        PriorityQueue<NodeSearchState<?>> queue = new PriorityQueue<>();
+        queue.add(stateA);
+        queue.add(stateB);
+        queue.add(stateC);
+
+        NodeSearchState<?> first = queue.poll();
+        NodeSearchState<?> second = queue.poll();
+        NodeSearchState<?> thrid = queue.poll();
+
+        verifyAll();
+
+        assertEquals(stateC, first);
+        assertEquals(stateA, second);
+        assertEquals(stateB, thrid);
+
     }
 
     private GraphPathInMemory createMockPathOfLength(final int len) {

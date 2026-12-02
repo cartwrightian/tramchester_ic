@@ -73,8 +73,8 @@ public class GroupedStationState extends TraversalState {
                                 Stream<GraphRelationship> relationships, TramDuration cost,
                                 Towards<GroupedStationState> builder, GraphNode graphNode) {
         super(parent, relationships, cost, builder.getDestination(), graphNode.getId());
-        final IdFor<StationGroup> stationGroupdId = graphNode.getStationGroupId();
-        journeyStateUpdate.recordStationGroup(stationGroupdId);
+        final IdFor<StationGroup> stationGroupId = graphNode.getStationGroupId();
+        journeyStateUpdate.recordStationGroup(stationGroupId);
     }
 
     @Override
