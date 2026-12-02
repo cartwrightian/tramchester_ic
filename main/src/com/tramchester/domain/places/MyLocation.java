@@ -61,7 +61,7 @@ public class MyLocation implements Location<MyLocation> {
     }
 
     @Override
-    public LocationId<MyLocation> getLocationId() {
+    public LocationId getLocationId() {
         return LocationId.wrap(createId(latLong));
     }
 

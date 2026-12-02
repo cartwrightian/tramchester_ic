@@ -35,7 +35,7 @@ public class TowardsDestination {
     private final LocationCollection destinations;
     private final GraphTransaction txn;
 
-    private Set<LocationId<Station>> neighbours;
+    private Set<LocationId> neighbours;
     private boolean started;
     private LocationCollection expanded;
 
@@ -123,7 +123,7 @@ public class TowardsDestination {
     }
 
     private boolean isContains(final GraphRelationship depart) {
-        final LocationId<?> locationId = depart.getLocationId(txn);
+        final LocationId locationId = depart.getLocationId(txn);
         return expanded.contains(locationId) || neighbours.contains(locationId);
     }
 

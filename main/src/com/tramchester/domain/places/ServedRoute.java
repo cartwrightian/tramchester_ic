@@ -23,14 +23,14 @@ public class ServedRoute {
 
     // TODO TEST ME PROPERLY!
 
-    private final LocationId<?> locationId;
+    private final LocationId locationId;
     private final Set<RouteAndService> routeAndServices;
     private final Map<TimeWindowsKey, TimeRange> timeWindows;
 
     private final IdSet<Route> routeIds; // for performance, significant
     private final EnumSet<TransportMode> allServedModes; // for performance, significant
 
-    public ServedRoute(final LocationId<?> locationId) {
+    public ServedRoute(final LocationId locationId) {
         this.locationId = locationId;
         routeAndServices = new HashSet<>();
         timeWindows = new HashMap<>();

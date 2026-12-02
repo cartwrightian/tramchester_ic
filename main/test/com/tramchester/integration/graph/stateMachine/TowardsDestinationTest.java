@@ -93,7 +93,7 @@ public class TowardsDestinationTest {
         LocationCollection destinations = LocationCollectionSingleton.of(station);
 
         departs.forEach(depart -> {
-            LocationId<?> locationId = depart.getLocationId(txn);
+            LocationId locationId = depart.getLocationId(txn);
             assertTrue(destinations.contains(locationId));
         });
 
@@ -129,7 +129,7 @@ public class TowardsDestinationTest {
         assertFalse(towardsGroup.isEmpty());
 
         towardsGroup.forEach(relationship -> {
-            LocationId<?> locationId = relationship.getLocationId(txn);
+            LocationId locationId = relationship.getLocationId(txn);
             assertTrue(destinations.contains(locationId), "Did not find " + locationId + " in " + destinations);
         });
     }

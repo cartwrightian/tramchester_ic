@@ -155,7 +155,7 @@ public class PostcodeLocation implements Location<PostcodeLocation>, CoreDomain,
     }
 
     @Override
-    public LocationId<PostcodeLocation> getLocationId() {
+    public LocationId getLocationId() {
         return id.getLocationId();
     }
 

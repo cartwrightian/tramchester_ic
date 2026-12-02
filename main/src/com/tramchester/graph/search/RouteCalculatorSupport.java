@@ -393,20 +393,20 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
 
         if (journeyRequest.getRequestedModes().equals(TransportMode.TramsOnly)) {
             final List<Location<?>> path = journey.getPath();
-            final List<LocationId<?>> dups = getDuplicatesOnPath(path);
+            final List<LocationId> dups = getDuplicatesOnPath(path);
 
             if (dups.isEmpty()) {
                 return true;
             }
-            logger.warn("Duplicated stations %s on path %s for %s".formatted(HasId.asIds(dups), HasId.asIds(path), journey));
+            logger.warn("Duplicated stations %s on path %s for %s".formatted(dups, HasId.asIds(path), journey));
             return false;
         }
         return true;
 
     }
 
-    List<LocationId<?>> getDuplicatesOnPath(final List<Location<?>> path) {
-        Set<LocationId<?>> unique = path.stream().map(Location::getLocationId).collect(Collectors.toSet());
+    List<LocationId> getDuplicatesOnPath(final List<Location<?>> path) {
+        Set<LocationId> unique = path.stream().map(Location::getLocationId).collect(Collectors.toSet());
 
         return unique.stream().
                 filter(locationId -> (path.stream().filter(location -> location.getLocationId().equals(locationId)).count() > 1))

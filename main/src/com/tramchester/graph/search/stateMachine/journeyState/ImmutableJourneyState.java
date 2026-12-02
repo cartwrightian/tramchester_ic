@@ -26,7 +26,7 @@ public interface ImmutableJourneyState extends HasTransportMode, CoreJourneyStat
 
     boolean alreadyDeparted(IdFor<Trip> tripId);
     GraphNodeId getNodeId();
-    LocationId<?> approxPosition();
+    LocationId approxPosition();
 
     boolean duplicatedBoardingSeen();
     boolean justBoarded();

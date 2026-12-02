@@ -29,8 +29,8 @@ public class StationAvailabilityRepository {
     // TODO Need to tidy up handling of different location types here, it is messy and inconsistent
 
     // NOTE: use routes here since they tend to have specific times ranges, whereas services end up 24x7 some stations
-    private final Map<LocationId<?>, ServedRoute> pickupsForLocations;
-    private final Map<LocationId<?>, ServedRoute> dropoffsForLocations;
+    private final Map<LocationId, ServedRoute> pickupsForLocations;
+    private final Map<LocationId, ServedRoute> dropoffsForLocations;
 
     private final ServicesForLocationRepository servicesForLocations;
 
@@ -80,7 +80,7 @@ public class StationAvailabilityRepository {
     }
 
     private void addInterchangeStation(final InterchangeStation interchangeStation, final boolean diagnostic) {
-        final LocationId<?> locationId = interchangeStation.getLocationId();
+        final LocationId locationId = interchangeStation.getLocationId();
         final ServedRoute dropOffsAtLocation = getDropOffsFor(locationId);
         if (!dropOffsAtLocation.addFor(interchangeStation, interchangeStation.getDropoffRoutes(), StopCall::getArrivalTime)) {
             if (diagnostic) {
@@ -98,7 +98,7 @@ public class StationAvailabilityRepository {
     }
 
     private void addStation(final Station station, final boolean diagnostic) {
-        final LocationId<Station> locationId = station.getLocationId();
+        final LocationId locationId = station.getLocationId();
         final ServedRoute dropOffsAtLocation = getDropOffsFor(locationId);
         if (!dropOffsAtLocation.addFor(station.getId(), station.getDropoffRoutes(), StopCall::getArrivalTime)) {
             if (diagnostic) {
@@ -115,7 +115,7 @@ public class StationAvailabilityRepository {
 
     }
 
-    private ServedRoute getPickupsFor(final LocationId<?> locationId) {
+    private ServedRoute getPickupsFor(final LocationId locationId) {
         final ServedRoute pickupsAtLocation;
         if (pickupsForLocations.containsKey(locationId)) {
             pickupsAtLocation = dropoffsForLocations.get(locationId);
@@ -126,7 +126,7 @@ public class StationAvailabilityRepository {
         return pickupsAtLocation;
     }
 
-    private ServedRoute getDropOffsFor(final LocationId<?> locationId) {
+    private ServedRoute getDropOffsFor(final LocationId locationId) {
         final ServedRoute dropOffsAtLocation;
         if (dropoffsForLocations.containsKey(locationId)) {
             dropOffsAtLocation = dropoffsForLocations.get(locationId);
@@ -163,7 +163,7 @@ public class StationAvailabilityRepository {
             return isGroupAvailable(stationGroup, date, timeRange, requestedModes);
         }
 
-        final LocationId<?> locationId = location.getLocationId();
+        final LocationId locationId = location.getLocationId();
 
         if (!location.anyOverlapWith(requestedModes)) {
             // warn -> info
@@ -208,7 +208,7 @@ public class StationAvailabilityRepository {
 
     public Set<Route> getPickupRoutesFor(final Location<?> location, final TramDate date, final TimeRange timeRange,
                                          final ImmutableEnumSet<TransportMode> modes) {
-        final LocationId<?> locationId = location.getLocationId();
+        final LocationId locationId = location.getLocationId();
 
         if (location.getLocationType()==LocationType.StationGroup) {
             final StationLocalityGroup stationGroup = (StationLocalityGroup) location;
@@ -253,7 +253,7 @@ public class StationAvailabilityRepository {
             return getDropoffRoutesFor(closedStation, date,timeRange, modes);
         }
 
-        final LocationId<?> locationId = location.getLocationId();
+        final LocationId locationId = location.getLocationId();
 
         if (!dropoffsForLocations.containsKey(locationId)) {
             throw new RuntimeException("No dropoffs for " + locationId);
@@ -299,7 +299,7 @@ public class StationAvailabilityRepository {
         return pickupsForLocations.size() + dropoffsForLocations.size();
     }
 
-    public ServedRoute getServedPickUpRouteFor(final LocationId<?> location) {
+    public ServedRoute getServedPickUpRouteFor(final LocationId location) {
         return dropoffsForLocations.get(location);
     }
 

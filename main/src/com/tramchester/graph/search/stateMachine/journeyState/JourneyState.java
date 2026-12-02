@@ -292,7 +292,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
     }
 
     @Override
-    public LocationId<?> approxPosition() {
+    public LocationId approxPosition() {
         return coreState.getLastVisited();
     }
 
@@ -349,7 +349,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
         private int numberNeighbourConnections;
 //        private int numberOfDiversionsTaken;
 //        private boolean currentlyOnDiversion;
-        private LocationId<?> lastSeenStation;
+        private LocationId lastSeenStation;
 
         private final TramTime queryTime;
 
@@ -376,7 +376,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
                                                   final TransportMode currentMode, final int numberOfWalkingConnections,
                                                   final int numberNeighbourConnections,
 //                                                  final int numberOfDiversionsTaken,
-                          final LocationId<?> lastSeenStation,
+                          final LocationId lastSeenStation,
                                                     final boolean duplicatedBoardingSeen, TramTime firstBoardTime) {
             this.hasBegun = hasBegun;
             this.queryTime = queryTime;
@@ -493,7 +493,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             lastSeenStation = LocationId.wrap(stationGroupId);
         }
 
-        public LocationId<?> getLastVisited() {
+        public LocationId getLastVisited() {
             return lastSeenStation;
         }
 

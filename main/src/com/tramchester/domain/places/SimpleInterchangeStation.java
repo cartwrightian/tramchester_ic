@@ -71,7 +71,7 @@ public class SimpleInterchangeStation implements InterchangeStation {
     }
 
     @Override
-    public LocationId<?> getLocationId() {
+    public LocationId getLocationId() {
         return station.getLocationId();
     }
 

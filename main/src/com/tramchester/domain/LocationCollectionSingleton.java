@@ -40,7 +40,7 @@ public class LocationCollectionSingleton implements LocationCollection {
     }
 
     @Override
-    public boolean contains(final LocationId<?> locationId) {
+    public boolean contains(final LocationId locationId) {
         return theLocation.getLocationId().equals(locationId);
     }
 

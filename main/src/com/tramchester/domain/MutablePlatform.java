@@ -4,10 +4,7 @@ import com.google.common.collect.Streams;
 import com.tramchester.domain.collections.ImmutableEnumSet;
 import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.id.PlatformId;
-import com.tramchester.domain.places.LocationId;
-import com.tramchester.domain.places.LocationType;
-import com.tramchester.domain.places.NPTGLocality;
-import com.tramchester.domain.places.Station;
+import com.tramchester.domain.places.*;
 import com.tramchester.domain.presentation.LatLong;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.geo.CoordinateTransforms;
@@ -23,7 +20,7 @@ import static java.lang.String.format;
 
 public class MutablePlatform implements Platform {
 
-    private final LocationId<Platform> id;
+    private final IdFor<Platform> id;
     private final String name;
     private final String platformNumber;
     private final LatLong latLong;
@@ -37,7 +34,7 @@ public class MutablePlatform implements Platform {
 
     public MutablePlatform(IdFor<Platform> id, Station station, String platformName, DataSourceID dataSourceId, String platformNumber,
                            IdFor<NPTGLocality> localityId, LatLong latLong, GridPosition gridPosition, boolean isMarkedInterchange) {
-        this.id = LocationId.wrap(id);
+        this.id = id;
         this.station = station;
         this.dataSourceId = dataSourceId;
         this.platformNumber = platformNumber;
@@ -81,13 +78,13 @@ public class MutablePlatform implements Platform {
     }
 
     @Override
-    public LocationId<Platform> getLocationId() {
-        return id;
+    public LocationId getLocationId() {
+        return LocationId.wrap(id);
     }
 
     @Override
     public IdFor<Platform> getId() {
-        return id.getId();
+        return id;
     }
 
     @Override

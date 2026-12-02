@@ -106,7 +106,7 @@ public class LinkedInterchangeStation implements InterchangeStation {
     }
 
     @Override
-    public LocationId<?> getLocationId() {
+    public LocationId getLocationId() {
         return origin.getLocationId();
     }
 

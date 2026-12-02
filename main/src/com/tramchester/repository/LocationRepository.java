@@ -52,7 +52,7 @@ public class LocationRepository {
         };
     }
 
-    public Location<?> getLocation(final LocationId<?> locationId) {
+    public Location<?> getLocation(final LocationId locationId) {
         if (!locationId.isValid()) {
             throw new RuntimeException("InvalidLocationId");
         }
@@ -65,12 +65,12 @@ public class LocationRepository {
         };
     }
 
-    private Location<Station> getStation(final LocationId<?> location) {
+    private Station getStation(final LocationId location) {
         final IdFor<Station> stationId = StringIdFor.convert(location.getId(), Station.class);
         return stationRepository.getStationById(stationId);
     }
 
-    private StationLocalityGroup getGroupStation(final LocationId<?> location) {
+    private StationLocalityGroup getGroupStation(final LocationId location) {
         final IdFor<StationGroup> localityGroupId = StringIdFor.convert(location.getId(), StationGroup.class);
         return stationGroupsRepository.getStationGroup(localityGroupId);
     }

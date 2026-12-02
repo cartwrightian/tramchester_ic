@@ -63,7 +63,7 @@ public abstract class StopCall {
         return station.getId();
     }
 
-    public LocationId<?> getLocationId() {
+    public LocationId getLocationId() {
         return station.getLocationId();
     }
 

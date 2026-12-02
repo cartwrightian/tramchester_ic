@@ -33,7 +33,7 @@ public interface GraphRelationship extends GraphEntity<GraphRelationshipId> {
     IdFor<Station> getEndStationId(GraphTransaction txn);
     IdFor<Station> getStartStationId(GraphTransaction txn);
     IdFor<StationGroup> getStationGroupId(GraphTransaction txn);
-    LocationId<?> getLocationId(GraphTransaction txn);
+    LocationId getLocationId(GraphTransaction txn);
 
     TramTime getTime();
     int getHour();

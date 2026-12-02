@@ -20,7 +20,7 @@ public interface InterchangeStation extends HasId<Station>, HasTransportModes, H
         return getId();
     }
 
-    LocationId<?> getLocationId();
+    LocationId getLocationId();
 
     boolean isAvailableSameMode(ImmutableEnumSet<TransportMode> modes);
 

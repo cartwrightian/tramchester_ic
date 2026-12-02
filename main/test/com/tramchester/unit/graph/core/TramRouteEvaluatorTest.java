@@ -127,7 +127,7 @@ class TramRouteEvaluatorTest extends EasyMockSupport {
         nodeId = TestNodeId.TestOnly(42L);
         final GraphNodeId previousNodeId = TestNodeId.TestOnly(21L);
 
-        LocationId<Station> approxPosition = Shudehill.getLocationId();
+        LocationId approxPosition = Shudehill.getLocationId();
         howIGotHere = new HowIGotHere(nodeId, previousNodeId, TraversalStateType.MinuteState, approxPosition,
                 TramStations.MarketStreet.getId(), Collections.emptyList());
 

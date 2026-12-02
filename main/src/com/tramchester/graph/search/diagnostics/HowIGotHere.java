@@ -19,7 +19,7 @@ public class HowIGotHere {
     private final GraphNodeId previousId;
 
     private final TraversalStateType traversalStateType;
-    private final LocationId<?> approxPosition;
+    private final LocationId approxPosition;
     private final IdFor<Station> towards;
 
     // only when diag enabled
@@ -32,7 +32,7 @@ public class HowIGotHere {
 
     // test support
     public HowIGotHere(final GraphNodeId endNodeId, final GraphNodeId previousNodeId, final TraversalStateType traversalStateType,
-                       LocationId<?> approxPosition, final IdFor<Station> towards, List<PropertyDTO> endProperties) {
+                       LocationId approxPosition, final IdFor<Station> towards, List<PropertyDTO> endProperties) {
         this.nodeId = endNodeId;
         this.previousId = previousNodeId;
         this.traversalStateType = traversalStateType;
@@ -91,7 +91,7 @@ public class HowIGotHere {
                 '}';
     }
 
-    public LocationId<?> getApproxLocation() {
+    public LocationId getApproxLocation() {
         return approxPosition;
     }
 

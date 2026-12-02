@@ -32,7 +32,7 @@ public class LocationDistances {
         // only look up distance to destination once for any station
         // note: assumes FindDistancesTo lifetime is limited to one query, otherwise need tuning of cache creation to
         // avoid memory issues
-        private final Cache<LocationId<?>, Long> cache;
+        private final Cache<LocationId, Long> cache;
 
         public FindDistancesTo(final LocationCollection destinationLocations) {
             destinationGrids = destinationLocations.locationStream().
@@ -42,11 +42,11 @@ public class LocationDistances {
             cache = Caffeine.newBuilder().build();
         }
 
-        public long shortestDistanceToDest(final LocationId<?> locationId) {
+        public long shortestDistanceToDest(final LocationId locationId) {
             return cache.get(locationId, this::getMinDistance);
         }
 
-        private Long getMinDistance(final LocationId<?> locationId) {
+        private Long getMinDistance(final LocationId locationId) {
             final Location<?> location = locationRepository.getLocation(locationId);
             final GridPosition gridPosition = location.getGridPosition();
 
@@ -57,7 +57,7 @@ public class LocationDistances {
             return find.orElse(Long.MAX_VALUE);
         }
 
-        public int compare(final LocationId<?> locationA, final LocationId<?> locationB) {
+        public int compare(final LocationId locationA, final LocationId locationB) {
             final long distanceA = shortestDistanceToDest(locationA);
             final long distanceB = shortestDistanceToDest(locationB);
 

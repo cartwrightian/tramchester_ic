@@ -24,7 +24,7 @@ public class ServicesForLocationRepository {
 
     private final StationRepository stationRepository;
     private final TripRepository tripRepository;
-    private final Map<LocationId<?>, Set<Service>> servicesForLocations;
+    private final Map<LocationId, Set<Service>> servicesForLocations;
 
     @Inject
     public ServicesForLocationRepository(StationRepository stationRepository, TripRepository tripRepository) {
@@ -52,15 +52,15 @@ public class ServicesForLocationRepository {
         logger.info("Stopped");
     }
 
-    public Set<Service> getFor(final LocationId<?> locationId) {
+    public Set<Service> getFor(final LocationId locationId) {
         return servicesForLocations.get(locationId);
     }
 
-    public boolean isAvailable(final TramDate date, final LocationId<?> locationId) {
+    public boolean isAvailable(final TramDate date, final LocationId locationId) {
         return servicesForLocations.get(locationId).stream().anyMatch(service -> service.getCalendar().operatesOn(date));
     }
 
-    public boolean modesOverlap(final ImmutableEnumSet<TransportMode> modes, final LocationId<?> locationId) {
+    public boolean modesOverlap(final ImmutableEnumSet<TransportMode> modes, final LocationId locationId) {
         return servicesForLocations.get(locationId).stream().anyMatch(service -> service.anyOverlapWith(modes));
     }
 }

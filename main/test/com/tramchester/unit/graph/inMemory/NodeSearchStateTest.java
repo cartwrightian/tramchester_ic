@@ -14,6 +14,7 @@ import com.tramchester.mappers.Geography;
 import com.tramchester.repository.LocationRepository;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.reference.KnownLocations;
+import com.tramchester.testSupport.reference.TramStations;
 import org.easymock.EasyMock;
 import org.easymock.EasyMockSupport;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import java.util.PriorityQueue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
 
 public class NodeSearchStateTest extends EasyMockSupport {
 
@@ -179,31 +179,29 @@ public class NodeSearchStateTest extends EasyMockSupport {
         assertEquals(stateA, thrid);
     }
 
-    @Disabled("WIP")
     @Test
     void shouldTestForDistance() {
 
-        fail("WIP");
-
         TramchesterConfig config = TestEnv.GET();
         Geography geography = new Geography(config);
-        LocationRepository locationRepository = EasyMock.createMock(LocationRepository.class);
+        LocationRepository locationRepository = createMock(LocationRepository.class);
 
         Location<?> start = KnownLocations.nearBury.location();
         Location<?> destination = KnownLocations.nearAltrincham.location();
 
-        JourneyState journeyStateA = EasyMock.createMock(JourneyState.class);
-        JourneyState journeyStateB = EasyMock.createMock(JourneyState.class);
-        JourneyState journeyStateC = EasyMock.createMock(JourneyState.class);
+        JourneyState journeyStateA = createMock(JourneyState.class);
+        JourneyState journeyStateB = createMock(JourneyState.class);
+        JourneyState journeyStateC = createMock(JourneyState.class);
 
-        //EasyMock.expect(journeyStateA.approxPosition()).andReturn(id);
+        EasyMock.expect(journeyStateA.approxPosition()).andReturn(TramStations.Victoria.getLocationId());
+        //EasyMock.expect(locationRepository.getLocation(TramStations.Victoria.getLocationId())).andReturn(TramStations.Victoria.fake());
 
         GraphPathInMemory path = createMockPathOfLength(8);
 
+        replayAll();
         SearchStateFactoryProvider.SearchStateDistanceFactory nodeSearchStateFactory =
                 new SearchStateFactoryProvider.SearchStateDistanceFactory(geography, locationRepository, start, destination);
 
-        replayAll();
         NodeSearchState<?> stateA = nodeSearchStateFactory.createNodeSearchState(getStateKey(1), TramDuration.ofMinutes(8), path, false, journeyStateA);
         NodeSearchState<?> stateB = nodeSearchStateFactory.createNodeSearchState(getStateKey(2), TramDuration.ofMinutes(8), path, false, journeyStateB);
         NodeSearchState<?> stateC = nodeSearchStateFactory.createNodeSearchState(getStateKey(3), TramDuration.ofMinutes(8), path, false, journeyStateC);

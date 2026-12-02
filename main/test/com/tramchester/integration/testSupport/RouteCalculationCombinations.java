@@ -20,7 +20,6 @@ import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.core.GraphDatabase;
 import com.tramchester.graph.core.GraphTransaction;
-import com.tramchester.graph.search.TramRouteCalculator;
 import com.tramchester.repository.*;
 import com.tramchester.testSupport.UpcomingDates;
 import org.apache.commons.lang3.tuple.Pair;
@@ -85,7 +84,7 @@ public class RouteCalculationCombinations<T extends Location<T>> {
                         journeyRequest.getDate());
     }
 
-    public Optional<Journey> findJourneys(final GraphTransaction txn, final LocationId<T> start, final LocationId<T> dest,
+    public Optional<Journey> findJourneys(final GraphTransaction txn, final LocationId start, final LocationId dest,
                                           final JourneyRequest journeyRequest, final Running running) {
         return calculator.calculateRouteAsStream(locationRepository.getLocation(start), locationRepository.getLocation(dest),
                         journeyRequest)
@@ -160,7 +159,7 @@ public class RouteCalculationCombinations<T extends Location<T>> {
         final TramDate queryDate = request.getDate();
         final TramTime queryTime = request.getOriginalTime();
 
-        final Function<LocationId<T>, String> resolver = id -> locationRepository.getLocation(id).getName();
+        final Function<LocationId, String> resolver = id -> locationRepository.getLocation(id).getName();
 
         Stream<JourneyOrNot<T>> resultsStream = combinations.
                 parallelStream().
@@ -188,7 +187,7 @@ public class RouteCalculationCombinations<T extends Location<T>> {
 
     public JourneyOrNot<T> createResult(LocationIdPair<T> locationIdPair, TramDate queryDate, TramTime queryTime,
                                         Optional<Journey> optionalJourney) {
-        final Function<LocationId<T>, String> resolver = id -> locationRepository.getLocation(id).getName();
+        final Function<LocationId, String> resolver = id -> locationRepository.getLocation(id).getName();
         final LocationIdAndNamePair<T> requested = new LocationIdAndNamePair<>(locationIdPair, resolver);
         return new JourneyOrNot<>(requested, queryDate, queryTime, optionalJourney);
     }

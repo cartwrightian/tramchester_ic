@@ -23,7 +23,7 @@ public class MutableStation implements Station {
     // TODO into config?
     public static final int DEFAULT_MIN_CHANGE_TIME = 1;
 
-    private final LocationId<Station> id;
+    private final IdFor<Station> id;
     private final IdFor<NPTGLocality> localityId;
     private final String name;
     private final LatLong latLong;
@@ -59,7 +59,7 @@ public class MutableStation implements Station {
         servesRoutesDropoff = new HashSet<>();
         passedByRoute = new HashSet<>();
 
-        this.id = LocationId.wrap(stationId);
+        this.id = stationId;
         this.name = stationName;
         this.latLong = latLong;
         this.isCentral = isCentral;
@@ -74,13 +74,13 @@ public class MutableStation implements Station {
     }
 
     @Override
-    public LocationId<Station> getLocationId() {
-        return id;
+    public LocationId getLocationId() {
+        return LocationId.wrap(id);
     }
 
     @Override
     public IdFor<Station> getId() {
-        return id.getId();
+        return id;
     }
 
     @Override

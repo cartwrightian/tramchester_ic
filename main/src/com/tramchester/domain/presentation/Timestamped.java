@@ -28,7 +28,7 @@ public class Timestamped  {
         // deserialisation
     }
 
-    public Timestamped(final LocationId<?> id, final LocalDateTime when, final LocationType locationType) {
+    public Timestamped(final LocationId id, final LocalDateTime when, final LocationType locationType) {
         this(IdForDTO.createFor(id), when, locationType);
     }
 

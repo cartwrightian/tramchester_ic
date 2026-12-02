@@ -18,11 +18,11 @@ public class LocationIdAndNamePair<T extends Location<T>> {
         this.namePair = namePair;
     }
 
-    public LocationIdAndNamePair(LocationIdPair<T> idPair, Function<LocationId<T>, String> resolvesName) {
+    public LocationIdAndNamePair(LocationIdPair<T> idPair, Function<LocationId, String> resolvesName) {
         this(idPair, resolveNames(resolvesName, idPair));
     }
 
-    private static <T extends Location<T>> Pair<String, String> resolveNames(Function<LocationId<T>, String> resolves, LocationIdPair<T> idPair) {
+    private static <T extends Location<T>> Pair<String, String> resolveNames(Function<LocationId, String> resolves, LocationIdPair<T> idPair) {
         String firstName = resolves.apply(idPair.getBeginLocationId());
         String secondName = resolves.apply(idPair.getEndLocationId());
         return Pair.of(firstName, secondName);
@@ -44,11 +44,11 @@ public class LocationIdAndNamePair<T extends Location<T>> {
         return idPair.getEndId();
     }
 
-    public LocationId<T> getBeginLocationId() {
+    public LocationId getBeginLocationId() {
         return idPair.getBeginLocationId();
     }
 
-    public LocationId<T> getEndLocationId() {
+    public LocationId getEndLocationId() {
         return idPair.getEndLocationId();
     }
 

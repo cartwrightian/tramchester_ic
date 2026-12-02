@@ -418,8 +418,8 @@ public class RouteCalculatorTest {
         });
     }
 
-    List<LocationId<?>> getDuplicatesOnPath(final List<Location<?>> path) {
-        Set<LocationId<?>> unique = path.stream().map(Location::getLocationId).collect(Collectors.toSet());
+    List<LocationId> getDuplicatesOnPath(final List<Location<?>> path) {
+        Set<LocationId> unique = path.stream().map(Location::getLocationId).collect(Collectors.toSet());
 
         return unique.stream().
                 filter(locationId -> (path.stream().filter(location -> location.getLocationId().equals(locationId)).count() > 1))

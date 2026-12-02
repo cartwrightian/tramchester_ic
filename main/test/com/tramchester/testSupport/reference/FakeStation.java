@@ -40,7 +40,7 @@ public interface FakeStation extends HasId<Station> {
         return stationRepository.getStationById(getId());
     }
 
-    default LocationId<Station> getLocationId() {
+    default LocationId getLocationId() {
         return LocationId.wrap(getId());
     }
 

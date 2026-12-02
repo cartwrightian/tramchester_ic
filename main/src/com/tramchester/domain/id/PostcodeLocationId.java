@@ -34,7 +34,7 @@ public class PostcodeLocationId extends ContainsId<PostcodeLocation> {
                 "}";
     }
 
-    public LocationId<PostcodeLocation> getLocationId() {
+    public LocationId getLocationId() {
         // TODO to field? Efficiency.
         return LocationId.wrap(getContainedId());
     }

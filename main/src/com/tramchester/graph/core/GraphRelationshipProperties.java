@@ -338,7 +338,7 @@ public abstract class GraphRelationshipProperties <T extends GraphEntityProperti
 
     @JsonIgnore
     @Override
-    public LocationId<?> getLocationId(final GraphTransaction txn) {
+    public LocationId getLocationId(final GraphTransaction txn) {
         final TransportRelationshipTypes transportRelationshipTypes = getType();
         if (HAS_STATION_ID.contains(transportRelationshipTypes)) {
             return LocationId.wrap(getStationId());

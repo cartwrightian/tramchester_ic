@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.tramchester.domain.Platform;
 import com.tramchester.domain.Route;
 import com.tramchester.domain.id.serialization.IdForDTOSerialization;
+import com.tramchester.domain.places.LocationId;
 import com.tramchester.domain.places.PostcodeLocation;
 import com.tramchester.domain.presentation.LatLong;
 
@@ -44,11 +45,15 @@ public class IdForDTO {
         this.actualId = id;
     }
 
-    public static IdForDTO createFor(HasId<?> hasId) {
+    public static IdForDTO createFor(final HasId<?> hasId) {
         return new IdForDTO(hasId.getId());
     }
 
-    public static IdForDTO createFor(IdFor<?> id) {
+    public static IdForDTO createFor(final LocationId locationId) {
+        return new IdForDTO(locationId.getId());
+    }
+
+    public static IdForDTO createFor(final IdFor<?> id) {
         return new IdForDTO(id);
     }
 

@@ -44,14 +44,14 @@ public class CreateJourneyDiagnostics {
 
         reasons.forEach(reason -> {
             final HowIGotHere howIGotHere = reason.getHowIGotHere();
-            final LocationId<?> locationId = howIGotHere.getApproxLocation();
+            final LocationId locationId = howIGotHere.getApproxLocation();
             if (locationId.isValid()) {
                 final GraphNodeId endNodeId = howIGotHere.getEndNodeId();
                 final DiagNode node = tree.addOrUpdateNode(locationId, endNodeId);
 
                 if (howIGotHere.hasTowardsId()) {
                     final IdFor<Station> towardsId = howIGotHere.getTowardsId();
-                    final LocationId<Station> towardsLocationId = LocationId.wrap(towardsId);
+                    final LocationId towardsLocationId = LocationId.wrap(towardsId);
                     tree.updateRelationshipsFor(node, towardsLocationId, reason, endNodeId);
                 } else {
                     node.addReason(reason);
@@ -230,13 +230,13 @@ public class CreateJourneyDiagnostics {
     }
 
     private class DiagnosticTree {
-        private final Map<LocationId<?>, DiagNode> nodes;
+        private final Map<LocationId, DiagNode> nodes;
 
         public DiagnosticTree() {
             nodes = new HashMap<>();
         }
 
-        public DiagNode addOrUpdateNode(final LocationId<?> stationId, final GraphNodeId nodeId) {
+        public DiagNode addOrUpdateNode(final LocationId stationId, final GraphNodeId nodeId) {
 
             final DiagNode diagNode;
             if (!nodes.containsKey(stationId)) {
@@ -251,7 +251,7 @@ public class CreateJourneyDiagnostics {
             return diagNode;
         }
 
-        public void updateRelationshipsFor(final DiagNode node, final LocationId<Station> towardsId, final HeuristicsReason reason,
+        public void updateRelationshipsFor(final DiagNode node, final LocationId towardsId, final HeuristicsReason reason,
                                            final GraphNodeId associatedGraphNodeId) {
             final DiagNode towardsNode = addOrUpdateNode(towardsId, associatedGraphNodeId);
             node.addEdgeTowards(towardsId, towardsNode, reason);
@@ -263,19 +263,19 @@ public class CreateJourneyDiagnostics {
     }
 
     private class DiagNode {
-        private final LocationId<?> locationId;
-        private final Map<LocationId<?>, Edge> edges;
+        private final LocationId locationId;
+        private final Map<LocationId, Edge> edges;
         private final Set<HeuristicsReason> reasonCodes;
         private final Set<GraphNodeId> associatedNodeIds;
 
-        private DiagNode(final LocationId<?> locationId) {
+        private DiagNode(final LocationId locationId) {
             this.locationId = locationId;
             edges = new HashMap<>();
             reasonCodes = new HashSet<>();
             associatedNodeIds = new HashSet<>();
         }
 
-        public void addEdgeTowards(final LocationId<Station> towardsId, final DiagNode towardsNode, final HeuristicsReason heuristicsReason) {
+        public void addEdgeTowards(final LocationId towardsId, final DiagNode towardsNode, final HeuristicsReason heuristicsReason) {
             final Edge edge;
             if (edges.containsKey(towardsId)) {
                 edge = edges.get(towardsId);

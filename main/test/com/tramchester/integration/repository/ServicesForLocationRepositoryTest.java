@@ -51,7 +51,7 @@ public class ServicesForLocationRepositoryTest {
     @Test
     void shouldCheckForOverlappingModes() {
         Station station = TramStations.Piccadilly.from(stationRepository);
-        LocationId<Station> locationId = station.getLocationId();
+        LocationId locationId = station.getLocationId();
 
         assertTrue(repository.modesOverlap(TramsOnly, locationId));
         assertFalse(repository.modesOverlap(TransportMode.Bus.singleton(), locationId));
@@ -60,7 +60,7 @@ public class ServicesForLocationRepositoryTest {
     @Test
     void shouldHaveServicesForPiccadilly() {
         Station station = TramStations.Piccadilly.from(stationRepository);
-        LocationId<Station> locationId = station.getLocationId();
+        LocationId locationId = station.getLocationId();
 
         Set<Service> services = repository.getFor(locationId);
 

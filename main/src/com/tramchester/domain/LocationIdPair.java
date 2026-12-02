@@ -31,7 +31,7 @@ public class LocationIdPair<TYPE extends Location<TYPE>> {
         return pair.getFirst();
     }
 
-    public LocationId<TYPE> getBeginLocationId() {
+    public LocationId getBeginLocationId() {
         return LocationId.wrap(getBeginId());
     }
 
@@ -39,7 +39,7 @@ public class LocationIdPair<TYPE extends Location<TYPE>> {
         return pair.getSecond();
     }
 
-    public LocationId<TYPE> getEndLocationId() {
+    public LocationId getEndLocationId() {
         return LocationId.wrap(getEndId());
     }
 

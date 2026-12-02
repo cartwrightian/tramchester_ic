@@ -65,7 +65,7 @@ public class SearchStateFactoryProvider {
         private final LocationRepository locationRepository;
         private final Location<?> destination;
         private final ComparableQuantity<Length> initialDistance;
-        private final ConcurrentMap<LocationId<?>, ComparableQuantity<Length>> cache;
+        private final ConcurrentMap<LocationId, ComparableQuantity<Length>> cache;
 
         public SearchStateDistanceFactory(Geography geography, LocationRepository locationRepository, Location<?> start, Location<?> destination) {
             this.geography = geography;
@@ -78,7 +78,7 @@ public class SearchStateFactoryProvider {
         @Override
         public NodeSearchState<ComparableQuantity<Length>> createNodeSearchState(final SearchStateKey stateKey, final TramDuration tramDuration, final GraphPathInMemory path,
                                                                                  final boolean towardsDest, final JourneyState journeyState) {
-            final LocationId<?> approxPosition = journeyState.approxPosition();
+            final LocationId approxPosition = journeyState.approxPosition();
 
             final ComparableQuantity<Length> distance;
             if (approxPosition.isValid()) {
@@ -91,7 +91,7 @@ public class SearchStateFactoryProvider {
             return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, distance, Comparable::compareTo);
         }
 
-        private ComparableQuantity<Length> findDistance(final LocationId<?> approxPosition) {
+        private ComparableQuantity<Length> findDistance(final LocationId approxPosition) {
             final Location<?> currentLocation = locationRepository.getLocation(approxPosition);
             return geography.getDistanceBetweenInMeters(destination, currentLocation);
         }

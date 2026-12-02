@@ -33,6 +33,9 @@ public enum LocationType {
         if (theType.equals(com.tramchester.domain.places.MyLocation.class)) {
             return MyLocation;
         }
+        if (theType.equals(com.tramchester.domain.StationGroup.class)) {
+            return StationGroup;
+        }
         throw new RuntimeException("Cannot convert type " + theType + " to a location type for id " + locationId);
 
     }

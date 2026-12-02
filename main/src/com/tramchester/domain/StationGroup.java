@@ -28,14 +28,13 @@ public class StationGroup implements Location<StationGroup>, GraphProperty, HasG
     private final DataSourceID dataSourceId;
     private final String name;
     private final IdFor<NPTGLocality> localityId;
-    private final LocationId<StationGroup> id;
+    private final IdFor<StationGroup> id;
 
     public StationGroup(final LocationSet<Station> groupedStations, final String name, final LatLong latLong,
                         final IdFor<NPTGLocality> localityId) {
         this.localityId = localityId;
 
-        final IdFor<StationGroup> groupId = createId(localityId);
-        this.id = LocationId.wrap(groupId);
+        this.id = createId(localityId);
 
         if (groupedStations.isEmpty()) {
             throw new RuntimeException("Attempt to create empty group for name: " +name);
@@ -69,14 +68,13 @@ public class StationGroup implements Location<StationGroup>, GraphProperty, HasG
 
     @Override
     public IdFor<StationGroup> getId() {
-        return id.getId();
-    }
-
-    @Override
-    public LocationId<StationGroup> getLocationId() {
         return id;
     }
 
+    @Override
+    public LocationId getLocationId() {
+        return LocationId.wrap(id);
+    }
 
     @Override
     public String getName() {
