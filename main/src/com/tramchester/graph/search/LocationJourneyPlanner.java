@@ -89,7 +89,8 @@ public class LocationJourneyPlanner {
 
         // station => station
         final Running running = () -> true;
-        return calculator.calculateRoute(txn, start, destination, journeyRequest, running, createNodeSearchStateFactory());
+        return calculator.calculateRoute(txn, start, destination, journeyRequest, running,
+                createNodeSearchStateFactory(start, destination));
     }
 
 //    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
@@ -124,7 +125,7 @@ public class LocationJourneyPlanner {
         final Stream<Journey> journeys;
         Running running = () -> true;
         journeys = calculator.calculateRouteWalkAtStart(txn, walksToStart, startOfWalkNode, destination, journeyRequest,
-                numberOfChanges, running, createNodeSearchStateFactory());
+                numberOfChanges, running, createNodeSearchStateFactory(start, destination));
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
@@ -170,7 +171,7 @@ public class LocationJourneyPlanner {
         final Stream<Journey> journeys;
         final Running running = () -> true;
         journeys = calculator.calculateRouteWalkAtEnd(txn, start, endWalk, destinationStations,
-                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory());
+                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory(start, destination));
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
@@ -209,15 +210,15 @@ public class LocationJourneyPlanner {
         Running running = () -> true;
 
         journeys = calculator.calculateRouteWalkAtStartAndEnd(txn, walksAtStart, startNode, endWalk, destinationStations,
-                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory());
+                journeyRequest, numberOfChanges, running, createNodeSearchStateFactory(start, dest));
 
         //noinspection ResultOfMethodCallIgnored
         journeys.onClose(nodesAndRelationships::delete);
         return journeys;
     }
 
-    private NodeSearchStateFactory<?> createNodeSearchStateFactory() {
-        return searchStateFactoryProvider.getFactory();
+    private NodeSearchStateFactory<?> createNodeSearchStateFactory(final Location<?> start, final Location<?> dest) {
+        return searchStateFactoryProvider.getFactory(start, dest);
     }
 
     public Set<StationWalk> getStationWalks(final Location<?> location, final ImmutableEnumSet<TransportMode> modes) {

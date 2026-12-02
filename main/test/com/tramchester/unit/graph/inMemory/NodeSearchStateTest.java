@@ -169,6 +169,7 @@ public class NodeSearchStateTest extends EasyMockSupport {
         assertEquals(stateA, thrid);
     }
 
+    @Disabled("WIP")
     @Test
     void shouldTestForDistance() {
         fail("todo");

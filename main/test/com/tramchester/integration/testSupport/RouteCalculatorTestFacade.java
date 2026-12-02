@@ -76,7 +76,7 @@ public class RouteCalculatorTestFacade {
         final TramRouteCalculator calculator = request.getArriveBy() ? arriveByRouteCalculator : routeCalculator;
         final Running running = new TimesOutRunner(Duration.ofSeconds(30));
 
-        final NodeSearchStateFactory<?> searchStateFactory = searchStateFactoryProvider.getFactory();
+        final NodeSearchStateFactory<?> searchStateFactory = searchStateFactoryProvider.getFactory(start, dest);
 
         return calculator.calculateRoute(txn, start, dest, request, running, searchStateFactory);
     }

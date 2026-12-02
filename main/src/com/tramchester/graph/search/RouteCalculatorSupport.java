@@ -25,7 +25,10 @@ import com.tramchester.graph.search.inMemory.searchState.NodeSearchStateFactory;
 import com.tramchester.graph.search.inMemory.searchState.SearchStateFactoryProvider;
 import com.tramchester.graph.search.stateMachine.TowardsDestination;
 import com.tramchester.metrics.CacheMetrics;
-import com.tramchester.repository.*;
+import com.tramchester.repository.ClosedStationsRepository;
+import com.tramchester.repository.InterchangeRepository;
+import com.tramchester.repository.RunningRoutesAndServices;
+import com.tramchester.repository.StationRepository;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -219,11 +222,6 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
             logger.warn("Caching is disabled");
         }
         return new PreviousVisits(cacheDisabled, countsNodes);
-    }
-
-
-    protected NodeSearchStateFactory<?> getNodeSearchStateFactory() {
-        return searchStateFactoryProvider.getFactory();
     }
 
     @NotNull

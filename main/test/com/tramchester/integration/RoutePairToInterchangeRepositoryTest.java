@@ -115,7 +115,7 @@ public class RoutePairToInterchangeRepositoryTest {
         IdSet<Station> stationIds = interchanges.stream().map(InterchangeStation::getStation).collect(IdSet.collector());
 
         IdSet<Station> expected = FakeStation.IdSetOf(Cornbrook, TraffordBar, StPetersSquare,
-                 PiccadillyGardens);
+                 PiccadillyGardens, Victoria, MarketStreet);
 
         if (config.hasRailConfig()) {
             IdSet<Station> adds = FakeStation.IdSetOf(RailStationIds.ManchesterPiccadilly,

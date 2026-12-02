@@ -1,6 +1,8 @@
 package com.tramchester.graph.search.inMemory.searchState;
 
+import com.google.inject.Inject;
 import com.netflix.governator.guice.lazy.LazySingleton;
+import com.tramchester.config.TramchesterConfig;
 import com.tramchester.domain.places.Location;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
@@ -15,8 +17,24 @@ import javax.measure.quantity.Length;
 @LazySingleton
 public class SearchStateFactoryProvider {
 
-    public NodeSearchStateFactory<?> getFactory() {
-        return new SearchStateDurationFactory();
+    private final TramchesterConfig config;
+    private final Geography geography;
+    private final LocationRepository locationRepository;
+
+    @Inject
+    public SearchStateFactoryProvider(TramchesterConfig config, Geography geography, LocationRepository locationRepository) {
+        this.config = config;
+        this.geography = geography;
+        this.locationRepository = locationRepository;
+    }
+
+    public NodeSearchStateFactory<?> getFactory(final Location<?> start, final Location<?> dest) {
+        if (config.hasRailConfig()) {
+            //return new SearchStateDurationFactory();
+            return new SearchStateDistanceFactory(geography, locationRepository, start, dest);
+        } else {
+            return new SearchStateDurationFactory();
+        }
     }
 
     public static class SearchStateDurationFactory implements NodeSearchStateFactory<Long> {

@@ -19,15 +19,15 @@ public class PathRequest {
     private final ServiceHeuristics serviceHeuristics;
 
     public PathRequest(JourneyRequest journeyRequest, GraphNode startNode, int actualNumChanges, ServiceHeuristics serviceHeuristics,
-                       TramDuration maxInitialWait, ImmutableEnumSet<TransportMode> desintationModes) {
+                       TramDuration maxInitialWait, ImmutableEnumSet<TransportMode> destinationModes) {
         this(journeyRequest, startNode, journeyRequest.getOriginalTime(), actualNumChanges, serviceHeuristics,
-                maxInitialWait, desintationModes);
+                maxInitialWait, destinationModes);
     }
 
     // query time here can range over the series of times
     public PathRequest(JourneyRequest journeyRequest, GraphNode startNode, TramTime actualQueryTime, int actualNumChanges,
-                       ServiceHeuristics serviceHeuristics,
-                       TramDuration maxInitialWait, ImmutableEnumSet<TransportMode> destinationModes) {
+                       ServiceHeuristics serviceHeuristics, TramDuration maxInitialWait,
+                       ImmutableEnumSet<TransportMode> destinationModes) {
         this.journeyRequest = journeyRequest;
         this.startNode = startNode;
         this.actualQueryTime = actualQueryTime;

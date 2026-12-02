@@ -90,9 +90,9 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
     }
 
     private RequestStopStream<JourneysForBox> calculateRoutes(final JourneyRequest journeyRequest,
-                                                             final List<StationsBoxSimpleGrid> startingBoxes,
+                                                              final List<StationsBoxSimpleGrid> startingBoxes,
                                                               final TramNetworkTraverserFactory tramNetworkTraverserFactory,
-                                                             final LocationSet<Station> destinations) {
+                                                              final LocationSet<Station> destinations) {
         logger.info("Finding routes from " + startingBoxes.size() + " bounding boxes");
 
         // TODO Compute over a range of times??
@@ -118,8 +118,11 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
             interchangeLookup = new InterchangeGraphNodeLookup(txn, interchangeRepository, journeyRequest.getRequestedModes());
         }
 
+        final SearchStateFactoryProvider.SearchStateDurationFactory searchStateDurationFactory =
+                new SearchStateFactoryProvider.SearchStateDurationFactory();
+
         final Stream<JourneysForBox> stream = startingBoxes.parallelStream().
-                filter(item -> result.isRunning()).
+                filter(_ -> result.isRunning()).
                 map(startBox -> {
 
             if (logger.isDebugEnabled()) {
@@ -129,6 +132,7 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
             final ArrivalHandler lowestCostSeenForBox = ArrivalHandler.create();
 
             final AtomicInteger journeyIndex = new AtomicInteger(0);
+
 
             try (final GraphTransaction txn = graphDatabaseService.beginTx()) {
 
@@ -143,8 +147,10 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
 
                         filter(_ -> result.isRunning()).
                         flatMap(pathRequest -> findShortestPath(txn, serviceReasons, pathRequest, createPreviousVisits(journeyRequest),
-                                lowestCostSeenForBox, result, tramNetworkTraverserFactory, towardsDestination, interchangeLookup, getNodeSearchStateFactory())).
+                                lowestCostSeenForBox, result, tramNetworkTraverserFactory, towardsDestination, interchangeLookup,
+                                searchStateDurationFactory)).
                         filter(_ -> result.isRunning()).
+
                         map(timedPath -> createJourney(journeyRequest, timedPath, towardsDestination, journeyIndex, txn));
 
                 final Set<Journey> collect = journeys.
@@ -183,14 +189,14 @@ public abstract class RouteCalculatorForBoxes extends RouteCalculatorSupport {
         private final JourneyRequest journeyRequest;
         private final Cache<BoundingBoxWithStations, Integer> cache;
 
-        private ChangesForDestinations(LocationSet<Station> destinations, JourneyRequest journeyRequest) {
+        private ChangesForDestinations(final LocationSet<Station> destinations, final JourneyRequest journeyRequest) {
             this.destinations = destinations;
             this.journeyRequest = journeyRequest;
             cache = Caffeine.newBuilder().build();
         }
 
         public Stream<Integer> getNumberOfChangesRange(final BoundingBoxWithStations box, final TimeRange range) {
-            final int possibleMinChanges = cache.get(box, theBox -> computeNumberOfChanges(box, range));
+            final int possibleMinChanges = cache.get(box, _ -> computeNumberOfChanges(box, range));
             return numChangesRange(journeyRequest, possibleMinChanges);
         }
 
