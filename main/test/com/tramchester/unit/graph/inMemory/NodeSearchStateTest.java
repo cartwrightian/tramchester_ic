@@ -193,8 +193,9 @@ public class NodeSearchStateTest extends EasyMockSupport {
         JourneyState journeyStateB = createMock(JourneyState.class);
         JourneyState journeyStateC = createMock(JourneyState.class);
 
-        EasyMock.expect(journeyStateA.approxPosition()).andReturn(TramStations.Victoria.getLocationId());
-        //EasyMock.expect(locationRepository.getLocation(TramStations.Victoria.getLocationId())).andReturn(TramStations.Victoria.fake());
+        expectLocationQuery(locationRepository, journeyStateA, TramStations.Cornbrook);
+        expectLocationQuery(locationRepository, journeyStateB, TramStations.Shudehill);
+        expectLocationQuery(locationRepository, journeyStateC, TramStations.NavigationRoad);
 
         GraphPathInMemory path = createMockPathOfLength(8);
 
@@ -221,6 +222,11 @@ public class NodeSearchStateTest extends EasyMockSupport {
         assertEquals(stateA, second);
         assertEquals(stateB, thrid);
 
+    }
+
+    private static void expectLocationQuery(LocationRepository locationRepository, JourneyState journeyStateA, TramStations victoria) {
+        EasyMock.expect(journeyStateA.approxPosition()).andReturn(victoria.getLocationId());
+        EasyMock.expect(locationRepository.getLatLong(victoria.getLocationId())).andReturn(victoria.fake());
     }
 
     private GraphPathInMemory createMockPathOfLength(final int len) {

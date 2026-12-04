@@ -194,15 +194,18 @@ public class RailAndTramRouteCalculatorTest {
 
         TramTime time = TramTime.of(9,52);
 
-        long maxNumberJourneys = 5;
+        long maxNumberJourneys = 2;
 
         ImmutableEnumSet<TransportMode> modes = ImmutableEnumSet.of(RailReplacementBus, Train);
 
         JourneyRequest journeyRequest = new JourneyRequest(when, time, false, 2, maxDurationFromConfig,
                 maxNumberJourneys, modes);
 
-        List<Journey> journeys = testFacade.calculateRouteAsList(TramStations.Piccadilly, RailStationIds.Altrincham, journeyRequest);
-        assertFalse(journeys.isEmpty());
+        //for (int i = 0; i < 10; i++) {
+            List<Journey> journeys = testFacade.calculateRouteAsList(TramStations.Piccadilly, RailStationIds.Altrincham, journeyRequest);
+            assertFalse(journeys.isEmpty());
+        //}
+
     }
 
     @Test

@@ -6,6 +6,7 @@ import com.tramchester.config.TramchesterConfig;
 import com.tramchester.domain.places.Location;
 import com.tramchester.domain.places.LocationId;
 import com.tramchester.domain.time.TramDuration;
+import com.tramchester.geo.HasLatLong;
 import com.tramchester.graph.core.inMemory.GraphPathInMemory;
 import com.tramchester.graph.core.inMemory.SearchStateKey;
 import com.tramchester.graph.search.stateMachine.journeyState.JourneyState;
@@ -16,6 +17,7 @@ import tech.units.indriya.ComparableQuantity;
 import javax.measure.quantity.Length;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.BiFunction;
 
 @LazySingleton
 public class SearchStateFactoryProvider {
@@ -32,19 +34,17 @@ public class SearchStateFactoryProvider {
     }
 
     public NodeSearchStateFactory<?> getFactory(final Location<?> start, final Location<?> dest) {
-        return new SearchStateDistanceFactory(geography, locationRepository, start, dest);
+//        return new SearchStateDurationFactory();
 
-//        if (config.hasRailConfig()) {
-//            return new SearchStateDistanceFactory(geography, locationRepository, start, dest);
-//        } else {
-//            return new SearchStateDurationFactory();
-//        }
+        // TODO should be decided by Modes enabled for the journey?
+        if (config.hasRailConfig()) {
+            return new SearchStateDistanceFactory(geography, locationRepository, start, dest);
+        } else {
+            return new SearchStateDurationFactory();
+        }
     }
 
     public static class SearchStateDurationFactory implements NodeSearchStateFactory<Long> {
-        public SearchStateDurationFactory() {
-
-        }
 
         @Override
         public NodeSearchState<Long> createNodeSearchState(SearchStateKey stateKey, TramDuration tramDuration, GraphPathInMemory path, boolean towardsDest,
@@ -67,6 +67,8 @@ public class SearchStateFactoryProvider {
         private final ComparableQuantity<Length> initialDistance;
         private final ConcurrentMap<LocationId, ComparableQuantity<Length>> cache;
 
+        private final static BiFunction<ComparableQuantity<Length>, ComparableQuantity<Length>, Integer> compare = (lengthA, lengthB) -> lengthB.compareTo(lengthA);
+
         public SearchStateDistanceFactory(Geography geography, LocationRepository locationRepository, Location<?> start, Location<?> destination) {
             this.geography = geography;
             this.locationRepository = locationRepository;
@@ -88,17 +90,18 @@ public class SearchStateFactoryProvider {
                 distance = initialDistance;
             }
 
-            return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, distance, Comparable::compareTo);
+            return NodeSearchState.createNodeSearchState(stateKey, tramDuration, path, towardsDest, distance, compare);
         }
 
         private ComparableQuantity<Length> findDistance(final LocationId approxPosition) {
-            final Location<?> currentLocation = locationRepository.getLocation(approxPosition);
+            // TODO Use grid instead? Faster
+            final HasLatLong currentLocation = locationRepository.getLatLong(approxPosition);
             return geography.getDistanceBetweenInMeters(destination, currentLocation);
         }
 
         @Override
         public NodeSearchState<ComparableQuantity<Length>> createInitialState(SearchStateKey stateKey, GraphPathInMemory pathToHere) {
-            return NodeSearchState.createInitialState(stateKey, pathToHere, initialDistance, Comparable::compareTo);
+            return NodeSearchState.createInitialState(stateKey, pathToHere, initialDistance, compare);
         }
     }
 

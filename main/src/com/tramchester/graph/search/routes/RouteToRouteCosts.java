@@ -5,7 +5,10 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.domain.*;
-import com.tramchester.domain.collections.*;
+import com.tramchester.domain.collections.ImmutableEnumSet;
+import com.tramchester.domain.collections.IndexedBitSet;
+import com.tramchester.domain.collections.RouteIndexPair;
+import com.tramchester.domain.collections.RouteIndexPairFactory;
 import com.tramchester.domain.dates.DateRange;
 import com.tramchester.domain.dates.TramDate;
 import com.tramchester.domain.id.HasId;
@@ -31,8 +34,7 @@ import org.slf4j.LoggerFactory;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -396,7 +398,7 @@ public class RouteToRouteCosts implements BetweenRoutesCostRepository {
         private final StationAvailabilityFacade changeStationOperating;
         private final IndexedBitSet dateOverlaps;
 
-        private final ConcurrentMap<Short, Integer> cache;
+        private final Cache<Short, Integer> cache;
 
         public LowestCostForDestinations(final BetweenRoutesCostRepository routeToRouteCosts, final RouteIndexPairFactory pairFactory,
                                          final Set<Route> destinationRoutes,
@@ -417,7 +419,11 @@ public class RouteToRouteCosts implements BetweenRoutesCostRepository {
             changeStationOperating = getAvailabilityFacade(availabilityRepository, date, time, requestedModes);
             dateOverlaps = ((RouteToRouteCosts) routeToRouteCosts).costs.createOverlapMatrixFor(date, requestedModes);
 
-            cache = new ConcurrentHashMap<>();
+            //cache = new ConcurrentHashMap<>();
+            cache = Caffeine.newBuilder().
+                    //maximumSize(maxCacheSize).
+                    expireAfterWrite(5, TimeUnit.MINUTES).
+                    recordStats().build();
         }
 
         /***
@@ -428,10 +434,8 @@ public class RouteToRouteCosts implements BetweenRoutesCostRepository {
         @Override
         public int getFewestChanges(final Route currentRoute) {
             final short indexOfStart = routeToRouteCosts.index.indexFor(currentRoute.getId());
-
-            return cache.computeIfAbsent(indexOfStart, unused -> getFewestChangesUncached(indexOfStart, currentRoute));
+            return cache.get(indexOfStart, _ -> getFewestChangesUncached(indexOfStart, currentRoute));
         }
-
 
         private int getFewestChangesUncached(final short indexOfStart, final Route startingRoute) {
             if (destinationIndexs.contains(indexOfStart)) {

@@ -7,8 +7,8 @@ import com.tramchester.domain.id.IdForDTO;
 import com.tramchester.domain.id.StringIdFor;
 import com.tramchester.domain.places.*;
 import com.tramchester.domain.presentation.DTO.LocationRefDTO;
+import com.tramchester.geo.HasLatLong;
 import com.tramchester.repository.postcodes.PostcodeRepository;
-
 import jakarta.inject.Inject;
 
 @LazySingleton
@@ -52,6 +52,10 @@ public class LocationRepository {
         };
     }
 
+    public HasLatLong getLatLong(final LocationId locationId) {
+        return getLocation(locationId);
+    }
+
     public Location<?> getLocation(final LocationId locationId) {
         if (!locationId.isValid()) {
             throw new RuntimeException("InvalidLocationId");
@@ -74,6 +78,5 @@ public class LocationRepository {
         final IdFor<StationGroup> localityGroupId = StringIdFor.convert(location.getId(), StationGroup.class);
         return stationGroupsRepository.getStationGroup(localityGroupId);
     }
-
 
 }

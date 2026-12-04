@@ -164,7 +164,7 @@ public class StationLocations implements StationLocationsRepository {
     }
 
     @Override
-    public boolean withinBounds(Location<?> location) {
+    public boolean withinBounds(HasGridPosition location) {
         return getActiveStationBounds().contained(location);
     }
 
@@ -173,7 +173,7 @@ public class StationLocations implements StationLocationsRepository {
     }
 
     @Override
-    public List<Station> nearestStationsSorted(final Location<?> origin, final int maxToFind, final MarginInMeters rangeInMeters,
+    public List<Station> nearestStationsSorted(final HasGridPosition origin, final int maxToFind, final MarginInMeters rangeInMeters,
                                                final ImmutableEnumSet<TransportMode> modes) {
         return nearestStationsSorted(origin.getGridPosition(), maxToFind, rangeInMeters, modes);
     }
@@ -202,16 +202,16 @@ public class StationLocations implements StationLocationsRepository {
 //    }
 
     @Override
-    public Stream<Station> nearestStationsUnsorted(Station station, MarginInMeters rangeInMeters) {
+    public Stream<Station> nearestStationsUnsorted(final Station station, final MarginInMeters rangeInMeters) {
         return geography.getNearToUnsorted(stationRepository::getActiveStationStream,
                 station.getGridPosition(), rangeInMeters);
     }
 
-    public boolean anyStationsWithinRangeOf(Location<?> position, MarginInMeters margin) {
+    public boolean anyStationsWithinRangeOf(final HasGridPosition position, final MarginInMeters margin) {
         return anyStationsWithinRangeOf(position.getGridPosition(), margin);
     }
 
-    public boolean anyStationsWithinRangeOf(GridPosition gridPosition, MarginInMeters margin) {
+    public boolean anyStationsWithinRangeOf(final GridPosition gridPosition, final MarginInMeters margin) {
         // find if within range of a box, if we then need to check if also within range of an actual station
         Set<BoundingBox> quadrantsWithinRange = getQuadrantsWithinRange(gridPosition, margin);
 

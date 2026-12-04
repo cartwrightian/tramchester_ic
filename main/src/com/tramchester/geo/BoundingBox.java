@@ -1,10 +1,9 @@
 package com.tramchester.geo;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.tramchester.domain.places.Location;
 import com.tramchester.domain.presentation.LatLong;
-
 import jakarta.validation.Valid;
+
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -83,7 +82,7 @@ public class BoundingBox {
 
     }
 
-    public boolean contained(final Location<?> hasPosition) {
+    public boolean contained(final HasGridPosition hasPosition) {
         return contained(hasPosition.getGridPosition());
     }
 

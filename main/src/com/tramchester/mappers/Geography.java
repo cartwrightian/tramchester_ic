@@ -7,6 +7,7 @@ import com.tramchester.domain.presentation.LatLong;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.geo.GridPosition;
 import com.tramchester.geo.GridPositions;
+import com.tramchester.geo.HasLatLong;
 import com.tramchester.geo.MarginInMeters;
 import jakarta.inject.Inject;
 import org.apache.commons.lang3.stream.Streams;
@@ -67,7 +68,7 @@ public class Geography {
         return TramDuration.ofSeconds(roundUp.longValue());
     }
 
-    public TramDuration getWalkingDuration(final Location<?> locationA, final Location<?> locationB) {
+    public TramDuration getWalkingDuration(final HasLatLong locationA, final HasLatLong locationB) {
         final Quantity<Length> distance = getDistanceBetweenInMeters(locationA, locationB);
         return getWalkingDuration(distance);
     }
@@ -78,7 +79,7 @@ public class Geography {
      * @param placeB location B
      * @return distance between A and B
      */
-    public ComparableQuantity<Length> getDistanceBetweenInMeters(final Location<?> placeA, final Location<?> placeB) {
+    public ComparableQuantity<Length> getDistanceBetweenInMeters(final HasLatLong placeA, final HasLatLong placeB) {
         final Point pointA = geometryFactoryLatLong.createPoint(placeA.getLatLong().getCoordinate());
         final Point pointB = geometryFactoryLatLong.createPoint(placeB.getLatLong().getCoordinate());
 
@@ -133,7 +134,7 @@ public class Geography {
         return Long.compare(firstDist, secondDist);
     }
 
-    public interface LocationsSource<T extends Location<T>> {
+    public interface LocationsSource<T extends HasLatLong> {
         Stream<T> get();
     }
 

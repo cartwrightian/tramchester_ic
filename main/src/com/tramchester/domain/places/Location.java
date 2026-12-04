@@ -3,20 +3,15 @@ package com.tramchester.domain.places;
 import com.tramchester.domain.*;
 import com.tramchester.domain.id.HasId;
 import com.tramchester.domain.id.IdFor;
-import com.tramchester.domain.presentation.LatLong;
-import com.tramchester.geo.GridPosition;
 import com.tramchester.geo.HasGridPosition;
+import com.tramchester.geo.HasLatLong;
 
 import java.util.Set;
 
-public interface Location<TYPE extends Location<TYPE>> extends HasGridPosition, HasTransportModes,
+public interface Location<TYPE extends Location<TYPE>> extends HasGridPosition, HasLatLong, HasTransportModes,
         GraphProperty, HasGraphLabel, CoreDomain , HasId<TYPE>, HasRoutes {
 
     String getName();
-
-    LatLong getLatLong();
-
-    GridPosition getGridPosition();
 
     IdFor<NPTGLocality> getLocalityId();
 

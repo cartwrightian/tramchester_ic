@@ -2,7 +2,7 @@ package com.tramchester.graph.core.inMemory;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-abstract class InternalGraphId {
+public abstract class InternalGraphId {
     @JsonIgnore
-    abstract int getInternalId();
+    protected abstract int getInternalId();
 }

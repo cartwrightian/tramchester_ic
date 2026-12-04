@@ -28,7 +28,10 @@ public class SearchStateKey {
     public boolean equals(Object object) {
         if (object == null || getClass() != object.getClass()) return false;
         SearchStateKey that = (SearchStateKey) object;
-        return internalNodeId == that.internalNodeId && Objects.equals(path, that.path);
+        if (internalNodeId == that.internalNodeId) {
+            return path.equals(that.path);
+        }
+        return false;
     }
 
     @Override

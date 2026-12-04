@@ -2,23 +2,23 @@ package com.tramchester.graph.core.inMemory;
 
 import com.tramchester.graph.core.GraphId;
 import com.tramchester.graph.core.GraphIdList;
+import org.eclipse.collections.impl.list.mutable.primitive.IntArrayList;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
 public class GraphIdListInMem implements GraphIdList {
-    private final List<Integer> ids;
+    private final IntArrayList ids;
     private int hash;
 
-    public GraphIdListInMem(final GraphIdListInMem other) {
-        ids = new ArrayList<>(other.ids);
-        hash = other.hash;
+    public GraphIdListInMem() {
+        ids = new IntArrayReversedEquals();
+        hash = 1;
     }
 
-    public GraphIdListInMem() {
-        ids = new ArrayList<>();
-        hash = 1;
+    //copy cons
+    public GraphIdListInMem(final GraphIdListInMem other) {
+        ids = new IntArrayReversedEquals(other.ids);
+        hash = other.hash;
     }
 
     @Override
@@ -35,12 +35,30 @@ public class GraphIdListInMem implements GraphIdList {
     public boolean equals(Object object) {
         if (object == null || getClass() != object.getClass()) return false;
         GraphIdListInMem that = (GraphIdListInMem) object;
-        return Objects.equals(ids, that.ids);
+        if (ids.size()==that.ids.size()) {
+            return Objects.equals(ids, that.ids);
+        }
+        return false;
     }
 
     @Override
     public int hashCode() {
         return hash;
-        //return Objects.hashCode(ids);
+    }
+
+    // does make a difference, but unless doing the Contains() check on the search queue doesn't massively impact overall performance
+    private static class IntArrayReversedEquals extends IntArrayList {
+
+        public IntArrayReversedEquals(final int[] array) {
+            super(array);
+        }
+
+        public IntArrayReversedEquals() {
+        }
+
+        private IntArrayReversedEquals(final IntArrayList original) {
+            this(original.toArray());
+        }
+
     }
 }

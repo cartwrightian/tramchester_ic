@@ -50,7 +50,7 @@ public class RelationshipIdInMemory extends InternalGraphId implements GraphRela
     }
 
     @Override
-    int getInternalId() {
+    protected int getInternalId() {
         return id;
     }
 }

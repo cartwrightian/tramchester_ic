@@ -84,11 +84,12 @@ public class PathSearchState<M> {
 
     void addCostAndQueue(final NodeSearchState<M> update) {
         synchronized (nodeQueue) {
-            if (nodeQueue.contains(update)) {
-                String message = "Already in queue " + update.getStateKey();
-                logger.error(message);
-                throw new RuntimeException(message);
-            }
+            // doing this check causes a significant O(queueSize) overhead
+//            if (nodeQueue.contains(update)) {
+//                String message = "Already in queue " + update.getStateKey();
+//                logger.error(message);
+//                throw new RuntimeException(message);
+//            }
             nodeQueue.add(update);
             currentCost.put(update.getStateKey(), update.getDuration());
         }

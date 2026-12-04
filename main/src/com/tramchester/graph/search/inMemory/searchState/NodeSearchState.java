@@ -62,12 +62,26 @@ public class NodeSearchState<T> implements Comparable<NodeSearchState<T>> {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        NodeSearchState<?> that = (NodeSearchState<?>) o;
-        return towardsDest == that.towardsDest && Objects.equals(stateKey, that.stateKey)
-                && Objects.equals(duration, that.duration) && Objects.equals(pathToHere, that.pathToHere)
-                && Objects.equals(metric, that.metric) && Objects.equals(comparison, that.comparison);
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+
+//        if (other == null || getClass() != other.getClass()) return false;
+//
+//        NodeSearchState<?> that = (NodeSearchState<?>) other;
+
+        if (!(other instanceof NodeSearchState otherState))
+        {
+            return false;
+        }
+
+
+        return stateKey.equals(otherState.stateKey);
+
+//        return towardsDest == that.towardsDest && Objects.equals(stateKey, that.stateKey)
+//                && Objects.equals(duration, that.duration) && Objects.equals(pathToHere, that.pathToHere)
+//                && Objects.equals(metric, that.metric) && Objects.equals(comparison, that.comparison);
     }
 
     @Override
