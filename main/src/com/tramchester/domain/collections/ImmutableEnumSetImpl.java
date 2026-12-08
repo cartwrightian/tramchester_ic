@@ -38,18 +38,6 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
         return EnumSet.copyOf(items.getContainedUnsafe());
     }
 
-    static <S extends Enum<S>> ImmutableEnumSet<S> join(final ImmutableEnumSetImpl<S> setA, final ImmutableEnumSetImpl<S> setB) {
-        if (setA.isEmpty()) {
-            return setB;
-        }
-        if (setB.isEmpty()) {
-            return setA;
-        }
-        final EnumSet<S> result = EnumSet.copyOf(setA.getContainedUnsafe());
-        result.addAll(setB.getContainedUnsafe());
-        return createFrom(result);
-    }
-
     static <S extends Enum<S>> ImmutableEnumSet<S> allOf(final Class<S> theClass) {
         return createFrom(EnumSet.allOf(theClass));
     }
@@ -134,18 +122,23 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
         }
 
         @Override
-        public ImmutableEnumSet<T> without(Set<T> remove) {
+        public ImmutableEnumSet<T> without(final Set<T> remove) {
             return this;
         }
 
         @Override
-        public ImmutableEnumSet<T> without(ImmutableEnumSet<T> remove) {
+        public ImmutableEnumSet<T> without(final ImmutableEnumSet<T> remove) {
             return this;
         }
 
         @Override
-        public ImmutableEnumSet<T> with(ImmutableEnumSet<T> additions) {
+        public ImmutableEnumSet<T> with(final ImmutableEnumSet<T> additions) {
             return additions;
+        }
+
+        @Override
+        public ImmutableEnumSet<T> with(final T addition) {
+            return new One<>(addition);
         }
 
         @Override
@@ -272,6 +265,14 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
             final EnumSet<T> enumSet = ImmutableEnumSet.createEnumSet(additions);
             enumSet.add(item);
             return ImmutableEnumSet.copyOf(enumSet);
+        }
+
+        @Override
+        public ImmutableEnumSet<T> with(final T addition) {
+            if (item.equals(addition)) {
+                return this;
+            }
+            return new Many<>(EnumSet.of(item, addition));
         }
 
         @Override
@@ -427,6 +428,16 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
            final EnumSet<T> result = EnumSet.copyOf(contained);
            additions.addAllTo(result);
            return createFrom(result);
+        }
+
+        @Override
+        public ImmutableEnumSet<T> with(final T addition) {
+            if (contained.contains(addition)) {
+                return this;
+            }
+            final EnumSet<T> result = EnumSet.copyOf(contained);
+            result.add(addition);
+            return createFrom(result);
         }
 
         @Override

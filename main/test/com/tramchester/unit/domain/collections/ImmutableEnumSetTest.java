@@ -73,10 +73,10 @@ public class ImmutableEnumSetTest {
         assertEquals(1, enumSet.size());
         assertTrue(enumSet.contains(Tram));
 
-        ImmutableEnumSet<TransportMode> mergeSame = ImmutableEnumSet.join(set, set);
+        ImmutableEnumSet<TransportMode> mergeSame = set.with(set);// ImmutableEnumSet.join(set, set);
         assertEquals(1, mergeSame.size());
 
-        ImmutableEnumSet<TransportMode> mergeDiff = ImmutableEnumSet.join(set, ImmutableEnumSet.of(Bus, Ferry));
+        ImmutableEnumSet<TransportMode> mergeDiff = set.with(ImmutableEnumSet.of(Bus, Ferry));
         assertEquals(3, mergeDiff.size());
 
         ImmutableEnumSet<TransportMode> largerSet = ImmutableEnumSet.of(Tram, Ferry, Bus);
@@ -202,10 +202,10 @@ public class ImmutableEnumSetTest {
         assertEquals(one, none.with(Walk.singleton()));
         assertEquals(many, none.with(many));
 
-        assertEquals(ImmutableEnumSet.of(Walk, Bus), one.with(Bus.singleton()));
+        assertEquals(ImmutableEnumSet.of(Walk, Bus), one.with(Bus));
         assertEquals(many, one.with(ImmutableEnumSet.of(Train, Ferry)));
 
-        assertEquals(ImmutableEnumSet.of(Walk, Train, Ferry, Bus), many.with(Bus.singleton()));
+        assertEquals(ImmutableEnumSet.of(Walk, Train, Ferry, Bus), many.with(Bus));
 
         assertEquals(ImmutableEnumSet.of(Walk, Train, Ferry, Bus), many.with(ImmutableEnumSet.of(Walk, Train, Ferry, Bus)));
     }

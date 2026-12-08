@@ -105,10 +105,7 @@ public class StationToStationConnection {
      * @return set of modes
      */
     public ImmutableEnumSet<TransportMode> getContainedModes() {
-//        final Set<TransportMode> modes = ImmutableEnumSet.createEnumSet(pair.getBegin().getTransportModes());
-//        modes.addAll(pair.getEnd().getTransportModes());
-//        return ImmutableEnumSet.copyOf(modes);
-        return ImmutableEnumSet.join(pair.getBegin().getTransportModes(), pair.getEnd().getTransportModes());
+        return pair.getBegin().getTransportModes().with(pair.getEnd().getTransportModes());
     }
 
     public LinkType getLinkType() {

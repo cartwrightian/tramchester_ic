@@ -267,7 +267,7 @@ public abstract class RouteCalculatorSupport implements TramRouteCalculator {
 
     protected ImmutableEnumSet<TransportMode> resolveRealModes(final LocationCollection destinations) {
         // need to take into account if a location is an interchange
-        return ImmutableEnumSet.join(interchangeRepository.getInterchangeModes(destinations), destinations.getModes());
+        return interchangeRepository.getInterchangeModes(destinations).with(destinations.getModes());
     }
 
     protected Stream<Journey> getJourneyStream(final GraphTransaction txn, final GraphNode startNode, final GraphNode endNode,

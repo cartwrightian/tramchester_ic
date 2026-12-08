@@ -297,7 +297,6 @@ def testReport = tasks.register('testReport', JavaExec) {
     def outputDir = '--output=./build/reports/tests/open-test-report.html'
     def rawXmlFiles = fileTree(layout.buildDirectory.dir('test-results')).matching {
         include '**/open-test-report.xml'
-        //exclude 'allure-results'
     }
     classpath = files('./lib/open-test-reporting-cli-0.3.0-standalone.jar')
     args 'html-report', outputDir
@@ -331,7 +330,9 @@ tasks.withType(Test).configureEach {
     jvmArgumentProviders << ({
         [
                 "-Djunit.platform.reporting.open.xml.enabled=true",
-                "-Djunit.platform.reporting.output.dir=${outputDir.get().asFile.absolutePath}"
+                "-Djunit.platform.reporting.output.dir=${outputDir.get().asFile.absolutePath}",
+                "-Djunit.platform.output.capture.stdout=true",
+                "-Djunit.platform.output.capture.stderr=true",
         ]
     } as CommandLineArgumentProvider)
     finalizedBy(testReport)

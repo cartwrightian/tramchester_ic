@@ -11,6 +11,7 @@ import com.tramchester.graph.reference.GraphLabel;
 import com.tramchester.graph.reference.GraphLabels;
 import com.tramchester.graph.reference.GraphLabelsFactory;
 import com.tramchester.graph.reference.TransportRelationshipTypes;
+import com.tramchester.metrics.Timing;
 import org.apache.commons.collections4.SetUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -130,32 +131,32 @@ public class GraphCore implements Graph {
     }
 
     private void addRelationships(final Stream<GraphRelationshipInMemory> relationships) {
-        logger.info("Loading relationships");
-
-        relationships.forEach(relationship -> {
-            checkAndUpdateExistingRelationships(relationship.getType(), relationship.getStartId(), relationship.getEndId());
-            insertRelationship(relationship.getType(), relationship, relationship.getStartId(), relationship.getEndId());
-        });
-        updateNextRelationshipId();
-
-        logger.info("Loaded relationships");
+        try(Timing _ = new Timing(logger,"Loading relationships" )) {
+            relationships.forEach(relationship -> {
+                final NodeIdPair startEnd = relationship.getStartEnd();
+                final TransportRelationshipTypes type = relationship.getType();
+                checkRelationshipOfTypeNotAlreadyPresent(type, startEnd);
+                insertRelationship(relationship, type, startEnd);
+            });
+            updateNextRelationshipId();
+        }
     }
 
     private void addNodes(final Stream<GraphNodeInMemory> nodes) {
-        logger.info("Loading nodes");
-        nodes.forEach(node -> {
+        try(Timing _ = new Timing(logger,"Loading nodes" )) {
+            nodes.forEach(node -> {
 
-            // add the node using id from the saved version
-            final NodeIdInMemory id = node.getId();
-            nodesAndEdges.addNode(id, node);
+                // add the node using id from the saved version
+                final NodeIdInMemory id = node.getId();
+                nodesAndEdges.addNode(id, node);
 
-            // update labels for the node
-            final GraphLabels labels = node.getLabels();
-            labels.forEach(label -> labelsToNodes.get(label).add(id));
-        });
-        // using loaded id's so work out new next node id
-        updateNextNodeId();
-        logger.info("Loaded nodes");
+                // update labels for the node
+                final GraphLabels labels = node.getLabels();
+                labels.forEach(label -> labelsToNodes.get(label).add(id));
+            });
+            // using loaded id's so work out new next node id
+            updateNextNodeId();
+        }
     }
 
     private synchronized void updateNextNodeId() {
@@ -200,58 +201,70 @@ public class GraphCore implements Graph {
             final NodeIdInMemory beginId = begin.getId();
             final NodeIdInMemory endId = end.getId();
 
-            checkAndUpdateExistingRelationships(relationshipType, beginId, endId);
+            final NodeIdPair key = new NodeIdPair(beginId, endId);
+
+            checkAndUpdateExistingRelationships(relationshipType, key);
 
             final int id = idFactory.getNextRelationshipId();
             final GraphRelationshipInMemory relationship = new GraphRelationshipInMemory(relationshipType,
                     new RelationshipIdInMemory(id), beginId, endId, diagnostics);
 
-            insertRelationship(relationshipType, relationship, beginId, endId);
-            return relationship;
+            return insertRelationship(relationship, relationshipType, key);
         }
     }
 
-    GraphRelationshipInMemory insertRelationship(final TransportRelationshipTypes relationshipType,
-                                    final GraphRelationshipInMemory relationship,
-                                    final NodeIdInMemory beginId, final NodeIdInMemory endId) {
+    GraphRelationshipInMemory insertRelationship(final GraphRelationshipInMemory relationship, final TransportRelationshipTypes relationshipType,
+                                                 final NodeIdPair key) {
 
         final RelationshipIdInMemory relationshipId = relationship.getId();
 
         // TODO sanity check direction and type have not changed? These are immutable properties for the relationship
         nodesAndEdges.putRelationship(relationshipId, relationship);
 
-        final boolean addInbound = putInboundTo(endId, relationshipId, relationshipType);
-        final boolean addOutbound = putOutboundTo(beginId, relationshipId, relationshipType);
+        final boolean addOutbound = putOutboundTo(key.first(), relationshipId, relationshipType);
+        final boolean addInbound = putInboundTo(key.second(), relationshipId, relationshipType);
         if (addInbound||addOutbound) {
             relationshipTypeCounts.increment(relationshipType);
         }
-        final NodeIdPair key = NodeIdPair.of(beginId, endId);
         if (!relationshipTypesBetweenNodes.containsKey(key)) {
-            relationshipTypesBetweenNodes.put(key, TransportRelationshipTypes.NoneOf);
+            relationshipTypesBetweenNodes.put(key, relationshipType.singleton());
+        } else {
+            relationshipTypesBetweenNodes.computeIfPresent(key, (_, existing) -> existing.with(relationshipType));
         }
-        relationshipTypesBetweenNodes.compute(key, (k, existing) -> ImmutableEnumSet.join(existing, relationshipType.singleton()));
         return relationship;
     }
 
-    private void checkAndUpdateExistingRelationships(final TransportRelationshipTypes relationshipType, final NodeIdInMemory beginId,
-                                                     final NodeIdInMemory endId) {
-        final NodeIdPair idPair = NodeIdPair.of(beginId, endId);
+    private void checkRelationshipOfTypeNotAlreadyPresent(final TransportRelationshipTypes relationshipType, final NodeIdPair idPair ) {
 
         if (relationshipTypesBetweenNodes.containsKey(idPair)) {
             if (relationshipTypesBetweenNodes.get(idPair).contains(relationshipType)) {
                 // can only have one of the specified type
-                String message = "Already have relationship of type " + relationshipType + " between " + beginId + " and " + endId;
+                String message = "Already have relationship of type " + relationshipType + " between " + idPair;
+                logger.error(message);
+                throw new RuntimeException(message);
+            }
+        }
+    }
+
+    private void checkAndUpdateExistingRelationships(final TransportRelationshipTypes relationshipType,
+                                                     final NodeIdPair idPair) {
+        // final NodeIdPair idPair = NodeIdPair.of(beginId, endId);
+
+        if (relationshipTypesBetweenNodes.containsKey(idPair)) {
+            if (relationshipTypesBetweenNodes.get(idPair).contains(relationshipType)) {
+                // can only have one of the specified type
+                String message = "Already have relationship of type " + relationshipType + " between " + idPair;
                 logger.error(message);
                 throw new RuntimeException(message);
             } else {
                 // record we have a relationship of this type between begin and end nodes
-                relationshipTypesBetweenNodes.compute(idPair, (k, existing) -> ImmutableEnumSet.join(existing, relationshipType.singleton()));
+                relationshipTypesBetweenNodes.computeIfPresent(idPair,
+                        (_, existing) -> existing.with(relationshipType));
             }
         } else {
             // no relationships for this node yet
             relationshipTypesBetweenNodes.put(idPair, relationshipType.singleton());
         }
-
     }
 
     /***
@@ -611,7 +624,7 @@ public class GraphCore implements Graph {
 
             final Stream<GraphRelationshipInMemory> relationshipsFromChild = mutatedGraph.getUpdatedRelationships();
             relationshipsFromChild.forEach(relationship -> {
-                insertRelationship(relationship.getType(), relationship, relationship.getStartId(), relationship.getEndId());
+                insertRelationship(relationship, relationship.getType(), relationship.getStartEnd());
                 relationship.setClean();
             });
         }
@@ -624,17 +637,7 @@ public class GraphCore implements Graph {
 
     public ImmutableEnumSet<TransportRelationshipTypes> getTypesBetween(final GraphNodeId idA, final GraphNodeId idB) {
         final NodeIdPair key = NodeIdPair.of((NodeIdInMemory) idA, (NodeIdInMemory) idB);
-        if (relationshipTypesBetweenNodes.containsKey(key)) {
-            return relationshipTypesBetweenNodes.get(key);
-        } else {
-            return TransportRelationshipTypes.NoneOf;
-        }
-    }
-
-    private record NodeIdPair(GraphNodeId first, GraphNodeId second) {
-            public static NodeIdPair of(NodeIdInMemory begin, NodeIdInMemory end) {
-                return new NodeIdPair(begin, end);
-            }
+        return relationshipTypesBetweenNodes.getOrDefault(key, TransportRelationshipTypes.NoneOf);
     }
 
     /***

@@ -58,4 +58,5 @@ public interface GraphRelationship extends GraphEntity<GraphRelationshipId> {
     boolean hasTripIdInList(IdFor<Trip> tripId);
 
     ImmutableIdSet<Service> getServiceIds();
+
 }

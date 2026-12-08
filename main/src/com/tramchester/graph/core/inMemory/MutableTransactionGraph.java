@@ -4,10 +4,7 @@ import com.tramchester.domain.CoreDomain;
 import com.tramchester.domain.collections.ImmutableEnumSet;
 import com.tramchester.domain.id.IdFor;
 import com.tramchester.graph.GraphPropertyKey;
-import com.tramchester.graph.core.GraphDirection;
-import com.tramchester.graph.core.GraphNode;
-import com.tramchester.graph.core.GraphRelationship;
-import com.tramchester.graph.core.GraphTransaction;
+import com.tramchester.graph.core.*;
 import com.tramchester.graph.reference.GraphLabel;
 import com.tramchester.graph.reference.GraphLabels;
 import com.tramchester.graph.reference.GraphLabelsFactory;
@@ -154,7 +151,8 @@ public class MutableTransactionGraph implements Graph {
         // includeRelationships: false here so we don't recurse into the entire tree
         final GraphNodeInMemory begin = copyNodeIntoLocal(original.getStartId(), false);
         final GraphNodeInMemory end = copyNodeIntoLocal(original.getEndId(), false);
-        return localGraph.insertRelationship(original.getType(), original.copy(), begin.getId(), end.getId());
+        final NodeIdPair startEnd = NodeIdPair.of(begin.getId(), end.getId());
+        return localGraph.insertRelationship(original.copy(), original.getType(), startEnd);
     }
 
     @Override

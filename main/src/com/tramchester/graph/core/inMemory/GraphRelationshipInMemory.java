@@ -117,6 +117,11 @@ public class GraphRelationshipInMemory extends GraphRelationshipProperties<Prope
         return endId;
     }
 
+    @JsonIgnore
+    NodeIdPair getStartEnd() {
+        return NodeIdPair.of(startId, endId);
+    }
+
     @JsonProperty("relationshipType")
     @Override
     public TransportRelationshipTypes getType() {

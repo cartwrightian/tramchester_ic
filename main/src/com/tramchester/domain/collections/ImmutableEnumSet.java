@@ -16,30 +16,20 @@ public interface ImmutableEnumSet<T extends Enum<T>> extends Iterable<T> {
         return ImmutableEnumSetImpl.createEnumSet((ImmutableEnumSetImpl<S>)items);
     }
 
-    static <S extends Enum<S>> ImmutableEnumSet<S> join(ImmutableEnumSet<S> itemsA, ImmutableEnumSet<S> itemsB) {
-        if (itemsB.isEmpty()) {
-            return itemsA;
-        }
-        if (itemsA.isEmpty()) {
-            return itemsB;
-        }
-        return ImmutableEnumSetImpl.join((ImmutableEnumSetImpl<S>)itemsA, (ImmutableEnumSetImpl<S>)itemsB);
-    }
-
     static <S extends Enum<S>> ImmutableEnumSet<S> copyOf(final Set<S> items) {
         return ImmutableEnumSetImpl.copyOf(items);
     }
 
-    static <S extends Enum<S>> ImmutableEnumSet<S> noneOf(Class<S> theClass) {
+    static <S extends Enum<S>> ImmutableEnumSet<S> noneOf(final Class<S> theClass) {
         return ImmutableEnumSetImpl.noneOf(theClass);
     }
 
-    static <S extends Enum<S>> ImmutableEnumSet<S> allOf(Class<S> theClass) {
+    static <S extends Enum<S>> ImmutableEnumSet<S> allOf(final Class<S> theClass) {
         return ImmutableEnumSetImpl.allOf(theClass);
     }
 
     static <S extends Enum<S>> ImmutableEnumSet<S> from(final List<S> list) {
-        HashSet<S> set = new HashSet<>(list);
+        final HashSet<S> set = new HashSet<>(list);
         return copyOf(set);
     }
 
@@ -68,6 +58,8 @@ public interface ImmutableEnumSet<T extends Enum<T>> extends Iterable<T> {
     ImmutableEnumSet<T> without(ImmutableEnumSet<T> remove);
 
     ImmutableEnumSet<T> with(ImmutableEnumSet<T> additions);
+
+    ImmutableEnumSet<T> with(T addition);
 
     static <S extends Enum<S>> ImmutableEnumSet<S> of(final S item) {
         return new ImmutableEnumSetImpl.One<>(item);
