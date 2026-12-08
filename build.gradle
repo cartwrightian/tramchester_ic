@@ -59,8 +59,6 @@ ext {
     awsSdkVersion = '2.59.7'
 }
 
-
-
 def cxfVersion = "4.2.4"
 
 repositories {
@@ -68,6 +66,12 @@ repositories {
         url = "https://repo.osgeo.org/repository/release/"
     }
     mavenCentral()
+}
+
+configurations {
+    testReporting {
+        transitive = false
+    }
 }
 
 
@@ -155,8 +159,9 @@ dependencies {
     //testRuntimeOnly 'javax.servlet:javax.servlet-api:3.0.1'
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-reporting:6.1.3'
 
-
+    testReporting 'org.opentest4j.reporting:open-test-reporting-cli:0.3.0:standalone'
 }
 
 sourceSets {
@@ -280,6 +285,56 @@ run {
 
 test {
     useJUnitPlatform()
+}
+
+tasks.register('copyTestReportDependencies', Copy) {
+    from configurations.testReporting
+    into "./lib"
+}
+
+def testReport = tasks.register('testReport', JavaExec) {
+    dependsOn 'copyTestReportDependencies'
+    def outputDir = '--output=./build/reports/tests/open-test-report.html'
+    def rawXmlFiles = fileTree(layout.buildDirectory.dir('test-results')).matching {
+        include '**/open-test-report.xml'
+        //exclude 'allure-results'
+    }
+    classpath = files('./lib/open-test-reporting-cli-0.3.0-standalone.jar')
+    args 'html-report', outputDir
+    argumentProviders.add(new CommandLineArgumentProvider() {
+        @InputFiles
+        @PathSensitive(PathSensitivity.RELATIVE)
+        FileTree getInputFiles() {
+            return rawXmlFiles
+        }
+
+        @Override
+        Iterable<String> asArguments() {
+            return rawXmlFiles.files.collect { it.absolutePath }
+        }
+    })
+//    doLast {
+//        def found = []
+//        rawXmlFiles.visit { FileVisitDetails details ->
+//            if (details.directory) {
+////                println "   Visiting dir: ${details.relativePath}"
+//            } else {
+//                println " Found: $details.file"
+//                found << details.file
+//            }
+//        }
+//    }
+}
+
+tasks.withType(Test).configureEach {
+    def outputDir = reports.junitXml.outputLocation
+    jvmArgumentProviders << ({
+        [
+                "-Djunit.platform.reporting.open.xml.enabled=true",
+                "-Djunit.platform.reporting.output.dir=${outputDir.get().asFile.absolutePath}"
+        ]
+    } as CommandLineArgumentProvider)
+    finalizedBy(testReport)
 }
 
 tasks.register('buses', JavaExec) {
@@ -551,9 +606,9 @@ tasks.register('diagrams') {
     }
 }
 
+
 // todo gm here so include both sets of data
 tasks.register('pullData', JavaExec) {
-    dependsOn 'classes'
     mainClass = 'com.tramchester.deployment.cli.FetchDataCLI'
     classpath = sourceSets.main.runtimeClasspath
     args 'config/fetchData.yml'
