@@ -198,8 +198,6 @@ public class GraphNodeInMemory extends GraphNodeProperties<PropertyContainer> {
     @Override
     public synchronized void addLabel(final MutableGraphTransaction txn, final GraphLabel toAdd) {
         final GraphTransactionInMemory inMemoryTxn = (GraphTransactionInMemory) txn;
-        //labels.add(label);
-        //labelsContainer.add(txn, label);
         invalidateCache();
         graphLabels = txn.updateLabels(graphLabels, toAdd);
         // update labels to nodes mapping in GraphCore

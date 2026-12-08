@@ -28,17 +28,18 @@ public class GraphLabelsFactory {
     }
 
     public GraphLabels getFor(final ImmutableEnumSet<GraphLabel> labels) {
-        return cache.computeIfAbsent(labels, key -> GraphLabels.from(labels));
+        return cache.computeIfAbsent(labels, _ -> GraphLabels.from(labels));
     }
 
     public GraphLabels appendTo(final GraphLabels original, final GraphLabel addition) {
-        if (!cache.containsKey(original.contained())) {
+        final ImmutableEnumSet<GraphLabel> contained = original.contained();
+        if (!cache.containsKey(contained)) {
             throw new RuntimeException(format("original %s is not present, cannot append %s", original, addition));
         }
         // NOTE not clearing out possibly now unreferenced initial from cache
-        final ImmutableEnumSet<GraphLabel> originalEnum = original.contained();
-        final ImmutableEnumSet<GraphLabel> updatedEnum = addition.addTo(originalEnum);
-        return getFor(updatedEnum);
+//        final ImmutableEnumSet<GraphLabel> originalEnum = original.contained();
+//        final ImmutableEnumSet<GraphLabel> updatedEnum = addition.addTo(originalEnum);
+        return getFor(contained.with(addition));
     }
 
 }

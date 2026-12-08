@@ -62,7 +62,7 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
 
         private final EnumSet<T> noneOf;
 
-        None(Class<T> theClass) {
+        None(final Class<T> theClass) {
             noneOf = EnumSet.noneOf(theClass);
         }
 
@@ -128,6 +128,11 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
 
         @Override
         public ImmutableEnumSet<T> without(final ImmutableEnumSet<T> remove) {
+            return this;
+        }
+
+        @Override
+        public ImmutableEnumSet<T> without(T remove) {
             return this;
         }
 
@@ -255,6 +260,14 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
             } else {
                 return new One<>(item);
             }
+        }
+
+        @Override
+        public ImmutableEnumSet<T> without(final T remove) {
+            if (item.equals(remove)) {
+                return None.noneOf(item.getClass());
+            }
+            return this;
         }
 
         @Override
@@ -418,6 +431,16 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
             } else {
                 return ImmutableEnumSetImpl.createFrom(EnumSet.copyOf(filtered));
             }
+        }
+
+        @Override
+        public ImmutableEnumSet<T> without(final T toRemove) {
+            if (contained.contains(toRemove)) {
+                final EnumSet<T> result = EnumSet.copyOf(contained);
+                result.remove(toRemove);
+                return createFrom(result);
+            }
+            return this;
         }
 
         @Override

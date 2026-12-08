@@ -87,6 +87,29 @@ public class ImmutableEnumSetTest {
     }
 
     @Test
+    void shouldHaveWithoutOneItem() {
+        ImmutableEnumSet<TransportMode> set = ImmutableEnumSet.of(Tram, Walk, RailReplacementBus);
+
+        ImmutableEnumSet<TransportMode> noChange = set.without(Bus);
+        assertEquals(set, noChange);
+
+        ImmutableEnumSet<TransportMode> resultA = set.without(Tram);
+        assertEquals(2, resultA.size());
+        assertEquals(ImmutableEnumSet.of(Walk, RailReplacementBus), resultA);
+
+        ImmutableEnumSet<TransportMode> resultB = resultA.without(Walk);
+        assertEquals(1, resultB.size());
+        assertEquals(ImmutableEnumSet.of(RailReplacementBus), resultB);
+
+        ImmutableEnumSet<TransportMode> resultC = resultB.without(RailReplacementBus);
+        assertTrue(resultC.isEmpty());
+        assertEquals(ImmutableEnumSet.noneOf(TransportMode.class), resultC);
+
+        ImmutableEnumSet<TransportMode> resultD = ImmutableEnumSet.noneOf(TransportMode.class).without(Bus);
+        assertEquals(ImmutableEnumSet.noneOf(TransportMode.class), resultD);
+    }
+
+    @Test
     void shouldCreateWithOneManyItem() {
         ImmutableEnumSet<TransportMode> set = ImmutableEnumSet.of(Tram, Walk, RailReplacementBus);
 

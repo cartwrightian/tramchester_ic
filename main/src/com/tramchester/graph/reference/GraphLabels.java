@@ -10,6 +10,9 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+/***
+ * Facade to support serialisation
+ */
 public class GraphLabels implements Iterable<GraphLabel> {
 
     private static final GraphLabels empty = from(ImmutableEnumSet.noneOf(GraphLabel.class));
@@ -33,7 +36,7 @@ public class GraphLabels implements Iterable<GraphLabel> {
         return from(labels);
     }
 
-    public boolean contains(GraphLabel label) {
+    public boolean contains(final GraphLabel label) {
         return theLabels.contains(label);
     }
 
@@ -51,6 +54,7 @@ public class GraphLabels implements Iterable<GraphLabel> {
     public void forEach(final Consumer<? super GraphLabel> action) {
         theLabels.forEach(action);
     }
+
     @Override
     public String toString() {
         return "GraphLabels{" +
@@ -78,9 +82,8 @@ public class GraphLabels implements Iterable<GraphLabel> {
         return new GraphLabels(theLabels.without(toExclude));
     }
 
-
     public GraphLabels without(final GraphLabel graphLabel) {
-        return  new GraphLabels(theLabels.without(graphLabel.singleton()));
+        return new GraphLabels(theLabels.without(graphLabel));
     }
 
     public boolean anyIntersectionWith(final ImmutableEnumSet<GraphLabel> labels) {

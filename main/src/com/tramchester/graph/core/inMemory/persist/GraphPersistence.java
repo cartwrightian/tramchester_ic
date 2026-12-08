@@ -82,8 +82,8 @@ public class GraphPersistence {
         final TransportDataFromJSONFile<GraphNodeInMemory> nodesLoader =
                 new TransportDataFromJSONFile<>(nodesFile, GraphNodeInMemory.class, jsonMapper);
 
-        Stream<GraphRelationshipInMemory> relationships = relationshipsLoader.load();
-        Stream<GraphNodeInMemory> nodes = nodesLoader.load();
+        final Stream<GraphRelationshipInMemory> relationships = relationshipsLoader.load();
+        final Stream<GraphNodeInMemory> nodes = nodesLoader.load();
 
         try {
             return GraphCore.createFrom(graphIdFactory, graphLabelsFactory, nodes, relationships);

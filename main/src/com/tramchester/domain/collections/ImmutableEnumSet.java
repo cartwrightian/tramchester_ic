@@ -55,6 +55,8 @@ public interface ImmutableEnumSet<T extends Enum<T>> extends Iterable<T> {
 
     ImmutableEnumSet<T> without(Set<T> remove);
 
+    ImmutableEnumSet<T> without(T remove);
+
     ImmutableEnumSet<T> without(ImmutableEnumSet<T> remove);
 
     ImmutableEnumSet<T> with(ImmutableEnumSet<T> additions);
