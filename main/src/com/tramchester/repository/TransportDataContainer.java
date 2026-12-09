@@ -192,11 +192,16 @@ public class TransportDataContainer implements TransportData, WriteableTransport
 
     @Override
     public Set<Station> getStationsServing(final TransportMode mode) {
-        return getStationsServingModeStream(mode).collect(Collectors.toUnmodifiableSet());
+        return getStationsServing(mode.singleton());
     }
 
-    private Stream<Station> getStationsServingModeStream(final TransportMode mode) {
-        return stationsById.filterStream(item -> item.servesMode(mode));
+    @Override
+    public Set<Station> getStationsServing(ImmutableEnumSet<TransportMode> modes) {
+        return getStationsServingModeStream(modes).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private Stream<Station> getStationsServingModeStream(final ImmutableEnumSet<TransportMode> mode) {
+        return stationsById.filterStream(item -> item.anyOverlapWith(mode));
     }
 
     @Override

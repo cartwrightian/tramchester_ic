@@ -10,10 +10,10 @@ import com.tramchester.domain.id.IdForDTO;
 import com.tramchester.domain.places.LocationType;
 import com.tramchester.domain.places.Station;
 import com.tramchester.domain.presentation.DTO.*;
+import com.tramchester.domain.presentation.DTO.query.StationQueryDTO;
 import com.tramchester.domain.presentation.LatLong;
 import com.tramchester.domain.presentation.RecentJourneys;
 import com.tramchester.domain.presentation.Timestamped;
-import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.integration.testSupport.APIClient;
 import com.tramchester.integration.testSupport.APIClientFactory;
 import com.tramchester.integration.testSupport.IntegrationAppExtension;
@@ -35,6 +35,8 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.tramchester.domain.reference.TransportMode.Bus;
+import static com.tramchester.domain.reference.TransportMode.Tram;
 import static com.tramchester.testSupport.reference.KnownLocations.nearMarketStreet;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -116,7 +118,7 @@ class StationResourceTest {
 
         List<LocationRefDTO> results = result.readEntity(new GenericType<>() {});
 
-        Set<IdForDTO> expectedIds = stationRepository.getStationsServing(TransportMode.Tram).stream().
+        Set<IdForDTO> expectedIds = stationRepository.getStationsServing(Tram).stream().
                 map(IdForDTO::createFor).
                 collect(Collectors.toSet());
 
@@ -134,6 +136,26 @@ class StationResourceTest {
             assertEquals(results.get(i), sortedResults.get(i), "not sorted");
         }
 
+    }
+
+    @Test
+    void shouldGetStationViaPost() {
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus));
+        Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
+
+        List<LocationRefDTO> results = result.readEntity(new GenericType<>() {});
+
+        Set<IdForDTO> expectedIds = stationRepository.getStationsServing(Tram).stream().
+                map(IdForDTO::createFor).
+                collect(Collectors.toSet());
+
+        assertEquals(expectedIds.size(), results.size());
+
+        List<IdForDTO> resultIds = results.stream().
+                map(LocationRefDTO::getId).
+                toList();
+
+        assertTrue(expectedIds.containsAll(resultIds));
     }
 
     @Disabled("Need a resource test where can inject closed station config")
@@ -185,7 +207,7 @@ class StationResourceTest {
 
         List<LocationDTO> results = response.readEntity(new GenericType<>() {});
 
-        assertEquals(stationRepository.getStationsServing(TransportMode.Tram).size(), results.size());
+        assertEquals(stationRepository.getStationsServing(Tram).size(), results.size());
 
         Station stPeters = TramStations.StPetersSquare.from(stationRepository);
         IdForDTO expected = new IdForDTO(stPeters.getId());

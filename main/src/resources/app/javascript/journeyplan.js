@@ -74,24 +74,7 @@ function getLocationType(stop) {
 
 function queryLiveData(app, callingStations) {
 
-    //var modes;
     const startLocationType = getLocationType(app.startStop);
-    const place = app.location;
-
-    // See below where, if we have a journey extract modes from first stages
-    var locationType;
-    // if (place != null) {
-    //     locationType = place.locationType;
-    //     // if (startLocationType===locationType) {
-    //     //     modes = app.selectedModes;
-    //     // } else {
-    //     //     modes = app.startStop.transportModes;
-    //     // }
-    // } else {
-    //     // if no location available use all selected modes
-    //     locationType = startLocationType;
-    //     // modes = app.selectedModes;
-    // }
 
     var startLocationId; 
     if (app.location != null) {
@@ -217,24 +200,42 @@ async function getStationsFromServer(app) {
 
     var gets = [];
 
-    // todo consolidate into a single call with set of modes as as paremeter
-    app.modes.forEach(mode => {
-        gets.push(axios.get('/api/locations/mode/'+mode));
-    });
-
-    if (gets.length===0) {
-        console.error("No modes?");
+    const query = {
+        modes: app.modes
     }
 
-    await Promise.allSettled(gets).then(function(results) {
-        app.stops.allStops = new Map();
-        results.forEach(result => {
-            var receivedStops = result.value.data;
+    axios.post( '/api/stations/mode', query, { timeout: 11000 }).
+        then(function (response) {
+            const receivedStops = response.data;
+            app.stops.allStops = new Map();
             receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
+            app.stops.allStops = Object.freeze(app.stops.allStops);
+
+            app.networkError = false;
+            app.ready = true;
+        }).
+        catch(function (error) {
+            reportError(error);
         });
-        app.stops.allStops = Object.freeze(app.stops.allStops); //performance, still needed?
-        app.ready = true;
-    });
+
+    // todo consolidate into a single call with set of modes as as paremeter
+    // app.modes.forEach(mode => {
+    //     gets.push(axios.get('/api/locations/mode/'+mode));
+    // });
+    //
+    // if (gets.length===0) {
+    //     console.error("No modes?");
+    // }
+    //
+    // await Promise.allSettled(gets).then(function(results) {
+    //     app.stops.allStops = new Map();
+    //     results.forEach(result => {
+    //         var receivedStops = result.value.data;
+    //         receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
+    //     });
+    //     app.stops.allStops = Object.freeze(app.stops.allStops); //performance, still needed?
+    //     app.ready = true;
+    // });
 
     getRecentAndNearest(app);
     app.networkError = false;

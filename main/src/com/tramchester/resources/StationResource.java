@@ -15,6 +15,7 @@ import com.tramchester.domain.presentation.DTO.LocationRefDTO;
 import com.tramchester.domain.presentation.DTO.StationClosureDTO;
 import com.tramchester.domain.presentation.DTO.factory.DTOFactory;
 import com.tramchester.domain.presentation.DTO.factory.LocationDTOFactory;
+import com.tramchester.domain.presentation.DTO.query.StationQueryDTO;
 import com.tramchester.domain.presentation.LatLong;
 import com.tramchester.domain.presentation.RecentJourneys;
 import com.tramchester.domain.reference.TransportMode;
@@ -96,6 +97,32 @@ public class StationResource extends UsesRecentCookie implements APIResource {
 
         final LocationDTO locationDTO = locationDTOFactory.createLocationDTO(stationRepository.getStationById(id));
         return Response.ok(locationDTO).build();
+    }
+
+    @POST
+    @Timed
+    @Path("/mode")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(description = "Get stations for transport modes")
+    @ApiResponse(content = @Content(array = @ArraySchema(uniqueItems = true, schema = @Schema(implementation = LocationRefDTO.class))))
+    @CacheControl(maxAge = 30, maxAgeUnit = TimeUnit.SECONDS)
+    public Response getNearestDepartures(final StationQueryDTO stationQueryDTO) {
+        ImmutableEnumSet<TransportMode> modes = stationQueryDTO.getModes();
+
+        logger.info("Get stations for transport mode: " + modes);
+
+        final ImmutableEnumSet<TransportMode> notConfigured = modes.without(config.getTransportModesImmutable());
+        if (!notConfigured.isEmpty()) {
+            logger.warn("Request for stations included modes not currently configured " + notConfigured);
+        }
+
+        Set<Station> stations = stationRepository.getStationsServing(modes);
+
+        List<LocationDTO> results = stations.stream().map(locationDTOFactory::createLocationDTO).toList();
+
+        return Response.ok(results).build();
+
     }
 
     @GET
