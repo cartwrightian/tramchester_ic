@@ -9,6 +9,7 @@ import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.ProvidesNow;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.tfgm.LiveDataMarshaller;
@@ -67,7 +68,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
 
         // first station, has due tram
         UpcomingDeparture dueTram = new UpcomingDeparture(date, station, Bury.fake(), "Due",
-                expectedDue, "Single", agency, mode);
+                expectedDue, Carriages.Single, agency, mode);
         addStationInfoWithDueTram(infos, lastUpdate, "displayId1", platform,
                 "message 1", station, dueTram);
 
@@ -76,7 +77,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
         Platform platfromForSecondStation = TestEnv.findOnlyPlatform(secondStation);
 
         UpcomingDeparture dueTramOther = new UpcomingDeparture(date, secondStation, ManAirport.fake(), "Due",
-                TramTime.ofHourMins(lastUpdate.toLocalTime()).plus(TramDuration.ofMinutes(12)), "Double", agency, mode);
+                TramTime.ofHourMins(lastUpdate.toLocalTime()).plus(TramDuration.ofMinutes(12)), Carriages.Double, agency, mode);
         addStationInfoWithDueTram(infos, lastUpdate, "displayId2", platfromForSecondStation,
                 "message 2", secondStation, dueTramOther);
 
@@ -105,7 +106,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
 
         Station destination = Bury.fake();
         UpcomingDeparture dueTram = new UpcomingDeparture(date, station, destination, "Due",
-                expectedDue, "Single", agency, mode);
+                expectedDue, Carriages.Single, agency, mode);
         addStationInfoWithDueTram(infos, lastUpdate, "displayId", platform,
                 "some message", station, dueTram);
 
@@ -114,7 +115,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
 
         Station destinationManAirport = ManAirport.fake();
         UpcomingDeparture dueTramOther = new UpcomingDeparture(date, otherStation, destinationManAirport, "Due",
-        TramTime.ofHourMins(lastUpdate.toLocalTime()).plus(TramDuration.ofMinutes(12)), "Double", agency, mode);
+        TramTime.ofHourMins(lastUpdate.toLocalTime()).plus(TramDuration.ofMinutes(12)), Carriages.Double, agency, mode);
         addStationInfoWithDueTram(infos, lastUpdate, "displayXXX", otherPlatform,
                 "some message", otherStation, dueTramOther);
 
@@ -134,7 +135,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
         assertEquals("Due", result.getStatus());
         //assertMinutesEquals(42, result.getWait());
         assertEquals(lastUpdate.plusMinutes(42).toLocalTime(), result.getWhen().asLocalTime());
-        assertEquals("Single", result.getCarriages());
+        assertEquals(Carriages.Single, result.getCarriages());
         assertEquals(destination.getId(), result.getDestinationId());
 
         List<UpcomingDeparture> resultOther = departureRepository.forStation(otherStation, DestinationAndCallingPoints.None());
@@ -154,7 +155,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
 
         Station destination = Bury.fake();
         UpcomingDeparture dueTram = new UpcomingDeparture(date, station, destination, "Due",
-                expectedDue, "Single", agency, mode);
+                expectedDue, Carriages.Single, agency, mode);
         dueTram.setPlatform(platform);
 
         addStationInfoWithDueTram(infos, lastUpdate, "displayId", platform,
@@ -185,7 +186,7 @@ class TramDepartureRepositoryTest extends EasyMockSupport {
         List<TramStationDepartureInfo> info = new LinkedList<>();
 
         UpcomingDeparture dueTram = new UpcomingDeparture(date, station, station, "Due",
-                expectedDue, "Single", agency, mode);
+                expectedDue, Carriages.Double, agency, mode);
         addStationInfoWithDueTram(info, lastUpdate, "displayId", platform, "some message",
                 station, dueTram);
 

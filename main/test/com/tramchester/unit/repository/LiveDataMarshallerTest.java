@@ -5,6 +5,7 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.ProvidesNow;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.LiveDataObserver;
@@ -103,7 +104,7 @@ public class LiveDataMarshallerTest extends EasyMockSupport {
         TramStationDepartureInfo departureInfo = new TramStationDepartureInfo(displayId, OverheadDisplayLines.Airport,
                 LineDirection.Incoming, station, message, lastUpdate, platform);
         UpcomingDeparture dueTram = new UpcomingDeparture(lastUpdate.toLocalDate(), station, Bury.fake(),
-                "Due", TramTime.ofHourMins(lastUpdate.toLocalTime()).plusMinutes(42), "Single",
+                "Due", TramTime.ofHourMins(lastUpdate.toLocalTime()).plusMinutes(42), Carriages.Single,
                 TestEnv.MetAgency(), TransportMode.Tram);
         departureInfo.addDueTram(dueTram);
         return departureInfo;

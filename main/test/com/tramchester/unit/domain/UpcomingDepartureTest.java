@@ -9,6 +9,7 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.presentation.LatLong;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.reference.KnownLocations;
@@ -41,7 +42,7 @@ class UpcomingDepartureTest {
         LocalDate date = LocalDate.of(2022,4,30);
 
         UpcomingDeparture departure = new UpcomingDeparture(date, displayLocation, destination, "Due",
-                when, "Double",  agency, mode);
+                when, Carriages.Double,  agency, mode);
 
         TramTime result = departure.getWhen();
         assertEquals(updateTime.plusMinutes(4), result.asLocalTime());
@@ -49,7 +50,7 @@ class UpcomingDepartureTest {
         assertEquals(displayLocation, departure.getDisplayLocation());
         assertEquals(destination.getId(), departure.getDestinationId());
         assertEquals("Due", departure.getStatus());
-        assertEquals("Double", departure.getCarriages());
+        assertEquals(Carriages.Double, departure.getCarriages());
         assertEquals(TransportMode.Tram, departure.getMode());
         assertEquals(agency, departure.getAgency());
         assertEquals(date, departure.getDate());
@@ -73,7 +74,7 @@ class UpcomingDepartureTest {
         TramTime when = TramTime.ofHourMins(updateTime).plusMinutes(4);
 
         UpcomingDeparture dueTram = new UpcomingDeparture(date, displayLocation, destination, "Due",
-                when, "Double",  agency, mode);
+                when, Carriages.Double,  agency, mode);
 
         TramTime result = dueTram.getWhen();
         assertEquals(LocalTime.of(0,2), result.asLocalTime());

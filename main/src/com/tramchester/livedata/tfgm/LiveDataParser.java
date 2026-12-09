@@ -6,6 +6,7 @@ import com.github.cliftonlabs.json_simple.Jsoner;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.config.TramchesterConfig;
 import com.tramchester.domain.places.Station;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.StationByName;
@@ -260,7 +261,12 @@ public class LiveDataParser {
                             final String status = getNumberedField(jsonObject, "Status", index);
                             final String waitString = getNumberedField(jsonObject, "Wait", index);
                             final int waitInMinutes = Integer.parseInt(waitString);
-                            final String carriages = getNumberedField(jsonObject, "Carriages", index);
+                            final String carriagesText = getNumberedField(jsonObject, "Carriages", index);
+                            final Carriages carriages = Carriages.parse(carriagesText);
+
+                            if (carriages==Carriages.Unknown) {
+                                logger.warn("Unknown Carriages status: '"+carriagesText+"'");
+                            }
 
                             final UpcomingDeparture dueTram = departureFactory.createDueTram(departureInfo, status, station,
                                     waitInMinutes, carriages);

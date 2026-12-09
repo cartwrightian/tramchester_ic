@@ -9,6 +9,7 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.integration.testSupport.rail.RailStationIds;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.mappers.MatchDeparturesToJourneyDestination;
 import com.tramchester.mappers.StopOrderChecker;
@@ -243,12 +244,12 @@ public class MatchDeparturesToJourneyDestinationTest extends EasyMockSupport {
 
     private @NotNull UpcomingDeparture createDueTramFor(Station begin, Station tramDestination) {
         return new UpcomingDeparture(date, begin, tramDestination, "Due",
-                time.plusMinutes(1), "Single", TestEnv.MetAgency(), TransportMode.Tram);
+                time.plusMinutes(1), Carriages.Single, TestEnv.MetAgency(), TransportMode.Tram);
     }
 
     private UpcomingDeparture createDueTrainFor(Station begin, Station trainDestination, ImmutableIdSet<Station> calling) {
         return new UpcomingDeparture(date, begin, trainDestination, "Due",
-                time.plusMinutes(1), "Single", TestEnv.MetAgency(), TransportMode.Train, calling);
+                time.plusMinutes(1), Carriages.Single, TestEnv.MetAgency(), TransportMode.Train, calling);
     }
 
 }

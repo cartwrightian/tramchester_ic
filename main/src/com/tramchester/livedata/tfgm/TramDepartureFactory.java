@@ -10,6 +10,7 @@ import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.repository.AgencyRepository;
@@ -100,7 +101,7 @@ public class TramDepartureFactory {
     }
 
     public UpcomingDeparture createDueTram(TramStationDepartureInfo departureInfo, String status, Station station,
-                                           int waitInMinutes, String carriages) {
+                                           int waitInMinutes, Carriages carriages) {
         final LocalDateTime updateDateTime = departureInfo.getLastUpdate();
         final LocalTime updateTime = updateDateTime.toLocalTime();
         final LocalDate updateDate = updateDateTime.toLocalDate();

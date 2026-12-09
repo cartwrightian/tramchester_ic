@@ -18,7 +18,7 @@ import java.util.Set;
 public class UpcomingDeparture {
 
     private final LocalDate date;
-    private final String carriages; // double/single
+    private final Carriages carriages; // double/single
     private final String status; // due, arrived, etc
     private final Station displayLocation;
     private final Station destination;
@@ -33,12 +33,12 @@ public class UpcomingDeparture {
     // TODO Should have Calling Points as List??
 
     public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, String status, TramTime when,
-                             String carriages, Agency agency, TransportMode mode) {
+                             Carriages carriages, Agency agency, TransportMode mode) {
         this(date, displayLocation, destination, status, when, carriages, agency, mode, IdSet.emptySet());
     }
 
     public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, String status, TramTime when,
-                             String carriages, Agency agency, TransportMode mode, ImmutableIdSet<Station> callingPoints) {
+                             Carriages carriages, Agency agency, TransportMode mode, ImmutableIdSet<Station> callingPoints) {
         this.date = date;
         this.displayLocation = displayLocation;
         this.destination = destination;
@@ -63,7 +63,7 @@ public class UpcomingDeparture {
         return status;
     }
 
-    public String getCarriages() {
+    public Carriages getCarriages() {
         return carriages;
     }
 

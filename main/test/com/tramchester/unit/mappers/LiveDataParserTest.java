@@ -5,6 +5,7 @@ import com.tramchester.domain.Platform;
 import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.StationByName;
@@ -75,7 +76,7 @@ class LiveDataParserTest extends EasyMockSupport {
             LocalDateTime expectedDateTime = LocalDateTime.of(2017, 11, 29, i, 45);
             TramStationDepartureInfo dep = setExpectationsForDeparture(i, OverheadDisplayLines.Eccles, LineDirection.Incoming, "Test.",
                     MediaCityUK, expectedDateTime, "2", mediaCityPlatform);
-            expectDueTram(dep, Piccadilly, 1, "Due", "Single", mediaCityPlatform);
+            expectDueTram(dep, Piccadilly, 1, "Due", Carriages.Single, mediaCityPlatform);
         }
         message.append(footer);
 
@@ -112,7 +113,7 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeA = LocalDateTime.of(2017, 11, 29, 11,45);
         TramStationDepartureInfo depA = setExpectationsForDeparture(1, OverheadDisplayLines.Eccles, LineDirection.Incoming, msg, MediaCityUK, dateTimeA, "2", mediaCityPlatform);
 
-        expectDueTram(depA, Piccadilly, 1, "Due", "Single", mediaCityPlatform);
+        expectDueTram(depA, Piccadilly, 1, "Due", Carriages.Single, mediaCityPlatform);
 
         List<TramStationDepartureInfo> infos = doParsing(exampleData);
 
@@ -132,7 +133,7 @@ class LiveDataParserTest extends EasyMockSupport {
         assertEquals(Piccadilly.getId() , dueTram.getDestinationId());
         assertEquals(TramTime.of(11,46), dueTram.getWhen());
         assertEquals("Due", dueTram.getStatus());
-        assertEquals("Single", dueTram.getCarriages());
+        assertEquals(Carriages.Single, dueTram.getCarriages());
         assertTrue(dueTram.hasPlatform());
         assertEquals(mediaCityPlatform, dueTram.getPlatform());
     }
@@ -169,14 +170,14 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeA = LocalDateTime.of(2017, 11, 29, 11,45);
         TramStationDepartureInfo depA = setExpectationsForDeparture(1, OverheadDisplayLines.Eccles, LineDirection.Incoming, msgA, MediaCityUK, dateTimeA, "2", mediaCityPlatform);
 
-        expectDueTram(depA, Piccadilly, 1, "Due", "Single", mediaCityPlatform);
-        expectDueTram(depA, Piccadilly, 12, "Due", "Single", mediaCityPlatform);
+        expectDueTram(depA, Piccadilly, 1, "Due", Carriages.Single, mediaCityPlatform);
+        expectDueTram(depA, Piccadilly, 12, "Due", Carriages.Single, mediaCityPlatform);
 
         LocalDateTime dateTimeB = LocalDateTime.of(2017,6,29,13,55).plusHours(1);
         TramStationDepartureInfo depB = setExpectationsForDeparture(234, OverheadDisplayLines.Airport, LineDirection.Incoming, msgB, ManAirport, dateTimeB, "1", null);
 
-        expectDueTram(depB, Deansgate, 5, "Due", "Single", null);
-        expectDueTram(depB, Altrincham, 17, "Delay", "Double", null);
+        expectDueTram(depB, Deansgate, 5, "Due", Carriages.Single, null);
+        expectDueTram(depB, Altrincham, 17, "Delay", Carriages.Double, null);
 
 
         List<TramStationDepartureInfo> info = doParsing(exampleData);
@@ -198,7 +199,7 @@ class LiveDataParserTest extends EasyMockSupport {
 
         assertEquals(Piccadilly.getId(), dueFromA.getDestinationId());
         assertEquals("Due", dueFromA.getStatus());
-        assertEquals("Single",dueFromA.getCarriages());
+        assertEquals(Carriages.Single,dueFromA.getCarriages());
         assertEquals(TramTime.of(11,45).plusMinutes(12), dueFromA.getWhen());
         assertEquals(mediaCityPlatform, dueFromA.getPlatform());
 
@@ -261,12 +262,12 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeA = LocalDateTime.of(2017, 11, 29, 11,45);
         TramStationDepartureInfo depA = setExpectationsForDeparture(1, OverheadDisplayLines.Altrincham, LineDirection.Incoming, msgA, NavigationRoad,
                 dateTimeA, "1", navRoadPlatform1);
-        expectDueTram(depA, Piccadilly, 1, "Due", "Single", navRoadPlatform1);
+        expectDueTram(depA, Piccadilly, 1, "Due", Carriages.Single, navRoadPlatform1);
 
         LocalDateTime dateTimeB = LocalDateTime.of(2017,6,29,13,55).plusHours(1);
         TramStationDepartureInfo depB = setExpectationsForDeparture(234, OverheadDisplayLines.Altrincham, LineDirection.Outgoing, msgB, NavigationRoad,
                 dateTimeB, "2", null);
-        expectDueTram(depB, Altrincham, 5, "Due", "Single", null);
+        expectDueTram(depB, Altrincham, 5, "Due", Carriages.Single, null);
 
         List<TramStationDepartureInfo> infos = this.doParsing(navRoadBothDisplays);
 
@@ -314,12 +315,12 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeA = LocalDateTime.of(2017, 11, 29, 11,45);
         TramStationDepartureInfo depA = setExpectationsForDeparture(1, OverheadDisplayLines.Eccles, LineDirection.Incoming, "message A", MediaCityUK, dateTimeA, "2", mediaCityPlatform);
 
-        expectDueTram(depA, Piccadilly, 12, "Due", "Single", null);
+        expectDueTram(depA, Piccadilly, 12, "Due", Carriages.Single, null);
 
         LocalDateTime dateTimeB = LocalDateTime.of(2017,6,29,13,55).plusHours(1);
         TramStationDepartureInfo depB = setExpectationsForDeparture(234, OverheadDisplayLines.Airport, LineDirection.Incoming, "message B", ManAirport, dateTimeB, "1", null);
 
-        expectDueTram(depB, Deansgate, 5, "Due", "Single", null);
+        expectDueTram(depB, Deansgate, 5, "Due", Carriages.Single, null);
 
         List<TramStationDepartureInfo> info = doParsing(seeTramFront);
 
@@ -355,7 +356,7 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeA = LocalDateTime.of(2017, 11, 29, 11,45);
         TramStationDepartureInfo dep = setExpectationsForDeparture(1, OverheadDisplayLines.Eccles, LineDirection.Incoming, "message A", MediaCityUK, dateTimeA, "2", mediaCityPlatform);
 
-        expectDueTram(dep, Piccadilly, 12, "Due", "Single", mediaCityPlatform);
+        expectDueTram(dep, Piccadilly, 12, "Due", Carriages.Single, mediaCityPlatform);
 
         List<TramStationDepartureInfo> info = doParsing(seeTramFront);
 
@@ -421,7 +422,7 @@ class LiveDataParserTest extends EasyMockSupport {
 
         TramStationDepartureInfo dep = setExpectationsForDeparture(1, OverheadDisplayLines.Eccles, LineDirection.Incoming, "message A", MediaCityUK, dateTimeA, "2", mediaCityPlatform);
 
-        expectDueTram(dep, Piccadilly, 1, "Due", "Single", mediaCityPlatform);
+        expectDueTram(dep, Piccadilly, 1, "Due", Carriages.Single, mediaCityPlatform);
 
         List<TramStationDepartureInfo> results = doParsing(exampleData);
 
@@ -461,9 +462,9 @@ class LiveDataParserTest extends EasyMockSupport {
                 OverheadDisplayLines.Eccles, LineDirection.Incoming, msgText,
                 Weaste, dateTime, "2", null);
 
-        expectDueTram(dep, Ashton, 1, "Due", "Double", null);
-        expectDueTram(dep, Ashton, 12, "Due", "Double", null);
-        expectDueTram(dep, Ashton, 27, "Due", "Double", null);
+        expectDueTram(dep, Ashton, 1, "Due", Carriages.Double, null);
+        expectDueTram(dep, Ashton, 12, "Due", Carriages.Double, null);
+        expectDueTram(dep, Ashton, 27, "Due", Carriages.Double, null);
 
         expectationByName(Ashton);
        // expectationByName(Ashton);
@@ -489,8 +490,8 @@ class LiveDataParserTest extends EasyMockSupport {
         LocalDateTime dateTimeB = LocalDateTime.of(2017,6,29,13,55).plusHours(1);
 
         TramStationDepartureInfo dep = setExpectationsForDeparture(234, OverheadDisplayLines.Airport, LineDirection.Incoming, "message B", ManAirport, dateTimeB, "1", null);
-        expectDueTram(dep, Deansgate, 5, "Due", "Single", null);
-        expectDueTram(dep, Deansgate, 17, "Due", "Single", null);
+        expectDueTram(dep, Deansgate, 5, "Due", Carriages.Single, null);
+        expectDueTram(dep, Deansgate, 17, "Due", Carriages.Single, null);
 
         expectationByName(Deansgate);
         expectationByName(Piccadilly);
@@ -529,7 +530,7 @@ class LiveDataParserTest extends EasyMockSupport {
         return departureInfo;
     }
 
-    private void expectDueTram(TramStationDepartureInfo depA, TramStations dest, int waitInMinutes, String status, String carriages, Platform platform) {
+    private void expectDueTram(TramStationDepartureInfo depA, TramStations dest, int waitInMinutes, String status, Carriages carriages, Platform platform) {
         LocalDateTime updateDateTime = depA.getLastUpdate();
         TramTime tramTime = TramTime.ofHourMins(updateDateTime.toLocalTime()).plusMinutes(waitInMinutes);
         UpcomingDeparture upcomingDeparture = new UpcomingDeparture(updateDateTime.toLocalDate(), depA.getStation(), dest.fake(),

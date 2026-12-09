@@ -4,7 +4,6 @@ import com.netflix.governator.guice.lazy.LazySingleton;
 import com.thalesgroup.rtti._2015_11_27.ldb.types.ArrayOfServiceLocations;
 import com.thalesgroup.rtti._2015_11_27.ldb.types.BaseStationBoard;
 import com.thalesgroup.rtti._2015_11_27.ldb.types.ServiceLocation;
-import com.thalesgroup.rtti._2017_10_01.ldb.types.CoachData;
 import com.thalesgroup.rtti._2021_11_01.ldb.types.*;
 import com.tramchester.config.TramchesterConfig;
 import com.tramchester.dataimport.rail.repository.CRSRepository;
@@ -17,6 +16,7 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.DeparturesRepository;
 import com.tramchester.livedata.repository.UpcomingDeparturesCache;
@@ -118,16 +118,16 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             final Optional<DeparturesBoardWithDetails> maybeBoard = dataFetcher.getFor(station, destinationAndCallingPoints);
 
             if (maybeBoard.isPresent()) {
-                DeparturesBoardWithDetails board = maybeBoard.get();
-                final LocalDateTime generated = getDate(board);
-                ArrayOfDepartureItemsWithCallingPoints departures = board.getDepartures();
+                final DeparturesBoardWithDetails board = maybeBoard.get();
+                final LocalDateTime generatedAt = getDate(board);
+                final ArrayOfDepartureItemsWithCallingPoints departures = board.getDepartures();
                 if (departures == null) {
                     logger.warn("specific departures are null for StationBoard, station: " + station.getId());
                     return Collections.emptyList();
                 } else {
                    return departures.getDestination().stream().
-                            filter(depatureItem -> depatureItem.getService()!=null).
-                            map(departureItem -> mapToDeparture(departureItem, station, generated)).
+                            filter(departureItem -> departureItem.getService()!=null).
+                            map(departureItem -> mapToDeparture(departureItem, station, generatedAt)).
                             toList();
                 }
             }
@@ -167,7 +167,7 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
         private UpcomingDeparture mapToDeparture(final ServiceItem serviceItem, final Station displayLocation,
                                                  final LocalDateTime dateTime) {
 
-            final String carridges = carridgesFrom(serviceItem.getFormation());
+            final Carriages carridges = carridgesFrom(serviceItem.getFormation());
             final Agency agency = agencyFrom(serviceItem.getOperatorCode());
             final Station destination = destinationFrom(serviceItem.getDestination());
             final String status = getStatus(serviceItem);
@@ -178,18 +178,18 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
 
         }
 
-        private UpcomingDeparture mapToDeparture(DepartureItemWithCallingPoints departureItem,
-                                                 Station displayLocation, LocalDateTime dateTime) {
-            ServiceItemWithCallingPoints serviceItem = departureItem.getService();
+        private UpcomingDeparture mapToDeparture(final DepartureItemWithCallingPoints departureItem,
+                                                 final Station displayLocation, final LocalDateTime generatedAt) {
+            final ServiceItemWithCallingPoints serviceItem = departureItem.getService();
 
-            final String carridges = carridgesFrom(serviceItem.getFormation());
+            final Carriages carriages = carridgesFrom(serviceItem.getFormation());
             final Agency agency = agencyFrom(serviceItem.getOperatorCode());
             final Station destination = destinationFrom(serviceItem.getDestination());
             final String status = getStatus(serviceItem);
             final TramTime when = getWhen(serviceItem);
 
             final ArrayOfArrayOfCallingPoints subsequent = serviceItem.getSubsequentCallingPoints();
-            List<ArrayOfCallingPoints> callingPointList = subsequent.getCallingPointList();
+            final List<ArrayOfCallingPoints> callingPointList = subsequent.getCallingPointList();
 
             if (callingPointList.isEmpty()) {
                 logger.warn("No calling points for " + serviceItem);
@@ -199,7 +199,7 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
                     flatMap(list -> list.getCallingPoint().stream()).
                     map(CallingPoint::getCrs).toList();
 
-            IdSet<Station> callingIds = callingCRS.stream().
+            final IdSet<Station> callingIds = callingCRS.stream().
                     filter(crsRepository::hasCRSCode).
                     map(crsRepository::getStationFor).
                     collect(IdSet.collector());
@@ -210,8 +210,8 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
                 logger.warn("Mismatch on calling points, could not find stationIds for " + missingIds);
             }
 
-            return new UpcomingDeparture(dateTime.toLocalDate(), displayLocation,
-                    destination, status, when, carridges, agency, TransportMode.Train, callingIds);
+            return new UpcomingDeparture(generatedAt.toLocalDate(), displayLocation,
+                    destination, status, when, carriages, agency, TransportMode.Train, callingIds);
 
         }
 
@@ -274,19 +274,21 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             return agencyRepository.get(Agency.createId(operatorCode));
         }
 
-        private String carridgesFrom(final FormationData formation) {
-            if (formation == null) {
-                // common
-                logger.debug("Formation missing");
-                return "Unknown formation";
-            }
-            if (formation.getCoaches() == null) {
-                logger.info("Unknown formation, coaches");
-                return "Unknown formation";
-            }
-            // TODO Pass more detail here?
-            final List<CoachData> coaches = formation.getCoaches().getCoach();
-            return "Formed by " + coaches.size() + " coaches";
+        private Carriages carridgesFrom(final FormationData formation) {
+            // TODO always seems to be unknown
+            return Carriages.Unknown;
+//            if (formation == null) {
+//                // common
+//                logger.debug("Formation missing");
+//                return Carriages.Unknown;
+//            }
+//            if (formation.getCoaches() == null) {
+//                logger.info("Unknown formation, coaches");
+//                return Carriages.Unknown;
+//            }
+//            // TODO Pass more detail here?
+//            final List<CoachData> coaches = formation.getCoaches().getCoach();
+//            return "Formed by " + coaches.size() + " coaches";
         }
     }
 

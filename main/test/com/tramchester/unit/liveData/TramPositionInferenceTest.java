@@ -11,6 +11,7 @@ import com.tramchester.domain.time.TimeRange;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.graph.RouteReachable;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.tfgm.TramDepartureRepository;
 import com.tramchester.livedata.tfgm.TramPosition;
@@ -83,7 +84,7 @@ public class TramPositionInferenceTest  extends EasyMockSupport {
         int costBetweenStations = 3;
 
         UpcomingDeparture departureFromEnd = new UpcomingDeparture(dateTime.toLocalDate(), end, Bury.fake(), "Due",
-                startTime.plusMinutes(costBetweenStations-1), "single", TestEnv.MetAgency(), Tram);
+                startTime.plusMinutes(costBetweenStations-1), Carriages.Single, TestEnv.MetAgency(), Tram);
         departureFromEnd.setPlatform(endPlatform);
 
         EasyMock.expect(adjacencyRepository.getAdjacent(pair.getStationIds(), date, timeRange)).
@@ -117,7 +118,7 @@ public class TramPositionInferenceTest  extends EasyMockSupport {
         int costBetweenStationsMins = 3;
 
         UpcomingDeparture departureFromEnd = new UpcomingDeparture(dateTime.toLocalDate(), end, Bury.fake(), "Due",
-                startTime.plusMinutes(costBetweenStationsMins-1), "single", TestEnv.MetAgency(), Tram);
+                startTime.plusMinutes(costBetweenStationsMins-1), Carriages.Single, TestEnv.MetAgency(), Tram);
         departureFromEnd.setPlatform(endPlatform);
 
         EasyMock.expect(adjacencyRepository.getAdjacent(pair.getStationIds(), date, timeRange)).
@@ -150,7 +151,7 @@ public class TramPositionInferenceTest  extends EasyMockSupport {
         int costBetweenStationsMins = 3;
 
         UpcomingDeparture departureFromEnd = new UpcomingDeparture(dateTime.toLocalDate(), end, Bury.fake(), "Due",
-                startTime.plusMinutes(costBetweenStationsMins-1), "single", TestEnv.MetAgency(), Tram);
+                startTime.plusMinutes(costBetweenStationsMins-1), Carriages.Single, TestEnv.MetAgency(), Tram);
         departureFromEnd.setPlatform(endPlatform);
 
         EasyMock.expect(adjacencyRepository.getAdjacent(pair.getStationIds(), date, timeRange)).
@@ -185,7 +186,7 @@ public class TramPositionInferenceTest  extends EasyMockSupport {
         int costBetweenStations = 3;
 
         UpcomingDeparture departureFromEnd = new UpcomingDeparture(dateTime.toLocalDate(), end, Bury.fake(), "Due",
-                startTime.plusMinutes(costBetweenStations+1), "single", TestEnv.MetAgency(), Tram);
+                startTime.plusMinutes(costBetweenStations+1), Carriages.Single, TestEnv.MetAgency(), Tram);
         departureFromEnd.setPlatform(endPlatform);
 
         EasyMock.expect(adjacencyRepository.getAdjacent(pair.getStationIds(), date, timeRange)).

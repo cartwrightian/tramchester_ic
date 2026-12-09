@@ -4,6 +4,7 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.livedata.domain.DTO.DepartureDTO;
+import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.testSupport.TestEnv;
 import com.tramchester.testSupport.reference.TramStations;
@@ -44,7 +45,7 @@ class DepartureDTOTest {
         assertEquals(StPetersSquare.getIdForDTO(), departureDTO.getFrom().getId());
         assertEquals(Bury.getIdForDTO(), departureDTO.getDestinationId());
         assertEquals("status", departureDTO.getStatus());
-        assertEquals("carriages", departureDTO.getCarriages());
+        assertEquals(Carriages.Single, departureDTO.getCarriages());
         LocalDateTime when = departureDTO.getDueTime();
         assertEquals(updateTime.plusMinutes(42).truncatedTo(ChronoUnit.MINUTES), when.toLocalTime());
         assertEquals(updateDate, when.toLocalDate());
@@ -77,7 +78,7 @@ class DepartureDTOTest {
     private UpcomingDeparture getDueTram(LocalTime updateTime, TramStations station, int wait) {
         TramTime dueTime = TramTime.ofHourMins(updateTime.plusMinutes(wait));
         return new UpcomingDeparture(updateDate, NavigationRoad.fake(),
-                station.fake(), "status", dueTime, "carriages",
+                station.fake(), "status", dueTime, Carriages.Single,
                 TestEnv.MetAgency(), TransportMode.Tram);
     }
 }
