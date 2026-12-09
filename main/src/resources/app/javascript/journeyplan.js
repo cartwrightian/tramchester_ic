@@ -198,18 +198,29 @@ function getStations(app) {
 
 async function getStationsFromServer(app) {
 
-    var gets = [];
+    let latLong = {};
+    if (app.hasGeo && app.location!=null) {
+        const place = app.location;
+        latLong = { lat: place.coords.latitude , lon:  place.coords.longitude }
+    }
 
     const query = {
-        modes: app.modes
+        modes: app.modes,
+        latLong: latLong
     }
 
     axios.post( '/api/stations/mode', query, { timeout: 11000 }).
         then(function (response) {
-            const receivedStops = response.data;
             app.stops.allStops = new Map();
+            const receivedStops = response.data.stops;
             receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
-            app.stops.allStops = Object.freeze(app.stops.allStops);
+            app.stops.allStops = Object.freeze(app.stops.allStops); // performance, still needed?
+
+            const nearby = response.data.nearby;
+            if (nearby.length!==0) {
+                app.stops.nearestStops = [];
+                nearby.forEach(stop => app.stops.nearestStops.push(stop))
+            }
 
             app.networkError = false;
             app.ready = true;
@@ -218,54 +229,9 @@ async function getStationsFromServer(app) {
             reportError(error);
         });
 
-    // todo consolidate into a single call with set of modes as as paremeter
-    // app.modes.forEach(mode => {
-    //     gets.push(axios.get('/api/locations/mode/'+mode));
-    // });
-    //
-    // if (gets.length===0) {
-    //     console.error("No modes?");
-    // }
-    //
-    // await Promise.allSettled(gets).then(function(results) {
-    //     app.stops.allStops = new Map();
-    //     results.forEach(result => {
-    //         var receivedStops = result.value.data;
-    //         receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
-    //     });
-    //     app.stops.allStops = Object.freeze(app.stops.allStops); //performance, still needed?
-    //     app.ready = true;
-    // });
-
     getRecentAndNearest(app);
     app.networkError = false;
  }
-
- async function getNearest(app) {
-    var place = app.location;
-
-    var gets = [];
-
-    // todo consolidate into single call that takes multiple modes
-    app.modes.forEach(mode => {
-        const url = '/api/locations/near/'+mode+'?lat=' + place.coords.latitude + '&lon=' + place.coords.longitude;
-        gets.push(axios.get(url));
-    });
-
-    if (gets.length===0) {
-        console.error("No modes?");
-    }
-
-    await Promise.allSettled(gets).then(function(results) {
-        app.stops.nearestStops = [];
-        results.forEach(result => {
-            var receivedStops = result.value.data;
-            receivedStops.forEach(stop => app.stops.nearestStops.push(stop))
-        });
-        app.ready = true;
-    });
-
-}
 
 async function getRecentAndNearest(app) {
     await axios
@@ -277,9 +243,6 @@ async function getRecentAndNearest(app) {
         .catch(function (error) {
             reportError(error);
         });
-    if (app.hasGeo && app.location!=null) {
-        getNearest(app);
-    }
 }
 
 // json parses dates to string

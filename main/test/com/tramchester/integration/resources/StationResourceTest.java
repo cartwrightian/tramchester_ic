@@ -38,6 +38,8 @@ import java.util.stream.Collectors;
 import static com.tramchester.domain.reference.TransportMode.Bus;
 import static com.tramchester.domain.reference.TransportMode.Tram;
 import static com.tramchester.testSupport.reference.KnownLocations.nearMarketStreet;
+import static com.tramchester.testSupport.reference.TramStations.MarketStreet;
+import static com.tramchester.testSupport.reference.TramStations.PiccadillyGardens;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(TramAppTestExtension.class)
@@ -140,22 +142,53 @@ class StationResourceTest {
 
     @Test
     void shouldGetStationViaPost() {
-        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus));
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), null);
         Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
 
-        List<LocationRefDTO> results = result.readEntity(new GenericType<>() {});
+        StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
 
         Set<IdForDTO> expectedIds = stationRepository.getStationsServing(Tram).stream().
                 map(IdForDTO::createFor).
                 collect(Collectors.toSet());
 
-        assertEquals(expectedIds.size(), results.size());
+        assertTrue(results.getNearby().isEmpty());
 
-        List<IdForDTO> resultIds = results.stream().
+        List<LocationRefDTO> stops = results.getStops();
+        assertEquals(expectedIds.size(), stops.size());
+
+        List<IdForDTO> resultIds = stops.stream().
                 map(LocationRefDTO::getId).
                 toList();
 
         assertTrue(expectedIds.containsAll(resultIds));
+    }
+
+    @Test
+    void shouldGetStationAndNearbyViaPost() {
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), nearMarketStreet.latLong());
+        Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
+
+        StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
+
+        Set<IdForDTO> expectedIds = stationRepository.getStationsServing(Tram).stream().
+                map(IdForDTO::createFor).
+                collect(Collectors.toSet());
+
+        List<LocationRefDTO> stops = results.getStops();
+        assertEquals(expectedIds.size(), stops.size());
+
+        List<IdForDTO> resultIds = stops.stream().
+                map(LocationRefDTO::getId).
+                toList();
+
+        assertTrue(expectedIds.containsAll(resultIds));
+
+        List<LocationRefDTO> nearby = results.getNearby();
+        assertFalse(nearby.isEmpty());
+
+        Set<IdForDTO> nearbyIds = nearby.stream().map(LocationRefDTO::getId).collect(Collectors.toSet());
+        assertTrue(nearbyIds.contains(MarketStreet.getIdForDTO()));
+        assertTrue(nearbyIds.contains(PiccadillyGardens.getIdForDTO()));
     }
 
     @Disabled("Need a resource test where can inject closed station config")
@@ -265,7 +298,7 @@ class StationResourceTest {
         assertTrue(ids.contains(TramStations.ExchangeSquare.getIdForDTO()), ids.toString());
 
         assertTrue(ids.contains(TramStations.Shudehill.getIdForDTO()));
-        assertTrue(ids.contains(TramStations.MarketStreet.getIdForDTO()));
+        assertTrue(ids.contains(MarketStreet.getIdForDTO()));
     }
 
     @Test
@@ -289,7 +322,7 @@ class StationResourceTest {
         assertTrue(ids.contains(TramStations.ExchangeSquare.getIdForDTO()), ids.toString());
 
         assertTrue(ids.contains(TramStations.Shudehill.getIdForDTO()));
-        assertTrue(ids.contains(TramStations.MarketStreet.getIdForDTO()));
+        assertTrue(ids.contains(MarketStreet.getIdForDTO()));
 
     }
 

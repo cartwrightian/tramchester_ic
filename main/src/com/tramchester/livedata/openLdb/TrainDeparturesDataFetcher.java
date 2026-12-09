@@ -125,7 +125,7 @@ public class TrainDeparturesDataFetcher {
             params.setFilterList(filterList);
         }
 
-//        try {
+        try {
             DeparturesBoardWithDetailsResponseType departureBoard = soapService.getNextDeparturesWithDetails(params, accessToken);
 
             DeparturesBoardWithDetails stationBoardResult = departureBoard.getDeparturesBoard();
@@ -133,13 +133,13 @@ public class TrainDeparturesDataFetcher {
                     stationBoardResult.getGeneratedAt(), crs));
 
             return Optional.of(stationBoardResult);
-//        }
-//        catch(ClientTransportException | ServerSOAPFaultException clientTransportException) {
-//            final String msg = format("Unable to fetch live rail data for %s and station CRs %s and filter list %s (for %s)",
-//                    station.getId(), crs, filterList.getCrs(), destinationAndCallingPoints);
-//            logger.error(msg, clientTransportException);
-//            return Optional.empty();
-//        }
+        }
+        catch (jakarta.xml.ws.WebServiceException webServiceException) {
+            final String msg = format("Unable to fetch live rail data for %s and station CRs %s and filter list %s (for %s)",
+                        station.getId(), crs, filterList.getCrs(), destinationAndCallingPoints);
+            logger.error(msg, webServiceException);
+            return Optional.empty();
+        }
     }
 
     private GetDeparturesRequestParams.FilterList createFilterListFor(final DestinationAndCallingPoints destinationAndCallingPoints) {

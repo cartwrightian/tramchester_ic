@@ -2,6 +2,7 @@ package com.tramchester.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.tramchester.config.TramchesterConfig;
+import com.tramchester.domain.StationGroup;
 import com.tramchester.domain.UpdateRecentJourneys;
 import com.tramchester.domain.closures.Closure;
 import com.tramchester.domain.collections.ImmutableEnumSet;
@@ -10,9 +11,11 @@ import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.places.Location;
 import com.tramchester.domain.places.MyLocation;
 import com.tramchester.domain.places.Station;
+import com.tramchester.domain.places.StationLocalityGroup;
 import com.tramchester.domain.presentation.DTO.LocationDTO;
 import com.tramchester.domain.presentation.DTO.LocationRefDTO;
 import com.tramchester.domain.presentation.DTO.StationClosureDTO;
+import com.tramchester.domain.presentation.DTO.StationQueryResponseDTO;
 import com.tramchester.domain.presentation.DTO.factory.DTOFactory;
 import com.tramchester.domain.presentation.DTO.factory.LocationDTOFactory;
 import com.tramchester.domain.presentation.DTO.query.StationQueryDTO;
@@ -53,6 +56,7 @@ public class StationResource extends UsesRecentCookie implements APIResource {
 
     private final StationRepositoryPublic stationRepository;
     private final ClosedStationsRepository closedStationsRepository;
+    private final StationGroupsRepository stationGroupsRepository;
     private final DataSourceRepository dataSourceRepository;
     private final StationLocations stationLocations;
     private final DTOFactory DTOFactory;
@@ -66,13 +70,14 @@ public class StationResource extends UsesRecentCookie implements APIResource {
     @Inject
     public StationResource(StationRepository stationRepository,
                            UpdateRecentJourneys updateRecentJourneys,
-                           ProvidesNow providesNow, ClosedStationsRepository closedStationsRepository,
+                           ProvidesNow providesNow, ClosedStationsRepository closedStationsRepository, StationGroupsRepository stationGroupsRepository,
                            DataSourceRepository dataSourceRepository, StationLocations stationLocations,
                            DTOFactory DTOFactory,
                            LocationDTOFactory locationDTOFactory, TramchesterConfig config, TransportModeRepository transportModeRepository,
                            RecentJourneysToLocations recentJourneysToStations) {
         super(updateRecentJourneys, providesNow);
         this.closedStationsRepository = closedStationsRepository;
+        this.stationGroupsRepository = stationGroupsRepository;
         this.DTOFactory = DTOFactory;
         this.locationDTOFactory = locationDTOFactory;
         this.transportModeRepository = transportModeRepository;
@@ -107,22 +112,71 @@ public class StationResource extends UsesRecentCookie implements APIResource {
     @Operation(description = "Get stations for transport modes")
     @ApiResponse(content = @Content(array = @ArraySchema(uniqueItems = true, schema = @Schema(implementation = LocationRefDTO.class))))
     @CacheControl(maxAge = 30, maxAgeUnit = TimeUnit.SECONDS)
-    public Response getNearestDepartures(final StationQueryDTO stationQueryDTO) {
-        ImmutableEnumSet<TransportMode> modes = stationQueryDTO.getModes();
+    public Response getStationsForQuery(final StationQueryDTO stationQueryDTO) {
+        final ImmutableEnumSet<TransportMode> modes = stationQueryDTO.getModes();
+        final ImmutableEnumSet<TransportMode> configuredModes = config.getTransportModesImmutable();
+        logger.info("Get stations for transport mode: " + modes + " config: " + configuredModes);
 
-        logger.info("Get stations for transport mode: " + modes);
-
-        final ImmutableEnumSet<TransportMode> notConfigured = modes.without(config.getTransportModesImmutable());
-        if (!notConfigured.isEmpty()) {
-            logger.warn("Request for stations included modes not currently configured " + notConfigured);
+        if (modes.isEmpty()) {
+            logger.warn("Modes was empty for request");
+        } else {
+            final ImmutableEnumSet<TransportMode> notConfigured = modes.without(configuredModes);
+            if (!notConfigured.isEmpty()) {
+                logger.warn("Request for stations included modes not currently configured " + notConfigured);
+            }
         }
 
-        Set<Station> stations = stationRepository.getStationsServing(modes);
+        final Set<Station> stations = stationRepository.getStationsServing(modes);
 
-        List<LocationDTO> results = stations.stream().map(locationDTOFactory::createLocationDTO).toList();
+        final List<LocationRefDTO> results = stations.stream().map(LocationRefDTO::new).toList();
 
-        return Response.ok(results).build();
+        final LatLong latLong = stationQueryDTO.getLatLong();
+        final List<LocationRefDTO> nearby = latLong ==null ? Collections.emptyList() :
+                getNearby(latLong, modes);
 
+        StationQueryResponseDTO responseDTO = new StationQueryResponseDTO(results, nearby);
+
+        return Response.ok(responseDTO).build();
+
+    }
+
+    private List<LocationRefDTO> getNearby(LatLong latLong, ImmutableEnumSet<TransportMode> modes) {
+        final MarginInMeters margin = MarginInMeters.ofKM(config.getNearestStopRangeKM());
+        logger.info(format("Get locations within %s of %s and mode %s", margin,latLong,  modes));
+
+        final MyLocation location = new MyLocation(latLong);
+
+        final List<? extends Location<?>> nearestLocations = getNearestLocations(location, margin, modes);
+
+        return toLocationRefDTOList(nearestLocations);
+    }
+
+    private List<? extends Location<?>> getNearestLocations(final MyLocation origin, final MarginInMeters margin, final ImmutableEnumSet<TransportMode> modes) {
+        final List<Station> stations = stationLocations.nearestStationsSorted(origin, config.getNumOfNearestStopsToOffer(), margin, modes);
+        return stations.stream().map(this::toGroupIfBus).toList();
+    }
+
+    private Location<? extends Location<?>> toGroupIfBus(final Station station) {
+        if (station.servesMode(TransportMode.Bus)) {
+            final IdFor<StationGroup> groupdId = StationLocalityGroup.createId(station.getLocalityId());
+            if (groupdId.isValid()) {
+                return stationGroupsRepository.getStationGroup(groupdId);
+            } else {
+                logger.warn("Could not create group id for " + station.getLocalityId() + " station id: " + station.getId());
+                return station;
+            }
+        } else {
+            return station;
+        }
+    }
+
+    @NotNull
+    private List<LocationRefDTO> toLocationRefDTOList(Collection<? extends Location<?>> stations) {
+        return stations.stream().
+                map(DTOFactory::createLocationRefDTO).
+                // sort server side is here as an optimisation for front end sorting time
+                        sorted(Comparator.comparing(dto -> dto.getName().toLowerCase())).
+                        collect(Collectors.toList());
     }
 
     @GET

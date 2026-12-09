@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 @SuppressWarnings("unused")
-public class LocationDTO implements HasIdForDTO{
+public class LocationDTO implements HasIdForDTO {
     private IdForDTO id;
     private String name;
     private LatLong latLong;

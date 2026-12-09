@@ -445,12 +445,16 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
 
         @Override
         public ImmutableEnumSet<T> with(final ImmutableEnumSet<T> additions) {
-           if (additions.containsAll(contained)) {
-               return additions;
-           }
-           final EnumSet<T> result = EnumSet.copyOf(contained);
-           additions.addAllTo(result);
-           return createFrom(result);
+            if(additions.isEmpty()) {
+                return this;
+            }
+            if (additions.containsAll(contained)) {
+                return additions;
+            }
+
+            final EnumSet<T> result = EnumSet.copyOf(contained);
+            additions.addAllTo(result);
+            return createFrom(result);
         }
 
         @Override
@@ -465,8 +469,16 @@ public abstract class ImmutableEnumSetImpl<T extends Enum<T>> implements Immutab
 
         @Override
         public ImmutableEnumSet<T> without(final ImmutableEnumSet<T> remove) {
+            if (remove.isEmpty()) {
+                return this;
+            }
+
             final List<T> filtered = new ArrayList<>(contained);
+            final Class<T> theClass = (Class<T>) filtered.getFirst().getClass(); // for NoneOf
             remove.forEach(filtered::remove);
+            if (filtered.isEmpty()) {
+                return None.noneOf(theClass);
+            }
             if (filtered.size()==1) {
                 return new One<>(filtered.getFirst());
             } else {

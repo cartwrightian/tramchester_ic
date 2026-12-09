@@ -110,6 +110,23 @@ public class ImmutableEnumSetTest {
     }
 
     @Test
+    void shouldHandleEmptySetAfterWithout() {
+        ImmutableEnumSet<TransportMode> initial = ImmutableEnumSet.of(Tram, Train);
+        ImmutableEnumSet<TransportMode> remove = ImmutableEnumSet.of(Tram, Train, TramReplacementBus, RailReplacementBus);
+
+        final ImmutableEnumSet<TransportMode> left = initial.without(remove);
+        assertTrue(left.isEmpty());
+    }
+
+    @Test
+    void shouldHandleEmptySetAfterWithoutSingleton() {
+        ImmutableEnumSet<TransportMode> initial = ImmutableEnumSet.of(Tram);
+
+        final ImmutableEnumSet<TransportMode> left = initial.without(Tram);
+        assertTrue(left.isEmpty());
+    }
+
+    @Test
     void shouldCreateWithOneManyItem() {
         ImmutableEnumSet<TransportMode> set = ImmutableEnumSet.of(Tram, Walk, RailReplacementBus);
 

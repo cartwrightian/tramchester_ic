@@ -133,6 +133,7 @@ public class JourneyLocationsResource extends UsesRecentCookie implements APIRes
 
     }
 
+    @Deprecated
     @GET
     @Timed
     @Path("/near/{mode}")
@@ -156,6 +157,7 @@ public class JourneyLocationsResource extends UsesRecentCookie implements APIRes
         return Response.ok(results).build();
     }
 
+    @Deprecated
     private List<? extends Location<?>> getNearestLocations(final MyLocation origin, final MarginInMeters margin, final TransportMode mode) {
         final ImmutableEnumSet<TransportMode> modes = mode.singleton();
 
