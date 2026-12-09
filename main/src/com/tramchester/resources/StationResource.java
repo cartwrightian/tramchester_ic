@@ -57,6 +57,7 @@ public class StationResource extends UsesRecentCookie implements APIResource {
     private final StationRepositoryPublic stationRepository;
     private final ClosedStationsRepository closedStationsRepository;
     private final StationGroupsRepository stationGroupsRepository;
+    private final RecentJourneysToLocations recentJourneysToLocations;
     private final DataSourceRepository dataSourceRepository;
     private final StationLocations stationLocations;
     private final DTOFactory DTOFactory;
@@ -70,7 +71,7 @@ public class StationResource extends UsesRecentCookie implements APIResource {
     @Inject
     public StationResource(StationRepository stationRepository,
                            UpdateRecentJourneys updateRecentJourneys,
-                           ProvidesNow providesNow, ClosedStationsRepository closedStationsRepository, StationGroupsRepository stationGroupsRepository,
+                           ProvidesNow providesNow, ClosedStationsRepository closedStationsRepository, StationGroupsRepository stationGroupsRepository, RecentJourneysToLocations recentJourneysToLocations,
                            DataSourceRepository dataSourceRepository, StationLocations stationLocations,
                            DTOFactory DTOFactory,
                            LocationDTOFactory locationDTOFactory, TramchesterConfig config, TransportModeRepository transportModeRepository,
@@ -78,6 +79,7 @@ public class StationResource extends UsesRecentCookie implements APIResource {
         super(updateRecentJourneys, providesNow);
         this.closedStationsRepository = closedStationsRepository;
         this.stationGroupsRepository = stationGroupsRepository;
+        this.recentJourneysToLocations = recentJourneysToLocations;
         this.DTOFactory = DTOFactory;
         this.locationDTOFactory = locationDTOFactory;
         this.transportModeRepository = transportModeRepository;
@@ -112,7 +114,7 @@ public class StationResource extends UsesRecentCookie implements APIResource {
     @Operation(description = "Get stations for transport modes")
     @ApiResponse(content = @Content(array = @ArraySchema(uniqueItems = true, schema = @Schema(implementation = LocationRefDTO.class))))
     @CacheControl(maxAge = 30, maxAgeUnit = TimeUnit.SECONDS)
-    public Response getStationsForQuery(final StationQueryDTO stationQueryDTO) {
+    public Response getStationsForQuery(@CookieParam(TRAMCHESTER_RECENT) Cookie cookie, final StationQueryDTO stationQueryDTO) {
         final ImmutableEnumSet<TransportMode> modes = stationQueryDTO.getModes();
         final ImmutableEnumSet<TransportMode> configuredModes = config.getTransportModesImmutable();
         logger.info("Get stations for transport mode: " + modes + " config: " + configuredModes);
@@ -126,15 +128,26 @@ public class StationResource extends UsesRecentCookie implements APIResource {
             }
         }
 
-        final Set<Station> stations = stationRepository.getStationsServing(modes);
+        // stops
+        final List<LocationRefDTO> stops;
+        if (stationQueryDTO.getIncludeAllStops()) {
+            final Set<Station> stations = stationRepository.getStationsServing(modes);
+            stops = stations.stream().map(LocationRefDTO::new).toList();
+        } else {
+            stops = Collections.emptyList();
+        }
 
-        final List<LocationRefDTO> results = stations.stream().map(LocationRefDTO::new).toList();
-
+        // Nearby
         final LatLong latLong = stationQueryDTO.getLatLong();
-        final List<LocationRefDTO> nearby = latLong ==null ? Collections.emptyList() :
-                getNearby(latLong, modes);
+        final List<LocationRefDTO> nearby = latLong ==null ? Collections.emptyList() : getNearby(latLong, modes);
 
-        StationQueryResponseDTO responseDTO = new StationQueryResponseDTO(results, nearby);
+        // Recent
+        final RecentJourneys recentJourneys = recentFromCookie(cookie);
+        logger.info("Recent Journeys are " + recentJourneys);
+        final Set<Location<?>> recentLocations = recentJourneysToLocations.from(recentJourneys, modes);
+        final List<LocationRefDTO> recents = toLocationRefDTOList(recentLocations);
+
+        StationQueryResponseDTO responseDTO = new StationQueryResponseDTO(stops, nearby, recents);
 
         return Response.ok(responseDTO).build();
 

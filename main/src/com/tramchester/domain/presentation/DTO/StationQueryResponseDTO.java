@@ -7,6 +7,9 @@ import java.util.List;
 
 public class StationQueryResponseDTO {
 
+    @JsonProperty("recent")
+    private List<LocationRefDTO> recent;
+
     @JsonProperty("stops")
     private List<LocationRefDTO> stops;
 
@@ -17,9 +20,10 @@ public class StationQueryResponseDTO {
     public StationQueryResponseDTO() {
     }
 
-    public StationQueryResponseDTO(List<LocationRefDTO> stops, List<LocationRefDTO> nearby) {
+    public StationQueryResponseDTO(List<LocationRefDTO> stops, List<LocationRefDTO> nearby, List<LocationRefDTO> recent) {
         this.stops = stops;
         this.nearby = nearby;
+        this.recent = recent;
     }
 
     public List<LocationRefDTO> getStops() {
@@ -28,5 +32,9 @@ public class StationQueryResponseDTO {
 
     public List<LocationRefDTO> getNearby() {
         return nearby;
+    }
+
+    public List<LocationRefDTO> getRecent() {
+        return recent;
     }
 }

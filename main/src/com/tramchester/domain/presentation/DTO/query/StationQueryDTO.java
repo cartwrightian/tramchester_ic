@@ -18,14 +18,18 @@ public class StationQueryDTO {
     @JsonProperty("latLong")
     private LatLong latLong;
 
+    @JsonProperty("allStops")
+    private Boolean allStops;
+
     @JsonCreator
     public StationQueryDTO() {
         modes = EnumSet.noneOf(TransportMode.class);
     }
 
-    public StationQueryDTO(Set<TransportMode> modes, LatLong latLong) {
+    public StationQueryDTO(Set<TransportMode> modes, LatLong latLong, Boolean allStops) {
         this.modes = modes;
         this.latLong = latLong;
+        this.allStops = allStops;
     }
 
     @JsonIgnore
@@ -43,6 +47,11 @@ public class StationQueryDTO {
         return "StationQueryDTO{" +
                 "modes=" + modes +
                 ", latLong=" + latLong +
+                ", allStops=" + allStops +
                 '}';
+    }
+
+    public boolean getIncludeAllStops() {
+        return allStops;
     }
 }

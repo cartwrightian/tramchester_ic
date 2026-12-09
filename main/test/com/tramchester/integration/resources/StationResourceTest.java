@@ -38,8 +38,7 @@ import java.util.stream.Collectors;
 import static com.tramchester.domain.reference.TransportMode.Bus;
 import static com.tramchester.domain.reference.TransportMode.Tram;
 import static com.tramchester.testSupport.reference.KnownLocations.nearMarketStreet;
-import static com.tramchester.testSupport.reference.TramStations.MarketStreet;
-import static com.tramchester.testSupport.reference.TramStations.PiccadillyGardens;
+import static com.tramchester.testSupport.reference.TramStations.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(TramAppTestExtension.class)
@@ -142,7 +141,7 @@ class StationResourceTest {
 
     @Test
     void shouldGetStationViaPost() {
-        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), null);
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), null, true);
         Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
 
         StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
@@ -164,8 +163,21 @@ class StationResourceTest {
     }
 
     @Test
+    void shouldGetStationButExcludeViaPost() {
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), null, false);
+        Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
+
+        StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
+
+        assertTrue(results.getNearby().isEmpty());
+
+        List<LocationRefDTO> stops = results.getStops();
+        assertTrue(stops.isEmpty());
+    }
+
+    @Test
     void shouldGetStationAndNearbyViaPost() {
-        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), nearMarketStreet.latLong());
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), nearMarketStreet.latLong(), true);
         Response result = APIClient.postAPIRequest(factory, "stations/mode", payload);
 
         StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
@@ -189,6 +201,38 @@ class StationResourceTest {
         Set<IdForDTO> nearbyIds = nearby.stream().map(LocationRefDTO::getId).collect(Collectors.toSet());
         assertTrue(nearbyIds.contains(MarketStreet.getIdForDTO()));
         assertTrue(nearbyIds.contains(PiccadillyGardens.getIdForDTO()));
+    }
+
+    @Test
+    void shouldGetStationAndRecentViaPost() throws JsonProcessingException {
+        Cookie cookie = createRecentsCookieFor(TramStations.Altrincham, TramStations.Bury, TramStations.ManAirport);
+
+        StationQueryDTO payload = new StationQueryDTO(EnumSet.of(Tram, Bus), null, true);
+        Response result = APIClient.postAPIRequest(factory, "stations/mode", payload, List.of(cookie));
+
+        StationQueryResponseDTO results = result.readEntity(StationQueryResponseDTO.class);
+
+        Set<IdForDTO> expectedIds = stationRepository.getStationsServing(Tram).stream().
+                map(IdForDTO::createFor).
+                collect(Collectors.toSet());
+
+        List<LocationRefDTO> stops = results.getStops();
+        assertEquals(expectedIds.size(), stops.size());
+
+        List<IdForDTO> resultIds = stops.stream().
+                map(LocationRefDTO::getId).
+                toList();
+
+        assertTrue(expectedIds.containsAll(resultIds));
+
+        List<LocationRefDTO> recent = results.getRecent();
+        assertFalse(recent.isEmpty());
+
+        Set<IdForDTO> recentIds = recent.stream().map(LocationRefDTO::getId).collect(Collectors.toSet());
+        assertTrue(recentIds.contains(Altrincham.getIdForDTO()));
+        assertTrue(recentIds.contains(Bury.getIdForDTO()));
+        assertTrue(recentIds.contains(ManAirport.getIdForDTO()));
+
     }
 
     @Disabled("Need a resource test where can inject closed station config")

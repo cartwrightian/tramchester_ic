@@ -133,7 +133,6 @@ function queryLiveData(app, callingStations) {
         app.liveInProgress = false;
         reportError(error);
     });
-
 }
 
 function getFeedinfo(app) {
@@ -180,7 +179,7 @@ function getStations(app) {
                 locationType: "MyLocation"
             };
             app.stops.currentLocation.push(app.myLocation);
-            getStationsFromServer(app);
+            getStationsFromServer(app, true);
         }, err => {
             console.log("Location disabled: " + err.message);
             app.myLocation = {
@@ -188,15 +187,15 @@ function getStations(app) {
                 id: "InvalidId",
                 locationType: "NoLocation"
             };
-            getStationsFromServer(app);
+            getStationsFromServer(app, true);
         });
     } else {
         console.log("Location disabled");
-        getStationsFromServer(app);
+        getStationsFromServer(app, true);
     }
 }
 
-async function getStationsFromServer(app) {
+async function getStationsFromServer(app, allStops) {
 
     let latLong = {};
     if (app.hasGeo && app.location!=null) {
@@ -206,22 +205,28 @@ async function getStationsFromServer(app) {
 
     const query = {
         modes: app.modes,
-        latLong: latLong
+        latLong: latLong,
+        allStops: allStops
     }
 
     axios.post( '/api/stations/mode', query, { timeout: 11000 }).
         then(function (response) {
-            app.stops.allStops = new Map();
+            // stops
             const receivedStops = response.data.stops;
-            receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
-            app.stops.allStops = Object.freeze(app.stops.allStops); // performance, still needed?
+            if (receivedStops.length!==0) {
+                app.stops.allStops = new Map();
+                receivedStops.forEach(stop => app.stops.allStops.set(stop.id, stop))
+                app.stops.allStops = Object.freeze(app.stops.allStops); // performance, still needed?
+            }
 
+            // nearby
             const nearby = response.data.nearby;
             if (nearby.length!==0) {
                 app.stops.nearestStops = [];
                 nearby.forEach(stop => app.stops.nearestStops.push(stop))
             }
-
+            // recent
+            app.stops.recentStops = response.data.recent;
             app.networkError = false;
             app.ready = true;
         }).
@@ -229,21 +234,9 @@ async function getStationsFromServer(app) {
             reportError(error);
         });
 
-    getRecentAndNearest(app);
     app.networkError = false;
  }
 
-async function getRecentAndNearest(app) {
-    await axios
-        .get('/api/locations/recent?modes='+app.modes)
-        .then(function (response) {
-            app.networkError = false;
-            app.stops.recentStops = response.data;
-        })
-        .catch(function (error) {
-            reportError(error);
-        });
-}
 
 // json parses dates to string
 function addParsedDatesToJourney(plan) {
@@ -278,9 +271,7 @@ function queryServerForJourneysPost(app, startStop, endStop, queryTime, queryDat
         then(function (response) {
             app.networkError = false;
             app.journeyPlan = addParsedDatesToJourney(response.data);
-            // get from call to get departures
-            //app.notes = response.data.notes;
-            getRecentAndNearest(app);
+            getStationsFromServer(app, false);
             displayLiveData(app);
             app.searchInProgress = false;
             app.ready = true;

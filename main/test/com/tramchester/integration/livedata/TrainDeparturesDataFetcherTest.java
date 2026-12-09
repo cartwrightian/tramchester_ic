@@ -1,7 +1,7 @@
 package com.tramchester.integration.livedata;
 
 import com.google.common.collect.Sets;
-import com.thalesgroup.rtti._2017_10_01.ldb.types.*;
+import com.thalesgroup.rtti._2021_11_01.ldb.types.*;
 import com.tramchester.ComponentsBuilder;
 import com.tramchester.GuiceContainerDependencies;
 import com.tramchester.dataimport.rail.repository.CRSRepository;

@@ -38,13 +38,13 @@ public class UsesRecentCookie extends TransportResource {
         this.mapper = JsonMapper.builder().addModule(new AfterburnerModule()).build();
     }
 
-    protected RecentJourneys recentFromCookie(Cookie cookie) {
+    protected RecentJourneys recentFromCookie(final Cookie cookie) {
         if (cookie==null) {
             return RecentJourneys.empty();
         }
-        String cookieString = cookie.getValue();
+        final String cookieString = cookie.getValue();
         try {
-            RecentJourneys recent = RecentJourneys.decodeCookie(mapper,cookieString);
+            final RecentJourneys recent = RecentJourneys.decodeCookie(mapper,cookieString);
             return recent==null ? RecentJourneys.empty() : recent;
         } catch (IOException e) {
             logger.warn("Unable to decode cookie for recent journeys: "+cookieString, e);

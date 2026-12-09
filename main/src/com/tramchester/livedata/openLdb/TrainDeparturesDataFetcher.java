@@ -2,9 +2,9 @@ package com.tramchester.livedata.openLdb;
 
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.thalesgroup.rtti._2013_11_28.token.types.AccessToken;
-import com.thalesgroup.rtti._2017_10_01.ldb.*;
-import com.thalesgroup.rtti._2017_10_01.ldb.types.DeparturesBoardWithDetails;
-import com.thalesgroup.rtti._2017_10_01.ldb.types.StationBoard;
+import com.thalesgroup.rtti._2021_11_01.ldb.*;
+import com.thalesgroup.rtti._2021_11_01.ldb.types.DeparturesBoardWithDetails;
+import com.thalesgroup.rtti._2021_11_01.ldb.types.StationBoard;
 import com.tramchester.config.OpenLdbConfig;
 import com.tramchester.config.TramchesterConfig;
 import com.tramchester.dataimport.rail.repository.CRSRepository;
@@ -68,8 +68,14 @@ public class TrainDeparturesDataFetcher {
 
     private boolean createSOAPService(final URL wsdlLocation) {
         logger.info("Start SOAP service for " + wsdlLocation);
-        final Ldb soap = new Ldb(wsdlLocation);
-        soapService = soap.getLDBServiceSoap12();
+        try {
+            final Ldb soap = new Ldb(wsdlLocation);
+            soapService = soap.getLDBServiceSoap12();
+        }
+        catch (jakarta.xml.ws.WebServiceException exception) {
+            logger.error("Unable to start SOAP service", exception);
+            return false;
+        }
         return true;
     }
 
@@ -88,7 +94,7 @@ public class TrainDeparturesDataFetcher {
         params.setTimeOffset(0);
         params.setTimeWindow(config.getMaxWait());
 
-//        try {
+        try {
             final StationBoardResponseType departureBoard = soapService.getDepartureBoard(params, accessToken);
 
             final StationBoard stationBoardResult = departureBoard.getGetStationBoardResult();
@@ -96,11 +102,11 @@ public class TrainDeparturesDataFetcher {
                     stationBoardResult.getGeneratedAt(), crs));
 
             return Optional.of(stationBoardResult);
-//        }
-//        catch(ClientTransportException clientTransportException) {
-//            logger.error("Unable to fetch live rail data", clientTransportException);
-//            return Optional.empty();
-//        }
+        }
+        catch (jakarta.xml.ws.WebServiceException exception) {
+            logger.error("Unable to fetch live rail data", exception);
+            return Optional.empty();
+        }
 
     }
 
