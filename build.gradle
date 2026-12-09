@@ -146,6 +146,9 @@ dependencies {
 
     testImplementation 'org.javassist:javassist:3.33.0-GA'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    // Open Test Reporting SPI support
+    testImplementation 'org.opentest4j.reporting:open-test-reporting-tooling-spi:0.2.5',
+            'org.opentest4j.reporting:open-test-reporting-schema:0.3.0'
 
     // cxf complains about missing conduit without this
 //    cxfCodegen 'org.apache.cxf:cxf-rt-transports-http:4.2.0'
@@ -161,7 +164,9 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-reporting:6.1.3'
 
-    testReporting 'org.opentest4j.reporting:open-test-reporting-cli:0.3.0:standalone'
+    // for open test reporting and include junit SPI for adding extra data to the report
+    testReporting 'org.opentest4j.reporting:open-test-reporting-cli:0.3.0:standalone' ,
+            'org.junit.platform:junit-platform-reporting:6.1.3'
 }
 
 sourceSets {
@@ -287,18 +292,15 @@ test {
     useJUnitPlatform()
 }
 
-tasks.register('copyTestReportDependencies', Copy) {
-    from configurations.testReporting
-    into "./lib"
-}
 
 def testReport = tasks.register('testReport', JavaExec) {
-    dependsOn 'copyTestReportDependencies'
+    outputs.upToDateWhen { false }
     def outputDir = '--output=./build/reports/tests/open-test-report.html'
     def rawXmlFiles = fileTree(layout.buildDirectory.dir('test-results')).matching {
         include '**/open-test-report.xml'
     }
-    classpath = files('./lib/open-test-reporting-cli-0.3.0-standalone.jar')
+    mainClass = 'org.opentest4j.reporting.cli.ReportingCli'
+    classpath = configurations.testReporting + sourceSets.test.runtimeClasspath
     args 'html-report', outputDir
     argumentProviders.add(new CommandLineArgumentProvider() {
         @InputFiles
@@ -312,17 +314,6 @@ def testReport = tasks.register('testReport', JavaExec) {
             return rawXmlFiles.files.collect { it.absolutePath }
         }
     })
-//    doLast {
-//        def found = []
-//        rawXmlFiles.visit { FileVisitDetails details ->
-//            if (details.directory) {
-////                println "   Visiting dir: ${details.relativePath}"
-//            } else {
-//                println " Found: $details.file"
-//                found << details.file
-//            }
-//        }
-//    }
 }
 
 tasks.withType(Test).configureEach {

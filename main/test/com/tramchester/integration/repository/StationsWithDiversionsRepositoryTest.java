@@ -101,7 +101,6 @@ public class StationsWithDiversionsRepositoryTest {
         }
 
         private static List<StationClosures> getClosures() {
-            //Set<String> closed = Collections.singleton(withDiversion.getRawId());
             StationListConfig closed = new StationListConfig(Collections.singleton(withDiversion.getRawId()));
             DateRangeConfig dataRangeConfig = new DateRangeConfig(begin, end);
 

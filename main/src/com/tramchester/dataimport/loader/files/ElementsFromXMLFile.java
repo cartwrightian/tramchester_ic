@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.dataformat.xml.XmlFactory;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.deser.FromXmlParser;
+import com.tramchester.metrics.Timing;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,22 +73,17 @@ public class ElementsFromXMLFile<T> {
         final XmlFactory xmlFactory = mapper.getFactory();
         final ObjectReader reader = mapper.readerFor(elementJavaType);
 
-        logger.info("Begin load");
-
-        final XmlFilteredStreamReader streamReader = new XmlFilteredStreamReader(xmlReader, xmlFactory, requiredElementName);
-
-        while (streamReader.matches()) {
-            consumeRequiredElement(reader, streamReader.getParser());
+        try(Timing _ = new Timing(logger, "Load from " + filePath)) {
+            final XmlFilteredStreamReader streamReader = new XmlFilteredStreamReader(xmlReader, xmlFactory, requiredElementName);
+            while (streamReader.matches()) {
+                consumeRequiredElement(reader, streamReader.getParser());
+            }
+            streamReader.close();
         }
-
-        streamReader.close();
-        logger.info("Finished load");
 
     }
 
     private void consumeRequiredElement(final ObjectReader reader, final FromXmlParser parser) throws IOException {
-//        final TreeNode tree = reader.readTree(parser);
-//        final T element = reader.readValue(tree.traverse(mapper));
         final T element = reader.readValue(parser);
         xmlElementConsumer.process(element);
     }

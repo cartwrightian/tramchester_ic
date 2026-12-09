@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @DataUpdateTest
 public class RailDataFilenameRepositoryTest {
 
-    public static final String CURRENT_VERSION = "038";
+    public static final String CURRENT_VERSION = "045";
 
     private static GuiceContainerDependencies componentContainer;
     private RailDataFilenameRepository repository;
