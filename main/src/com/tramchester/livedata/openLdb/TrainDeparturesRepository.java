@@ -33,6 +33,7 @@ import javax.xml.datatype.XMLGregorianCalendar;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +41,7 @@ import java.util.Optional;
 @LazySingleton
 public class TrainDeparturesRepository implements UpcomingDeparturesSource {
     private static final Logger logger = LoggerFactory.getLogger(TrainDeparturesRepository.class);
+    public static final String ON_TIME_ETD = "On time";
 
     private final UpcomingDeparturesCache departuresCache;
     private final LiveTrainDepartures liveTrainDepartures;
@@ -170,11 +172,27 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             final Carriages carridges = carridgesFrom(serviceItem.getFormation());
             final Agency agency = agencyFrom(serviceItem.getOperatorCode());
             final Station destination = destinationFrom(serviceItem.getDestination());
-            final String status = getStatus(serviceItem);
-            final TramTime when = getWhen(serviceItem);
+            final TramTime scheduled = getScheduled(serviceItem);
+
+            final String status = getStatus(serviceItem, scheduled);
+            final TramTime when = getActual(serviceItem, scheduled);
 
             return new UpcomingDeparture(dateTime.toLocalDate(), displayLocation,
                     destination, status, when, carridges, agency, TransportMode.Train);
+
+        }
+
+        private TramTime getScheduled(ServiceItem serviceItem) {
+            final String std = serviceItem.getStd();
+
+            try {
+                LocalTime scheduledLocal = LocalTime.parse(std);
+                return TramTime.ofHourMins(scheduledLocal);
+            }
+            catch (DateTimeParseException exception) {
+                logger.error("Unable to parse std time " + std, exception);
+                return TramTime.INVALID;
+            }
 
         }
 
@@ -185,8 +203,10 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             final Carriages carriages = carridgesFrom(serviceItem.getFormation());
             final Agency agency = agencyFrom(serviceItem.getOperatorCode());
             final Station destination = destinationFrom(serviceItem.getDestination());
-            final String status = getStatus(serviceItem);
-            final TramTime when = getWhen(serviceItem);
+            final TramTime scheduled = getScheduled(serviceItem);
+
+            final String status = getStatus(serviceItem, scheduled);
+            final TramTime when = getActual(serviceItem, scheduled);
 
             final ArrayOfArrayOfCallingPoints subsequent = serviceItem.getSubsequentCallingPoints();
             final List<ArrayOfCallingPoints> callingPointList = subsequent.getCallingPointList();
@@ -215,22 +235,45 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
 
         }
 
-        private TramTime getWhen(final ServiceItem serviceItem) {
-            final String std = serviceItem.getStd();
-            logger.debug("Get when from " + std);
-            final LocalTime departureTime = LocalTime.parse(std);
+        private TramTime getActual(final ServiceItem serviceItem, final TramTime scheduled) {
+            final String etd = serviceItem.getEtd(); // estimated time of departure
 
-            final TramTime rounded = TramTime.ofHourMins(departureTime);
+            if (ON_TIME_ETD.equals(etd)) {
+                return scheduled;
+            }
+            final LocalTime estimatedLocal = LocalTime.parse(etd);
+            final TramTime estimated = TramTime.ofHourMins(estimatedLocal);
 
-            logger.debug("When Duration is " + departureTime + " and rounded is " + rounded);
-            return rounded;
+            if (scheduled.equals(estimated)) {
+                return scheduled;
+            } else {
+                logger.info("Estimated %s and scheduled %s mismatch".formatted(estimated, scheduled));
+                return estimated;
+            }
         }
 
-        private String getStatus(final ServiceItem serviceItem) {
+        private String getStatus(final ServiceItem serviceItem, final TramTime scheduled) {
             final String etd = serviceItem.getEtd();
             logger.debug("Get status from " + etd);
-            // todo if not 'On time', then there is a delay?
-            return etd;
+
+            if (ON_TIME_ETD.equals(etd)) {
+                return ON_TIME_ETD;
+            }
+
+            try {
+                final LocalTime estimated = LocalTime.parse(etd);
+                if (estimated.equals(scheduled)) {
+                    return ON_TIME_ETD;
+                }
+                if (TramTime.ofHourMins(estimated).departsAfter(scheduled)) {
+                    return "Delayed";
+                }
+            }
+            catch (DateTimeParseException exception) {
+                logger.warn("Unable to parse " + etd, exception);
+            }
+
+            return "Unknown";
         }
 
         // TODO Difference between wait and when above??
