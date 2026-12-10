@@ -5,15 +5,15 @@ import java.util.Map;
 
 public enum TFGMRouteNames {
 
-    VictoriaPiccadilly("Replacement Bus Victoria - Piccadilly", true),
-    FreeholdRochdale("Replacement Bus Freehold - Rochdale Town Centre", true),
-    PiccadillyChorlton("Replacement Bus Piccadilly Station - Chorlton", true),
-    PiccadillyMediaCity("Replacement Bus Piccadilly - Media City", true),
-    PiccadillyTraffordCentre("Replacement Bus Piccadilly Station - The Trafford Centre", true),
-    PiccadillyAltrincham("Replacement Bus Piccadilly - Altrincham", true),
-    AltrinchamOldTrafford("Replacement Bus Altrincham - Old Trafford", true),
-    SalePiccadilly("Replacement Bus Sale - Piccadilly", true),
-    EcclesMediaCity("Replacement Bus Eccles - Media City UK", true),
+//    VictoriaPiccadilly("Replacement Bus Victoria - Piccadilly", true),
+//    FreeholdRochdale("Replacement Bus Freehold - Rochdale Town Centre", true),
+//    PiccadillyChorlton("Replacement Bus Piccadilly Station - Chorlton", true),
+//    PiccadillyMediaCity("Replacement Bus Piccadilly - Media City", true),
+//    PiccadillyTraffordCentre("Replacement Bus Piccadilly Station - The Trafford Centre", true),
+//    PiccadillyAltrincham("Replacement Bus Piccadilly - Altrincham", true),
+//    AltrinchamOldTrafford("Replacement Bus Altrincham - Old Trafford", true),
+//    SalePiccadilly("Replacement Bus Sale - Piccadilly", true),
+//    EcclesMediaCity("Replacement Bus Eccles - Media City UK", true),
 
     // generic name used quite often
     ReplacementBus("Replacement bus", true),

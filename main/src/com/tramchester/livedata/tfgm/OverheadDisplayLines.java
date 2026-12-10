@@ -1,5 +1,9 @@
 package com.tramchester.livedata.tfgm;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 // Live data lines are not same as timetable routes, see also Mapper
 public enum OverheadDisplayLines {
     Altrincham("Altrincham"),
@@ -12,6 +16,12 @@ public enum OverheadDisplayLines {
     TraffordPark("Trafford Park"),
     UnknownLine("Unknown");
 
+    static final Map<String, OverheadDisplayLines> map;
+    static {
+        map = new HashMap<>();
+        Arrays.stream(values()).forEach(item -> map.put(item.name, item));
+    }
+
     private final String name;
 
     OverheadDisplayLines(String name) {
@@ -20,5 +30,12 @@ public enum OverheadDisplayLines {
 
     public String getName() {
         return name;
+    }
+
+    public static OverheadDisplayLines parse(final String txt) {
+        if (map.containsKey(txt)) {
+            return map.get(txt);
+        }
+        return UnknownLine;
     }
 }

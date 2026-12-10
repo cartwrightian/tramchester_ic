@@ -29,10 +29,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -89,16 +86,23 @@ public class TramDepartureRepository implements UpcomingDeparturesSource, LiveDa
     }
 
     private int consumeDepartInfo(final List<TramStationDepartureInfo> departureInfos) {
-        IdSet<Platform> platformsSeen = new IdSet<>();
+        final IdSet<Platform> platformsSeen = new IdSet<>();
+        final List<TramStationDepartureInfo> missingPlatform = new ArrayList<>();
 
-        // TODO See platforms in live data not present in the timetable data
+        // TODO platforms in tfgm live data are not present in the timetable data
         for (final TramStationDepartureInfo departureInfo : departureInfos) {
             if (departureInfo.hasStationPlatform()) {
                 updateCacheFor(departureInfo, platformsSeen);
             } else {
-                logger.warn("No platform, skipping " + departureInfo);
+                missingPlatform.add(departureInfo);
             }
         }
+
+        if (missingPlatform.size()>2) {
+            logger.warn("Too many missing platforms " + missingPlatform.size());
+            missingPlatform.forEach(missing -> logger.warn("Missing platform for " + missing));
+        }
+        missingPlatform.clear();
 
         return platformsSeen.size();
     }

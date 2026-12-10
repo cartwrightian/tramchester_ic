@@ -200,13 +200,11 @@ public class LiveDataParser {
     }
 
     private OverheadDisplayLines getLine(final String text) {
-        final OverheadDisplayLines[] valid = OverheadDisplayLines.values();
-        for (OverheadDisplayLines line : valid) {
-            if (line.getName().equals(text)) {
-                return line;
-            }
+        final OverheadDisplayLines result = OverheadDisplayLines.parse(text);
+        if (result==OverheadDisplayLines.UnknownLine) {
+            logger.warn("Did not match live data display line " +  text);
         }
-        return OverheadDisplayLines.UnknownLine;
+        return result;
     }
 
     private LineDirection getDirection(final String text) {

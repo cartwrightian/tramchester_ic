@@ -2,7 +2,7 @@ package com.tramchester.livedata.domain.liveUpdates;
 
 public enum TravelStatus {
     OnTime, // train
-    Due, Arrived, Departing, // trams
+    Due, Arrived, Departing, Approaching, // trams
     Delayed, // shared
     Unknown;
 

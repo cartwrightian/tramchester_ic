@@ -108,9 +108,9 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
     }
 
     private void consumeDepartInfo(final List<TramStationDepartureInfo> departureInfos) {
-        IdSet<Platform> platformsSeen = new IdSet<>();
+        final IdSet<Platform> platformsSeen = new IdSet<>();
         int emptyMessages = 0;
-        int noTrams = 0;
+        //int noTrams = 0;
 
         for (final TramStationDepartureInfo departureInfo : departureInfos) {
             if (departureInfo.hasStationPlatform()) {
@@ -118,11 +118,12 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
                     emptyMessages = emptyMessages + 1;
                 }
             } else {
-                logger.warn("No platform, skipping " + departureInfo);
+                // logged in TramDepartureRepository
+                logger.debug("No platform, skipping " + departureInfo);
             }
-            if (!departureInfo.hasDueTrams()) {
-                noTrams = noTrams + 1;
-            }
+//            if (!departureInfo.hasDueTrams()) {
+//                noTrams = noTrams + 1;
+//            }
         }
 
         if (emptyMessages > EMPTY_MESSAGE_WARN_THRESHOLD) {
@@ -169,7 +170,7 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
     }
 
     @Override
-    public List<PlatformMessage> messagesFor(Station station, TramDate when, TramTime queryTime) {
+    public List<PlatformMessage> messagesFor(final Station station, final TramDate when, final TramTime queryTime) {
         if (!isEnabled()) {
             return Collections.emptyList();
         }
@@ -181,7 +182,7 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
         // TODO this uses the timetable station/platform association, but seems live data includes extra platforms
         // not provided in stops.txt feed
         logger.info("Get messages for " + HasId.asId(station));
-        List<PlatformMessage> results = new ArrayList<>();
+        final List<PlatformMessage> results = new ArrayList<>();
         station.getPlatforms().forEach(platform -> messagesFor(platform.getId(), when, queryTime).ifPresent(results::add));
         if (results.isEmpty()) {
             logger.warn("No platform messages found for " + HasId.asId(station));
@@ -190,7 +191,7 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
     }
 
     @Override
-    public Optional<PlatformMessage> messagesFor(IdFor<Platform> platformId, TramDate queryDate, TramTime queryTime) {
+    public Optional<PlatformMessage> messagesFor(final IdFor<Platform> platformId, final TramDate queryDate, final TramTime queryTime) {
         if (!isEnabled()) {
             return Optional.empty();
         }
@@ -203,14 +204,14 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
             logger.warn("No data for date, not querying for departure info " + queryDate);
             return Optional.empty();
         }
-        Optional<PlatformMessage> maybe = messagesFor(platformId);
+        final Optional<PlatformMessage> maybe = messagesFor(platformId);
         if (maybe.isEmpty()) {
             logger.info("No message found for platform: " + platformId);
             return Optional.empty();
         }
-        PlatformMessage departureInfo = maybe.get();
+        final PlatformMessage departureInfo = maybe.get();
 
-        LocalDateTime infoLastUpdate = departureInfo.getLastUpdate();
+        final LocalDateTime infoLastUpdate = departureInfo.getLastUpdate();
         if (!withinTime(queryTime, infoLastUpdate.toLocalTime())) {
             logger.info("last update of departure info (" + infoLastUpdate +") not within query time " + queryTime);
             return Optional.empty();
@@ -218,9 +219,9 @@ public class PlatformMessageRepository implements PlatformMessageSource, Reports
         return Optional.of(departureInfo);
     }
 
-    private boolean withinTime(TramTime queryTime, LocalTime updateTime) {
-        TramTime limitBefore = TramTime.ofHourMins(updateTime.minusMinutes(TIME_LIMIT));
-        TramTime limitAfter = TramTime.ofHourMins(updateTime.plusMinutes(TIME_LIMIT));
+    private boolean withinTime(final TramTime queryTime, final LocalTime updateTime) {
+        final TramTime limitBefore = TramTime.ofHourMins(updateTime.minusMinutes(TIME_LIMIT));
+        final TramTime limitAfter = TramTime.ofHourMins(updateTime.plusMinutes(TIME_LIMIT));
         return queryTime.between(limitBefore, limitAfter);
     }
 
