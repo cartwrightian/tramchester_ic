@@ -8,6 +8,7 @@ import com.tramchester.config.TramchesterConfig;
 import com.tramchester.domain.places.Station;
 import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.StationByName;
 import jakarta.inject.Inject;
@@ -258,11 +259,13 @@ public class LiveDataParser {
                 }
 
                 maybeDestStation.ifPresentOrElse(station -> {
-                            final String status = getNumberedField(jsonObject, "Status", index);
+                            final String statusTxt = getNumberedField(jsonObject, "Status", index);
                             final String waitString = getNumberedField(jsonObject, "Wait", index);
                             final int waitInMinutes = Integer.parseInt(waitString);
                             final String carriagesText = getNumberedField(jsonObject, "Carriages", index);
                             final Carriages carriages = Carriages.parse(carriagesText);
+
+                            final TravelStatus status = getStatus(statusTxt);
 
                             if (carriages==Carriages.Unknown) {
                                 logger.warn("Unknown Carriages status: '"+carriagesText+"'");
@@ -277,6 +280,14 @@ public class LiveDataParser {
                         () -> monitorParsing.missingDestinationStation(destinationName, index));
             }
         }
+    }
+
+    private TravelStatus getStatus(final String txt) {
+        final TravelStatus result = TravelStatus.parse(txt);
+        if (result==TravelStatus.Unknown) {
+            logger.warn("Could not parse %s to known TravelStatus".formatted(txt));
+        }
+        return result;
     }
 
     private Optional<Station> getTramDestination(final String name) {

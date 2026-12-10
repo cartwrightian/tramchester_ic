@@ -12,6 +12,7 @@ import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.livedata.domain.liveUpdates.Carriages;
 import com.tramchester.livedata.domain.liveUpdates.LineDirection;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.repository.AgencyRepository;
 import com.tramchester.repository.PlatformRepository;
@@ -100,7 +101,7 @@ public class TramDepartureFactory {
         return transportEntityFactoryForTFGM.getPlatformIdFrom(atcoCode, station.getId());
     }
 
-    public UpcomingDeparture createDueTram(TramStationDepartureInfo departureInfo, String status, Station station,
+    public UpcomingDeparture createDueTram(TramStationDepartureInfo departureInfo, TravelStatus status, Station station,
                                            int waitInMinutes, Carriages carriages) {
         final LocalDateTime updateDateTime = departureInfo.getLastUpdate();
         final LocalTime updateTime = updateDateTime.toLocalTime();

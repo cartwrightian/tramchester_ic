@@ -22,7 +22,7 @@ public class DeparturesMapper {
     private static final Logger logger = LoggerFactory.getLogger(DeparturesMapper.class);
 
     // TODO Tram Specific
-    public static final String DUE = "Due";
+    //public static final String DUE = "Due";
 
     private final MatchDeparturesToJourneyDestination matchLiveTramToJourneyDestination;
 

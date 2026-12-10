@@ -10,16 +10,13 @@ import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
 
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 public class UpcomingDeparture {
 
     private final LocalDate date;
     private final Carriages carriages; // double/single
-    private final String status; // due, arrived, etc
+    private final TravelStatus status; // due, arrived, etc
     private final Station displayLocation;
     private final Station destination;
     private final TramTime when;
@@ -28,16 +25,16 @@ public class UpcomingDeparture {
     private Platform platform;
     private final ImmutableIdSet<Station> callingPoints;
 
-    public static final Set<String> KNOWN_TRAM_STATUS = new HashSet<>(Arrays.asList("Due", "Arrived", "Departing"));
+    //public static final Set<String> KNOWN_TRAM_STATUS = new HashSet<>(Arrays.asList("Due", "Arrived", "Departing"));
 
     // TODO Should have Calling Points as List??
 
-    public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, String status, TramTime when,
+    public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, TravelStatus status, TramTime when,
                              Carriages carriages, Agency agency, TransportMode mode) {
         this(date, displayLocation, destination, status, when, carriages, agency, mode, IdSet.emptySet());
     }
 
-    public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, String status, TramTime when,
+    public UpcomingDeparture(LocalDate date, Station displayLocation, Station destination, TravelStatus status, TramTime when,
                              Carriages carriages, Agency agency, TransportMode mode, ImmutableIdSet<Station> callingPoints) {
         this.date = date;
         this.displayLocation = displayLocation;
@@ -59,7 +56,7 @@ public class UpcomingDeparture {
         return destination.getId();
     }
 
-    public String getStatus() {
+    public TravelStatus getStatus() {
         return status;
     }
 

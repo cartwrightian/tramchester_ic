@@ -21,6 +21,7 @@ import com.tramchester.integration.testSupport.tram.ResourceTramTestConfig;
 import com.tramchester.livedata.domain.DTO.DepartureDTO;
 import com.tramchester.livedata.domain.DTO.DepartureListDTO;
 import com.tramchester.livedata.domain.liveUpdates.PlatformMessage;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.PlatformMessageSource;
 import com.tramchester.livedata.repository.UpcomingDeparturesSource;
@@ -307,7 +308,7 @@ class DeparturesResourceTest {
 
         LocationRefDTO nextDepart = departureDTO.getFrom();
         assertTrue(nearAlty.contains(nextDepart.getId()), nextDepart.toString());
-        assertFalse(departureDTO.getStatus().isEmpty());
+        assertNotEquals( TravelStatus.Unknown, departureDTO.getStatus());
     }
 
     private DepartureListDTO getDeparturesForLatlongTime(LatLong where, LocalTime queryTime) {

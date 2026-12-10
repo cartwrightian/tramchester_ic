@@ -10,6 +10,7 @@ import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.livedata.domain.DTO.DepartureDTO;
 import com.tramchester.livedata.domain.liveUpdates.Carriages;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.mappers.DeparturesMapper;
 import com.tramchester.livedata.mappers.MapJourneyDTOToStations;
@@ -52,7 +53,7 @@ class DeparturesMapperTest extends EasyMockSupport {
 
         Collection<UpcomingDeparture> dueTrams = Collections.singletonList(
                 new UpcomingDeparture(lastUpdated.toLocalDate(), displayLocation, PiccadillyGardens.fake(),
-                "DUE", when, Carriages.Single, agency, mode));
+                        TravelStatus.Due, when, Carriages.Single, agency, mode));
 
         replayAll();
         Set<DepartureDTO> results = mapper.mapToDTO(dueTrams, lastUpdated);
@@ -63,7 +64,7 @@ class DeparturesMapperTest extends EasyMockSupport {
         assertEquals(1, list.size());
         DepartureDTO departureDTO = list.getFirst();
         assertEquals(PiccadillyGardens.getIdForDTO(), departureDTO.getDestinationId());
-        assertEquals("DUE", departureDTO.getStatus());
+        assertEquals(TravelStatus.Due, departureDTO.getStatus());
         assertEquals(Bury.getIdForDTO(), departureDTO.getFrom().getId());
 
         assertEquals(when.asLocalTime(), departureDTO.getDueTime().toLocalTime());
@@ -80,7 +81,7 @@ class DeparturesMapperTest extends EasyMockSupport {
         TramTime when = TramTime.of(10, 41);
 
         UpcomingDeparture dueTram = new UpcomingDeparture(lastUpdated.toLocalDate(), displayLocation, PiccadillyGardens.fake(),
-                "DUE", when, Carriages.Single, agency, mode);
+                TravelStatus.Due, when, Carriages.Single, agency, mode);
         List<UpcomingDeparture> dueTrams = Collections.singletonList(dueTram);
 
         IdFor<Station> finalStation = PiccadillyGardens.getId();
@@ -106,7 +107,7 @@ class DeparturesMapperTest extends EasyMockSupport {
         TramTime when = TramTime.of(10, 41);
 
         UpcomingDeparture dueTram = new UpcomingDeparture(lastUpdated.toLocalDate(), displayLocation, PiccadillyGardens.fake(),
-                "DUE", when, Carriages.Single, agency, mode);
+                TravelStatus.Due, when, Carriages.Single, agency, mode);
         Collection<UpcomingDeparture> dueTrams = Collections.singletonList(dueTram);
 
         ImmutableIdSet<Station> changeStations = IdSet.singleton(Victoria.getId());
@@ -134,7 +135,7 @@ class DeparturesMapperTest extends EasyMockSupport {
 
         Collection<UpcomingDeparture> dueTrams = Collections.singletonList(
                 new UpcomingDeparture(lastUpdated.toLocalDate(), displayLocation, PiccadillyGardens.fake(),
-                "DUE", when, Carriages.Single, agency, mode));
+                        TravelStatus.Due, when, Carriages.Single, agency, mode));
 
         replayAll();
         Set<DepartureDTO> results = mapper.mapToDTO(dueTrams, lastUpdated);

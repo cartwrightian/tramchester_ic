@@ -10,6 +10,7 @@ import com.tramchester.domain.places.Location;
 import com.tramchester.domain.presentation.DTO.LocationRefDTO;
 import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.livedata.domain.liveUpdates.Carriages;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 
 import java.time.Duration;
@@ -29,7 +30,7 @@ public class DepartureDTO implements Comparable<DepartureDTO> {
     private IdForDTO destinationId;
     private String destinationName;
     private Carriages carriages;
-    private String status;
+    private TravelStatus status;
     private LocalDateTime dueTime;
     private boolean matchesJourney;
 
@@ -49,7 +50,7 @@ public class DepartureDTO implements Comparable<DepartureDTO> {
                 upcomingDeparture.getWhen().toDate(updateTime.toLocalDate()), updateTime, matchesJourney);
     }
 
-    private DepartureDTO(TransportMode mode, LocationRefDTO from, IdForDTO destinationId, String destinationName, Carriages carriages, String status, LocalDateTime dueTime,
+    private DepartureDTO(TransportMode mode, LocationRefDTO from, IdForDTO destinationId, String destinationName, Carriages carriages, TravelStatus status, LocalDateTime dueTime,
                          LocalDateTime lastUpdated, boolean matchesJourney) {
         if (destinationName==null) {
             throw new RuntimeException("Cannot have null name, id was " + destinationId);
@@ -78,7 +79,7 @@ public class DepartureDTO implements Comparable<DepartureDTO> {
         return carriages;
     }
 
-    public String getStatus() {
+    public TravelStatus getStatus() {
         return status;
     }
 

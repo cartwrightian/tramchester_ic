@@ -80,6 +80,7 @@ class HttpDownloaderTest {
         URI url = URI.create(TestEnv.TFGM_TIMETABLE_URL);
         URLStatus result = urlDownloader.getStatusFor(url, localModTime, true, headers);
 
+        assertTrue(result.isOk(), "Failed with status " + result);
         assertTrue(result.getModTime().getYear()>1970, "Unexpected date " + result.getModTime());
     }
 

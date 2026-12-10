@@ -17,6 +17,7 @@ import com.tramchester.domain.reference.TransportMode;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.livedata.domain.liveUpdates.Carriages;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
 import com.tramchester.livedata.repository.DeparturesRepository;
 import com.tramchester.livedata.repository.UpcomingDeparturesCache;
@@ -174,7 +175,7 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             final Station destination = destinationFrom(serviceItem.getDestination());
             final TramTime scheduled = getScheduled(serviceItem);
 
-            final String status = getStatus(serviceItem, scheduled);
+            final TravelStatus status = getStatus(serviceItem, scheduled);
             final TramTime when = getActual(serviceItem, scheduled);
 
             return new UpcomingDeparture(dateTime.toLocalDate(), displayLocation,
@@ -205,7 +206,7 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             final Station destination = destinationFrom(serviceItem.getDestination());
             final TramTime scheduled = getScheduled(serviceItem);
 
-            final String status = getStatus(serviceItem, scheduled);
+            final TravelStatus status = getStatus(serviceItem, scheduled);
             final TramTime when = getActual(serviceItem, scheduled);
 
             final ArrayOfArrayOfCallingPoints subsequent = serviceItem.getSubsequentCallingPoints();
@@ -252,28 +253,28 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             }
         }
 
-        private String getStatus(final ServiceItem serviceItem, final TramTime scheduled) {
+        private TravelStatus getStatus(final ServiceItem serviceItem, final TramTime scheduled) {
             final String etd = serviceItem.getEtd();
             logger.debug("Get status from " + etd);
 
             if (ON_TIME_ETD.equals(etd)) {
-                return ON_TIME_ETD;
+                return TravelStatus.OnTime;
             }
 
             try {
                 final LocalTime estimated = LocalTime.parse(etd);
                 if (estimated.equals(scheduled)) {
-                    return ON_TIME_ETD;
+                    return TravelStatus.OnTime;
                 }
                 if (TramTime.ofHourMins(estimated).departsAfter(scheduled)) {
-                    return "Delayed";
+                    return TravelStatus.Delayed;
                 }
             }
             catch (DateTimeParseException exception) {
                 logger.warn("Unable to parse " + etd, exception);
             }
 
-            return "Unknown";
+            return TravelStatus.Unknown;
         }
 
         // TODO Difference between wait and when above??

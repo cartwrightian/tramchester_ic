@@ -12,8 +12,8 @@ import com.tramchester.domain.places.Station;
 import com.tramchester.domain.time.ProvidesNow;
 import com.tramchester.domain.time.TramDuration;
 import com.tramchester.domain.time.TramTime;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import com.tramchester.livedata.domain.liveUpdates.UpcomingDeparture;
-import com.tramchester.livedata.mappers.DeparturesMapper;
 import com.tramchester.livedata.repository.DeparturesRepository;
 import com.tramchester.livedata.repository.LiveDataObserver;
 import com.tramchester.livedata.repository.UpcomingDeparturesSource;
@@ -142,7 +142,7 @@ public class TramDepartureRepository implements UpcomingDeparturesSource, LiveDa
         }
 
         final List<UpcomingDeparture> dueTrams = allTrams.stream().
-                filter(dueTram -> DeparturesMapper.DUE.equals(dueTram.getStatus())).
+                filter(dueTram -> (TravelStatus.Due==dueTram.getStatus())).
                 collect(Collectors.toList());
 
         if (dueTrams.isEmpty()) {

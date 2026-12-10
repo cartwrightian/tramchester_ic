@@ -4,6 +4,7 @@ import com.tramchester.cloud.data.StationDepartureMapper;
 import com.tramchester.domain.time.TramTime;
 import com.tramchester.livedata.domain.DTO.archived.ArchivedDepartureDTO;
 import com.tramchester.livedata.domain.DTO.archived.ArchivedStationDepartureInfoDTO;
+import com.tramchester.livedata.domain.liveUpdates.TravelStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,11 +44,11 @@ class ArchivedStationDepartureMapperTest {
 
         List<ArchivedDepartureDTO> trams = departureInfoDTO.getDueTrams();
         assertEquals(1, trams.size());
-        ArchivedDepartureDTO departureDTO = trams.get(0);
+        ArchivedDepartureDTO departureDTO = trams.getFirst();
         assertEquals("Bury", departureDTO.getDestination());
         assertEquals(TramTime.of(15,48), departureDTO.getWhen());
         assertEquals(42, departureDTO.getWait());
-        assertEquals("Due",departureDTO.getStatus());
+        assertEquals(TravelStatus.Due.name(), departureDTO.getStatus());
         assertEquals("Single", departureDTO.getCarriages());
 
     }
