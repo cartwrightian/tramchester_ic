@@ -14,20 +14,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class LowestCostSeenForTime implements ArrivalHandler {
     private static final Logger logger = LoggerFactory.getLogger(LowestCostSeenForTime.class);
 
-    private final ConcurrentMap<TramTime, TramDuration> lowestCostForQuery;
-    private final ConcurrentMap<TramTime, Integer> lowestNumChangesForQuery;
-    private final ConcurrentMap<TramTime, AtomicInteger> boardingTimes;
+    private final ChangesAndTimes changesAndTimes;
     private TramTime earliestBoarding;
     private TramDuration shortestEver;
     private int leastChangesEver;
-    private final int arrivalsLimit; // for a specific time
 
     public LowestCostSeenForTime(final int arrivalsLimit) {
-        this.arrivalsLimit = arrivalsLimit;
+        changesAndTimes = new ChangesAndTimes(arrivalsLimit);
 
-        lowestCostForQuery = new ConcurrentHashMap<>();
-        lowestNumChangesForQuery = new ConcurrentHashMap<>();
-        boardingTimes = new ConcurrentHashMap<>();
         shortestEver = TramDuration.MAX_VALUE;
         earliestBoarding = TramTime.INVALID;
         leastChangesEver = Integer.MAX_VALUE;
@@ -35,14 +29,13 @@ public class LowestCostSeenForTime implements ArrivalHandler {
 
     @Override
     public int getArrivalsLimit() {
-        return arrivalsLimit;
+        return changesAndTimes.getArrivalsLimits();
     }
 
     @Override
     public void recordArrival(final ImmutableJourneyState journeyState) {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
-        boardingTimes.computeIfAbsent(earliestBoard, _ -> new AtomicInteger(0));
-        boardingTimes.get(earliestBoard).incrementAndGet();
+        changesAndTimes.recordArrival(earliestBoard);
     }
 
     private static TramTime earliestBoardFrom(final ImmutableJourneyState journeyState) {
@@ -52,12 +45,8 @@ public class LowestCostSeenForTime implements ArrivalHandler {
     @Override
     public boolean overArrivalsLimit(final ImmutableJourneyState journeyState) {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
-        final boolean result;
-        if (boardingTimes.containsKey(earliestBoard)) {
-            result = boardingTimes.get(earliestBoard).get() >= arrivalsLimit;
-        } else {
-            result = false;
-        }
+        final boolean result = changesAndTimes.overArrivalLimit(earliestBoard);
+
         // TODO into debug, but why is this called so often?
         if (result) {
             if (logger.isDebugEnabled()) {
@@ -74,15 +63,8 @@ public class LowestCostSeenForTime implements ArrivalHandler {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
 
         final Outcome result;
-        if (lowestCostForQuery.containsKey(earliestBoard)) {
-            final TramDuration lowestForQuery  = lowestCostForQuery.get(earliestBoard);
-            if (durationForState.lessThan(lowestForQuery)) {
-                result = Outcome.Better;
-            } else if (durationForState.equals(lowestForQuery)) {
-                result = Outcome.Same;
-            }  else {
-                result = Outcome.Worse;
-            }
+        if (changesAndTimes.hasSeenDurationFor(earliestBoard)) {
+            result = changesAndTimes.compareToPrevious(earliestBoard, durationForState);
             logger.info("Check time, seen " + earliestBoard + " before, result = " + result);
         } else {
             // never had an journey for this time
@@ -108,15 +90,8 @@ public class LowestCostSeenForTime implements ArrivalHandler {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
 
         final Outcome result;
-        if (lowestNumChangesForQuery.containsKey(earliestBoard)) {
-            final int lowest = lowestNumChangesForQuery.get(earliestBoard);
-            if (numberChanges<lowest) {
-                result = Outcome.Better;
-            } else if (numberChanges==lowest) {
-                result = Outcome.Same;
-            } else {
-                result = Outcome.Worse;
-            }
+        if (changesAndTimes.hasSeenChangesFor(earliestBoard)) {
+            result = changesAndTimes.compareToPrevious(earliestBoard, numberChanges);
             logger.info("Check changes ("+numberChanges+"), seen " + earliestBoard + " before, result = " + result);
 
         } else {
@@ -138,37 +113,29 @@ public class LowestCostSeenForTime implements ArrivalHandler {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
         final TramDuration totalCostSoFar = journeyState.getTotalDurationSoFar();
 
-        if (lowestCostForQuery.containsKey(earliestBoard)) {
-            final TramDuration lowestCostSeen = lowestCostForQuery.get(earliestBoard);
-            return totalCostSoFar.moreThan(lowestCostSeen);
-        } else {
-            return false;
-        }
+        return changesAndTimes.alreadyLonger(earliestBoard, totalCostSoFar);
     }
 
     @Override
     public boolean alreadyMoreChanges(final ImmutableJourneyState journeyState, final int numberChanges) {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
-        if (lowestNumChangesForQuery.containsKey(earliestBoard)) {
-            return numberChanges>lowestNumChangesForQuery.get(earliestBoard);
-        } else {
-            return false;
-        }
-    }
 
+        return changesAndTimes.alreadyMoreChanges(earliestBoard, numberChanges);
+
+    }
 
     @Override
     public synchronized void setLowestCost(final ImmutableJourneyState journeyState) {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
 
         final int numberChanges = journeyState.getNumberChanges();
-        lowestNumChangesForQuery.put(earliestBoard, numberChanges);
+        changesAndTimes.recordChangesFor(earliestBoard, numberChanges);
         if (numberChanges<leastChangesEver) {
             leastChangesEver = numberChanges;
         }
 
         final TramDuration durationSoFar = journeyState.getTotalDurationSoFar();
-        lowestCostForQuery.put(earliestBoard, durationSoFar);
+        changesAndTimes.recordDurationFor(earliestBoard, durationSoFar);
         if (durationSoFar.lessThan(shortestEver)) {
             shortestEver = durationSoFar;
         }
@@ -180,13 +147,107 @@ public class LowestCostSeenForTime implements ArrivalHandler {
     @Override
     public String toString() {
         return "LowestCostSeenForTime{" +
-                "lowestCostForQuery=" + lowestCostForQuery +
-                ", lowestNumChangesForQuery=" + lowestNumChangesForQuery +
-                ", boardingTimes=" + boardingTimes +
+                ", changesAndTimes=" + changesAndTimes +
                 ", earliestBoarding=" + earliestBoarding +
                 ", shortestEver=" + shortestEver +
                 ", leastChangesEver=" + leastChangesEver +
-                ", arrivalsLimit=" + arrivalsLimit +
                 '}';
+    }
+
+    private static class ChangesAndTimes {
+        private final int arrivalsLimit;
+        private final ConcurrentMap<TramTime, TramDuration> lowestCostForQuery;
+        private final ConcurrentMap<TramTime, Integer> lowestNumChangesForQuery;
+        private final ConcurrentMap<TramTime, AtomicInteger> arrivedAtTime;
+
+        public ChangesAndTimes(final int arrivalsLimit) {
+            this.arrivalsLimit = arrivalsLimit;
+            lowestCostForQuery = new ConcurrentHashMap<>();
+            lowestNumChangesForQuery = new ConcurrentHashMap<>();
+            arrivedAtTime = new ConcurrentHashMap<>();
+        }
+
+
+        public void recordArrival(final TramTime tramTime) {
+            arrivedAtTime.computeIfAbsent(tramTime, _ -> new AtomicInteger(0));
+            arrivedAtTime.get(tramTime).incrementAndGet();
+        }
+
+        public boolean overArrivalLimit(final TramTime tramTime) {
+            if (arrivedAtTime.containsKey(tramTime)) {
+                return arrivedAtTime.get(tramTime).get() >= arrivalsLimit;
+            } else {
+                return false;
+            }
+        }
+
+        public boolean hasSeenDurationFor(final TramTime tramTime) {
+            return lowestCostForQuery.containsKey(tramTime);
+        }
+
+        public Outcome compareToPrevious(final TramTime tramTime, final TramDuration duration) {
+            final TramDuration lowestSeen = lowestCostForQuery.get(tramTime);
+            if (duration.lessThan(lowestSeen)) {
+                return Outcome.Better;
+            } else if (duration.equals(lowestSeen)) {
+                return Outcome.Same;
+            }  else {
+                return Outcome.Worse;
+            }
+        }
+
+        public boolean hasSeenChangesFor(final TramTime tramTime) {
+            return lowestNumChangesForQuery.containsKey(tramTime);
+        }
+
+        public Outcome compareToPrevious(final TramTime tramTime, final int numberChanges) {
+            final int lowest = lowestNumChangesForQuery.get(tramTime);
+            if (numberChanges<lowest) {
+                return Outcome.Better;
+            } else if (numberChanges==lowest) {
+                return Outcome.Same;
+            } else {
+                return Outcome.Worse;
+            }
+        }
+
+        public boolean alreadyLonger(final TramTime tramTime, final TramDuration duration) {
+            if (lowestCostForQuery.containsKey(tramTime)) {
+                final TramDuration lowestCostSeen = lowestCostForQuery.get(tramTime);
+                return duration.moreThan(lowestCostSeen);
+            } else {
+                return false;
+            }
+        }
+
+        public boolean alreadyMoreChanges(final TramTime tramTime, final int numberChanges) {
+            if (lowestNumChangesForQuery.containsKey(tramTime)) {
+                return numberChanges>lowestNumChangesForQuery.get(tramTime);
+            } else {
+                return false;
+            }
+        }
+
+        public void recordChangesFor(final TramTime tramTime, final int numberChanges) {
+            lowestNumChangesForQuery.put(tramTime, numberChanges);
+        }
+
+        public void recordDurationFor(final TramTime tramTime, final TramDuration durationSoFar) {
+            lowestCostForQuery.put(tramTime, durationSoFar);
+        }
+
+        @Override
+        public String toString() {
+            return "ChangesAndTimes{" +
+                    "arrivalsLimit=" + arrivalsLimit +
+                    ", lowestCostForQuery=" + lowestCostForQuery +
+                    ", lowestNumChangesForQuery=" + lowestNumChangesForQuery +
+                    ", boardingTimes=" + arrivedAtTime +
+                    '}';
+        }
+
+        public int getArrivalsLimits() {
+            return arrivalsLimit;
+        }
     }
 }
