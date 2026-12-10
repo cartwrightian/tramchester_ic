@@ -124,7 +124,7 @@ public class DeparturesResource extends TransportResource implements APIResource
             final Set<Station> departureStations = mapJourneyDTOToStations.getDepartureStations(journeys);
 
             if (departureStations.isEmpty()) {
-                logger.warn("Got not departure stations for " + journeys);
+                logger.warn("Extracted no departure stations for " + journeys);
             } else {
                 logger.info("From journey got departure stations " + HasId.asIds(departureStations));
             }
@@ -136,7 +136,7 @@ public class DeparturesResource extends TransportResource implements APIResource
 
             if (depsForJourneys.isEmpty()) {
                 logger.warn("Got no departures for %s %s %s %s %s".
-                        formatted(departureStations, dateTime.toLocalDate(), queryTime, modes, destinationAndCallingPoints));
+                        formatted(HasId.asIds(departureStations), dateTime.toLocalDate(), queryTime, modes, destinationAndCallingPoints));
             } else {
                 logger.info("Found %s departures for %s".formatted(depsForJourneys.size(), HasId.asIds(departureStations)));
             }

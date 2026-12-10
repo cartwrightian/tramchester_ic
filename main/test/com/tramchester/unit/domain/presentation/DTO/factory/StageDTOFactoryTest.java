@@ -9,6 +9,7 @@ import com.tramchester.domain.id.IdForDTO;
 import com.tramchester.domain.id.StringIdFor;
 import com.tramchester.domain.input.MutableTrip;
 import com.tramchester.domain.input.Trip;
+import com.tramchester.domain.places.Location;
 import com.tramchester.domain.places.MyLocation;
 import com.tramchester.domain.places.Station;
 import com.tramchester.domain.presentation.DTO.LocationRefWithPosition;
@@ -25,6 +26,7 @@ import com.tramchester.domain.time.TramTime;
 import com.tramchester.domain.transportStages.ConnectingStage;
 import com.tramchester.domain.transportStages.VehicleStage;
 import com.tramchester.domain.transportStages.WalkingFromStationStage;
+import com.tramchester.domain.transportStages.WalkingToStationStage;
 import com.tramchester.testSupport.TestEnv;
 import org.easymock.EasyMock;
 import org.easymock.EasyMockSupport;
@@ -58,7 +60,7 @@ class StageDTOFactoryTest extends EasyMockSupport {
 
     @SuppressWarnings("JUnitTestMethodWithNoAssertions")
     @Test
-    void shouldCreateStageDTOCorrectlyForWalking() {
+    void shouldCreateStageDTOCorrectlyForWalkingFromStation() {
         MyLocation location = nearAltrincham.location();
 
         WalkingFromStationStage stage = new WalkingFromStationStage(Altrincham.fake(), location, TramDuration.ofMinutes(15),
@@ -74,6 +76,29 @@ class StageDTOFactoryTest extends EasyMockSupport {
         replayAll();
         SimpleStageDTO build = factory.build(stage, TravelAction.WalkTo, "Walk to", when);
         checkValues(stage, build, false, TravelAction.WalkTo, stage.getHeadSign());
+        verifyAll();
+
+        assertEquals("Walk to", build.getActionText());
+
+    }
+
+    @Test
+    void shouldCreateStageDTOCorrectlyForWalkingToStation() {
+        Location<?> location = nearAltrincham.location();
+
+        WalkingToStationStage stage = new WalkingToStationStage(location, Altrincham.fake(), TramDuration.ofMinutes(15),
+                TramTime.of(8,11));
+
+        EasyMock.expect(stationDTOFactory.createLocationRefWithPosition(Altrincham.fake())).
+                andReturn(new LocationRefWithPosition(Altrincham.fake()));
+        EasyMock.expect(stationDTOFactory.createLocationRefWithPosition(Altrincham.fake())).
+                andReturn(new LocationRefWithPosition(Altrincham.fake()));
+        EasyMock.expect(stationDTOFactory.createLocationRefWithPosition(location)).
+                andReturn(new LocationRefWithPosition(location));
+
+        replayAll();
+        SimpleStageDTO build = factory.build(stage, TravelAction.WalkTo, "Walk to", when);
+        checkValues(stage, build, false, TravelAction.WalkTo, "");
         verifyAll();
 
         assertEquals("Walk to", build.getActionText());

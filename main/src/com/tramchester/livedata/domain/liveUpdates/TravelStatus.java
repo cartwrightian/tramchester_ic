@@ -14,4 +14,8 @@ public enum TravelStatus {
             return TravelStatus.Unknown;
         }
     }
+
+    public static boolean upcomingTram(final TravelStatus status) {
+        return status==Due || status==Approaching;
+    }
 }

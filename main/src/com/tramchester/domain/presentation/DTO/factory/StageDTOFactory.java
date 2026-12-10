@@ -4,6 +4,7 @@ import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.domain.Route;
 import com.tramchester.domain.dates.TramDate;
 import com.tramchester.domain.id.IdForDTO;
+import com.tramchester.domain.places.LocationType;
 import com.tramchester.domain.presentation.DTO.*;
 import com.tramchester.domain.presentation.TransportStage;
 import com.tramchester.domain.presentation.TravelAction;
@@ -14,6 +15,9 @@ import com.tramchester.domain.transportStages.WalkingStage;
 import jakarta.inject.Inject;
 
 import java.time.LocalDateTime;
+
+import static com.tramchester.domain.reference.TransportMode.Train;
+import static com.tramchester.domain.reference.TransportMode.Walk;
 
 // TODO Use superclass and JSON annotations (see Note class) to handle presence or not of platform?
 
@@ -42,18 +46,19 @@ public class StageDTOFactory {
 
         final RouteRefDTO routeRefDTO = new RouteRefDTO(route);
 
+        final String headsign = getHeadsignFor(source);
+
         final TramDuration duration = source.getDuration();
         if (source instanceof WalkingStage<?,?> || source instanceof ConnectingStage<?,?>) {
             return new SimpleStageDTO(firstStation,
                     lastStation,
                     actionStation,
                     firstDepartureTime, expectedArrivalTime, duration,
-                    source.getHeadSign(), mode, source.getPassedStopsCount(),
+                    headsign, mode, source.getPassedStopsCount(),
                     routeRefDTO, travelAction, actionText, queryDate);
         }
 
         final IdForDTO tripId = new IdForDTO(source.getTripId());
-        final String headsign = getHeadsignFor(source);
         if (source.hasBoardingPlatform()) {
             final PlatformDTO boardingPlatform = new PlatformDTO(source.getBoardingPlatform());
 
@@ -76,11 +81,19 @@ public class StageDTOFactory {
         }
     }
 
-    private String getHeadsignFor(TransportStage<?, ?> source) {
-        if (source.getTransportMode()== TransportMode.Train) {
-            return railHeadsignFactory.getFor(source);
-        } else {
-            return source.getHeadSign();
+    private String getHeadsignFor(final TransportStage<?, ?> transportStage) {
+        final TransportMode transportMode = transportStage.getTransportMode();
+        if (transportMode==Train) {
+            return railHeadsignFactory.getFor(transportStage);
+        } else if (transportMode==Walk) {
+            if (transportStage.getFirstStation().getLocationType() == LocationType.MyLocation) {
+                return "";
+            } else {
+                return transportStage.getHeadSign();
+            }
+        }
+        else {
+            return transportStage.getHeadSign();
         }
     }
 

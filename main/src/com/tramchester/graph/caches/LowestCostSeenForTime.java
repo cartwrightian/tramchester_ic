@@ -41,7 +41,7 @@ public class LowestCostSeenForTime implements ArrivalHandler {
     @Override
     public void recordArrival(final ImmutableJourneyState journeyState) {
         final TramTime earliestBoard = earliestBoardFrom(journeyState);
-        boardingTimes.computeIfAbsent(earliestBoard, key -> new AtomicInteger(0));
+        boardingTimes.computeIfAbsent(earliestBoard, _ -> new AtomicInteger(0));
         boardingTimes.get(earliestBoard).incrementAndGet();
     }
 

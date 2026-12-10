@@ -133,7 +133,7 @@ public class TramDepartureRepository implements UpcomingDeparturesSource, LiveDa
     public List<UpcomingDeparture> forStation(final Station station, final DestinationAndCallingPoints destinationAndCallingPoints) {
 
         if (!destinationAndCallingPoints.isNone()) {
-            logger.warn("Dest and Calling points for " + station + " unexpected populated: " + destinationAndCallingPoints);
+            logger.warn("Dest and Calling points for " + station.getId() + " unexpected populated: " + destinationAndCallingPoints);
         }
 
         final Set<UpcomingDeparture> allTrams = station.getPlatforms().stream().
@@ -146,11 +146,11 @@ public class TramDepartureRepository implements UpcomingDeparturesSource, LiveDa
         }
 
         final List<UpcomingDeparture> dueTrams = allTrams.stream().
-                filter(dueTram -> (TravelStatus.Due==dueTram.getStatus())).
+                filter(dueTram -> TravelStatus.upcomingTram(dueTram.getStatus())).
                 collect(Collectors.toList());
 
         if (dueTrams.isEmpty()) {
-            logger.info("No DUE trams found for " + station.getId());
+            logger.info("No upcoming trams found for " + station.getId());
         }
 
         return dueTrams;

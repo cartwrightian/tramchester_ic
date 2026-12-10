@@ -78,7 +78,7 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
             logger.error(message);
             throw new RuntimeException(message);
         }
-        UpcomingDeparturesCache.CacheUpdateStrategy strategy = new UpcomingDeparturesCache.CacheUpdateStrategy() {
+        final UpcomingDeparturesCache.CacheUpdateStrategy strategy = new UpcomingDeparturesCache.CacheUpdateStrategy() {
             @Override
             public List<UpcomingDeparture> fetchFor(final Station station) {
                 return liveTrainDepartures.forStation(station, destinationAndCallingPoints);

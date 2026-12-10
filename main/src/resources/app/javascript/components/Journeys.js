@@ -120,7 +120,7 @@ export default {
             if (this.journeysresponse==null) {
                 return false; // no query has been done
             }
-            return this.journeysresponse.length==0;
+            return this.journeysresponse.length===0;
         },
         itemsPerPage: function() {
             return this.numjourneystodisplay;
@@ -155,7 +155,7 @@ export default {
             return formatDate(stageQueryDate, stageDateTime)
         },
         changesFormatter(value) {
-            if (value.length==0) {
+            if (value.length===0) {
                 return "Direct";
             }
             var result = "";
@@ -192,19 +192,19 @@ export default {
             const prefix = 'RouteClass';
             const mode = route.transportMode;
             var result = prefix + mode;
-            if (mode=='Tram') {
+            if (mode==='Tram') {
                 result = prefix + route.shortName.replace(/\s+/g, '');
             }
             return [ result, 'lineClass'];
         },
         passedStopsFormatter(stage) {
-            if (stage.action=='Walk to' || stage.action=='Walk from') {
+            if (stage.action==='Walk to' || stage.action==='Walk from') {
                 return '';
             }
             return stage.passedStops;
         },
         stageHeadsignClass(stage) {
-            if (stage.action=='Walk to' || stage.action=='Walk from') {
+            if (stage.action==='Walk to' || stage.action==='Walk from') {
                 return 'walkingHeadSign';
             }
             if (stage.actionStation.transportModes.includes('Train')) {

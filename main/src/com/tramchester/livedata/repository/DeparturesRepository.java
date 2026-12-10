@@ -157,7 +157,7 @@ public class DeparturesRepository {
                 collect(Collectors.toList());
     }
 
-    private Stream<UpcomingDeparture> getDeparturesFor(final TransportMode mode, final Station station, DestinationAndCallingPoints destinationAndCallingPoints) {
+    private Stream<UpcomingDeparture> getDeparturesFor(final TransportMode mode, final Station station, final DestinationAndCallingPoints destinationAndCallingPoints) {
         switch (mode) {
             case Tram -> {
                 return tramDepartureRepository.forStation(station, destinationAndCallingPoints).stream();

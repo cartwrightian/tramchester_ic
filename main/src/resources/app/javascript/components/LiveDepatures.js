@@ -12,7 +12,7 @@ export default {
                 {key:'from.name', title:'From', sortable:true, align: 'start'},
                 {key:'dueTimeAsDate', title:'Time', sortable: true, width: '1px', align: 'start'}, 
                 {key:'carriages', title:''},
-                {key:'status', title:'Status', lign: 'start'},
+                {key:'status', title:'Status', align: 'start'},
                 {key:'destinationName', title:'Towards', sortable:true,align:'start'},
                 {key:'matchesJourney', title:'', align: ' d-none'} // hides the column
             ],
@@ -30,18 +30,24 @@ export default {
             if (this.livedataresponse==null) {
                 return false;
             }
-            return this.livedataresponse.departures.length==0;
+            return this.livedataresponse.departures.length===0;
         },
          pageCount: function() {
              return Math.ceil(this.localDueTrams.length / this.itemsPerPage)
            },
         currentJourneyTicked: function() {
-            return this.journeyOnlySearch=="1";
+            return this.journeyOnlySearch==="1";
         }
     },
     methods: {
         dueTimeFormatter(value) {
             return value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        },
+        carriagesFormatter(value) {
+            if (value==='Unknown') {
+                return '';
+            }
+            return value;
         },
         rowFormater(item) {
             if (item.item.matchesJourney) {
@@ -64,7 +70,7 @@ export default {
         },
         toggleJourneyOnly() {
             // note: has to be a string otherwise search is silently ignored by the table
-            if (this.journeyOnlySearch=="0") {
+            if (this.journeyOnlySearch==="0") {
                 this.journeyOnlySearch="1";
             } else {
                 this.journeyOnlySearch="0";
@@ -96,6 +102,9 @@ export default {
                     class="elevation-1 live-departures-table">
                     <template v-slot:item.dueTimeAsDate="{ item }">
                         <div>{{ dueTimeFormatter(item.dueTimeAsDate) }}</div>
+                    </template>
+                           <template v-slot:item.carriages="{ item }">
+                        <div>{{ carriagesFormatter(item.carriages) }}</div>
                     </template>
                 </v-data-table>
             </v-card>
