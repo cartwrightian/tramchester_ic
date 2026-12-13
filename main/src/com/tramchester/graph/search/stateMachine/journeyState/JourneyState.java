@@ -1,6 +1,7 @@
 package com.tramchester.graph.search.stateMachine.journeyState;
 
 import com.tramchester.domain.StationGroup;
+import com.tramchester.domain.collections.ImmutableEnumSet;
 import com.tramchester.domain.exceptions.TramchesterException;
 import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.id.IdSet;
@@ -17,6 +18,7 @@ import com.tramchester.graph.search.stateMachine.states.TraversalState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.EnumSet;
 import java.util.Objects;
 
 public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
@@ -307,6 +309,14 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
     }
 
     @Override
+    public ImmutableEnumSet<TransportMode> getUsedModes() {
+        if (coreState.usedModes.isEmpty()) {
+            return ImmutableEnumSet.noneOf(TransportMode.class);
+        }
+        return ImmutableEnumSet.copyOf(coreState.usedModes);
+    }
+
+    @Override
     public TransportMode getTransportMode() {
         return coreState.currentMode;
     }
@@ -344,6 +354,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
         private TramTime firstBoardTime;
 
         private TransportMode currentMode;
+        private EnumSet<TransportMode> usedModes;
         private int numberOfBoardings;
         private int numberOfWalkingConnections;
         private int numberNeighbourConnections;
@@ -359,7 +370,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             this(queryTime, queryTime, false, 0,
                     TransportMode.NotSet, 0,
                     0, LocationId.wrap(Station.InvalidId()),
-                    false, TramTime.INVALID);
+                    false, TramTime.INVALID, EnumSet.noneOf(TransportMode.class));
         }
 
         // COPY cons
@@ -369,15 +380,15 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
                     previous.currentMode, previous.numberOfWalkingConnections,
                     previous.numberNeighbourConnections,
                     previous.lastSeenStation.copy(),
-                    previous.duplicatedBoardingSeen, previous.firstBoardTime);
+                    previous.duplicatedBoardingSeen, previous.firstBoardTime, previous.usedModes);
         }
 
         private CoreState(final TramTime queryTime, final TramTime journeyClock, final boolean hasBegun, final int numberOfBoardings,
                                                   final TransportMode currentMode, final int numberOfWalkingConnections,
                                                   final int numberNeighbourConnections,
-//                                                  final int numberOfDiversionsTaken,
-                          final LocationId lastSeenStation,
-                                                    final boolean duplicatedBoardingSeen, TramTime firstBoardTime) {
+                                                    final LocationId lastSeenStation,
+                                                    final boolean duplicatedBoardingSeen, TramTime firstBoardTime,
+                                                    final EnumSet<TransportMode> usedModes) {
             this.hasBegun = hasBegun;
             this.queryTime = queryTime;
             this.journeyClock = journeyClock;
@@ -389,6 +400,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
             this.lastSeenStation = lastSeenStation;
             this.duplicatedBoardingSeen = duplicatedBoardingSeen;
             this.firstBoardTime = firstBoardTime;
+            this.usedModes = usedModes;
         }
 
         public void incrementWalkingConnections() {
@@ -407,6 +419,7 @@ public class JourneyState implements ImmutableJourneyState, JourneyStateUpdate {
                 // see: RecordTime
                 hasBegun = true;
             }
+            usedModes.add(mode);
         }
 
         public void setJourneyClock(final TramTime time) {

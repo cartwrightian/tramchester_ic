@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ExtendWith(TramAppTestExtension.class)
 public class DataVersionResourceTest {
 
-    public static final String version = "2026-12-09T22:00:12Z";
+    public static final String version = "2026-12-13T13:19:14Z";
 
     @TramApp
     private static IntegrationAppExtension appExtension = new IntegrationAppExtension(

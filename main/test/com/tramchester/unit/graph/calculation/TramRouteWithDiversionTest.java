@@ -179,7 +179,7 @@ class TramRouteWithDiversionTest {
         Set<Journey> journeys = calculateRoute(transportData.getFirst(),
                 transportData.getLast(), journeyRequest).
                 collect(Collectors.toSet());
-        assertEquals(1, journeys.size());
+        assertEquals(1, journeys.size(), journeys.toString());
 
         Journey journey = journeys.iterator().next();
         final TransportStage<?, ?> transportStage = journey.getStages().getFirst();
