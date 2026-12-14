@@ -1,6 +1,5 @@
 package com.tramchester.domain.id.serialization;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.ObjectCodec;
@@ -8,6 +7,8 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.collect.Streams;
 import com.tramchester.domain.CoreDomain;
 import com.tramchester.domain.dates.TramDate;
@@ -27,6 +28,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -37,51 +39,75 @@ import static com.tramchester.domain.id.serialization.PropertyDTOSerializer.*;
 
 public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.PropertyDTOValue>  {
 
-    private static final Reflections reflections = new Reflections(CoreDomain.class.getPackageName());;
+    private static final Reflections reflections = new Reflections(CoreDomain.class.getPackageName());
+
+    public static final String TRAM_TIME_SIMPLE_NAME = TramTime.class.getSimpleName();
+    public static final String TRAM_DATE_SIMPLE_NAME = TramDate.class.getSimpleName();
+    public static final String TRIP_ID_SET_SIMPLE_NAME = TripIdSet.class.getSimpleName();
+    public static final String IDS_FIELD_NAME = "ids";
+
+    private final IdSetDeserializer idSetDeserializer;
+    private final TramTimeJsonDeserializer tramTimeJsonDeserializer;
+    private final TramDateJsonDeserializer tramDateJsonDeserializer ;
+    private final TramDurationDeserializer tramDurationDeserializer;
+    private final Cache<JsonNode, TramDuration> durationCache;
+
+    public PropertyDTODeserializer() {
+        idSetDeserializer = new IdSetDeserializer();
+        tramTimeJsonDeserializer = new TramTimeJsonDeserializer();
+        tramDateJsonDeserializer = new TramDateJsonDeserializer();
+        tramDurationDeserializer = new TramDurationDeserializer();
+
+        durationCache = Caffeine.newBuilder().
+                maximumSize(100).
+                expireAfterWrite(1, TimeUnit.MINUTES).
+                recordStats().build();
+    }
 
     @Override
-    public PropertyDTO.PropertyDTOValue deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JacksonException {
+    public boolean isCachable() {
+        return true;
+    }
+
+    @Override
+    public PropertyDTO.PropertyDTOValue deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
         throw new RuntimeException("Not defined, always need types");
     }
 
     @Override
-    public PropertyDTO.PropertyDTOValue deserializeWithType(JsonParser jsonParser, DeserializationContext context, TypeDeserializer typeDeserializer) throws IOException, JacksonException {
+    public PropertyDTO.PropertyDTOValue deserializeWithType(final JsonParser jsonParser, final DeserializationContext context,
+                                                            final TypeDeserializer typeDeserializer) throws IOException {
         final ObjectCodec objectCodec = jsonParser.getCodec();
         final JsonNode valueNode = objectCodec.readTree(jsonParser);
 
         final Object value;
-
         if (valueNode.isObject()) {
             // TODO feels like should be way to look these up from attributes etc but jackson seems to enforce these
             // having to be subtypes of PropertyDTO.PropertyDTOValue which doesn't work for this use case
 
             if (valueNode.has(ENUM_SET)) {
                 value = deserializeEnumSet(jsonParser, valueNode.get(ENUM_SET));
-            }
-            else if (valueNode.has(TramTime.class.getSimpleName())) {
+            } else if (valueNode.has(TRAM_TIME_SIMPLE_NAME)) {
                 value = deserializeTramTime(context, typeDeserializer, valueNode, objectCodec);
-            } else if (valueNode.has(TramDate.class.getSimpleName())) {
+            } else if (valueNode.has(TRAM_DATE_SIMPLE_NAME)) {
                 value = deserializeTramDate(context, typeDeserializer, valueNode, objectCodec);
             } else if (valueNode.has(ID_SET)) {
-                value = deserializeIdSet(context, typeDeserializer, valueNode.get(ID_SET), objectCodec);
-            }
-            else if (valueNode.has(DURATION_FIELD_NAME)) {
+                value = deserializeIdSet(context, valueNode.get(ID_SET), objectCodec);
+            } else if (valueNode.has(DURATION_FIELD_NAME)) {
                 value = deserializeTramDuration(context, typeDeserializer, valueNode, objectCodec);
             } else if (valueNode.has(TRANSPORT_MODE_FIELD_NAME)) {
                 final JsonNode textNode = valueNode.get(TRANSPORT_MODE_FIELD_NAME);
                 final String txt = textNode.asText();
                 value = TransportMode.valueOf(txt);
-            } else if (valueNode.has(TripIdSet.class.getSimpleName())) {
-                value = deserializeTripIdSet(jsonParser, valueNode.get(TripIdSet.class.getSimpleName()));
-            }
-            else {
+            } else if (valueNode.has(TRIP_ID_SET_SIMPLE_NAME)) {
+                value = deserializeTripIdSet(jsonParser, valueNode.get(TRIP_ID_SET_SIMPLE_NAME));
+            } else {
                 final JsonParser valueNodeParser = valueNode.traverse();
                 valueNodeParser.setCodec(objectCodec);
                 valueNodeParser.nextToken();
                 value = typeDeserializer.deserializeTypedFromObject(valueNodeParser, context);
             }
-        }
-        else if (valueNode.isTextual()) {
+        } else if (valueNode.isTextual()) {
             value = valueNode.textValue();
         } else if (valueNode.isDouble()) {
             value = valueNode.doubleValue();
@@ -96,44 +122,50 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
         return new PropertyDTO.PropertyDTOValue(value);
     }
 
-    private ImmutableIdSet<? extends CoreDomain> deserializeIdSet(DeserializationContext context, TypeDeserializer typeDeserializer, JsonNode valueNode, ObjectCodec objectCodec) throws IOException {
-        final IdSetDeserializer deserializer = new IdSetDeserializer();
-        JsonParser parser = valueNode.traverse(objectCodec);
+    private ImmutableIdSet<? extends CoreDomain> deserializeIdSet(final DeserializationContext context, final JsonNode valueNode,
+                                                                  final ObjectCodec objectCodec) throws IOException {
+        final JsonParser parser = valueNode.traverse(objectCodec);
         parser.nextToken();
-        return deserializer.deserialize(parser, context);
+        return idSetDeserializer.deserialize(parser, context);
     }
 
-    private static TramTime deserializeTramTime(DeserializationContext context, TypeDeserializer typeDeserializer, JsonNode valueNode, ObjectCodec objectCodec) throws IOException {
-        final TramTimeJsonDeserializer deserializer = new TramTimeJsonDeserializer();
-        JsonParser parser = valueNode.traverse(objectCodec);
+    private TramTime deserializeTramTime(final DeserializationContext context, final TypeDeserializer typeDeserializer,
+                                         final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
+        final JsonParser parser = valueNode.traverse(objectCodec);
         parser.nextToken();
-        return deserializer.deserializeWithType(parser, context, typeDeserializer);
+        return tramTimeJsonDeserializer.deserializeWithType(parser, context, typeDeserializer);
     }
 
-    private TramDate deserializeTramDate(DeserializationContext context, TypeDeserializer typeDeserializer, JsonNode valueNode, ObjectCodec objectCodec) throws IOException {
-        final TramDateJsonDeserializer deserializer = new TramDateJsonDeserializer();
-        JsonParser parser = valueNode.traverse(objectCodec);
+    private TramDate deserializeTramDate(final DeserializationContext context, final TypeDeserializer typeDeserializer,
+                                         final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
+        final JsonParser parser = valueNode.traverse(objectCodec);
         parser.nextToken();
-        return deserializer.deserializeWithType(parser, context, typeDeserializer);
+        return tramDateJsonDeserializer.deserializeWithType(parser, context, typeDeserializer);
     }
 
-    private static TramDuration deserializeTramDuration(DeserializationContext context, TypeDeserializer typeDeserializer, JsonNode valueNode, ObjectCodec objectCodec) throws IOException {
-        final TramDurationDeserializer deserializer = new TramDurationDeserializer();
-        JsonParser parser = valueNode.traverse(objectCodec);
-        parser.nextToken();
-        return deserializer.deserializeWithType(parser, context, typeDeserializer);
+    private TramDuration deserializeTramDuration(final DeserializationContext context, final TypeDeserializer typeDeserializer,
+                                                 final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
+        return durationCache.get(valueNode, jsonNode -> {
+            try {
+                final JsonParser parser = valueNode.traverse(objectCodec);
+                parser.nextToken();
+                return tramDurationDeserializer.deserializeWithType(parser, context, typeDeserializer);
+            } catch (IOException exception) {
+                throw new RuntimeException("Could not parse " + jsonNode, exception);
+            }
+        });
     }
 
-    private TripIdSet deserializeTripIdSet(JsonParser jsonParser, JsonNode listNode) throws JsonParseException {
+    private TripIdSet deserializeTripIdSet(final JsonParser jsonParser, final JsonNode listNode) throws JsonParseException {
         if (!listNode.isObject()) {
             throw new JsonParseException(jsonParser, "Expected object for TripIdList " + listNode);
         }
 
-        if (!listNode.has("ids")) {
+        if (!listNode.has(IDS_FIELD_NAME)) {
             throw new JsonParseException(jsonParser, "Missings ids field for TripIdList " + listNode);
         }
 
-        final Stream<JsonNode> contents = listNode.get("ids").valueStream();
+        final Stream<JsonNode> contents = listNode.get(IDS_FIELD_NAME).valueStream();
 
         final Set<String> ids = contents.filter(JsonNode::isTextual).
                 map(JsonNode::asText).
@@ -147,7 +179,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
             throw new JsonParseException(jsonParser, "Expected object for EnumSet " + enumSetNode);
         }
         // find out the type, should be one field containing the type simple name
-        List<String> fieldNames = Streams.stream(enumSetNode.fieldNames()).toList();
+        final List<String> fieldNames = Streams.stream(enumSetNode.fieldNames()).toList();
         if (fieldNames.size()!=1) {
             throw new JsonParseException(jsonParser, "Expected 1 field name for EnumSet node " + enumSetNode);
         }
@@ -159,7 +191,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
         if (!contentsNode.isArray()) {
             throw new JsonParseException(jsonParser, "Expected contents as an array for EnumSet node " + enumSetNode);
         }
-        Set<Enum> theSet = contentsNode.valueStream().
+        final Set<Enum> theSet = contentsNode.valueStream().
                 filter(JsonNode::isTextual).
                 map(JsonNode::asText).
                 map(txt -> Enum.valueOf(containedType, txt)).
@@ -180,32 +212,11 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
                 findFirst();
 
         if (matched.isPresent()) {
-            Class<? extends Enum> found = matched.get();
-            return found;
+            return matched.get();
         }
 
         throw new JsonParseException(forDiag, "Cannot find CoreDomain Enum type matching " + name);
     }
 
-
-//    private static Object getTransportModes(JsonParser jsonParser, String key, JsonNode valueNode) throws JsonParseException {
-//        final Object value;
-//        if (!"transport_modes".equals(key)) {
-//            throw new JsonParseException(jsonParser, "not expecting enumset for " + key);
-//        }
-//        // array means enumset
-//        final List<String> textItems = new ArrayList<>();
-//        for (Iterator<JsonNode> it = valueNode.elements(); it.hasNext(); ) {
-//            final JsonNode item = it.next();
-//            if (item.isTextual()) {
-//                textItems.add(item.textValue());
-//            } else {
-//                throw new JsonParseException(jsonParser, "PropertyDTODeserializer could not handle enum node " + item);
-//            }
-//        }
-//        Set<TransportMode> modes = textItems.stream().map(TransportMode::valueOf).collect(Collectors.toSet());
-//        value = EnumSet.copyOf(modes);
-//        return value;
-//    }
 
 }

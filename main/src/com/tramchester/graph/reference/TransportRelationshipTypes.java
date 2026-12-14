@@ -53,7 +53,7 @@ public enum TransportRelationshipTypes {
     public static final ImmutableEnumSet<TransportRelationshipTypes> NoneOf = ImmutableEnumSet.noneOf(TransportRelationshipTypes.class);
 
     // removed TO_MINUTE
-    private static final EnumSet<TransportRelationshipTypes> NoCost = EnumSet.of(TO_HOUR, TO_SERVICE, LINKED);
+    public static final ImmutableEnumSet<TransportRelationshipTypes> NoCost = ImmutableEnumSet.of(TO_HOUR, TO_SERVICE, LINKED);
 
     private static final EnumSet<TransportRelationshipTypes> HasTripId = EnumSet.of(TRAM_GOES_TO, TRAIN_GOES_TO, BUS_GOES_TO,
             FERRY_GOES_TO, SUBWAY_GOES_TO, TO_MINUTE, TO_MINUTE_ON_TRIP);

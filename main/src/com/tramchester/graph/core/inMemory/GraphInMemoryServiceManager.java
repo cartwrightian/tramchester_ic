@@ -159,7 +159,7 @@ public class GraphInMemoryServiceManager {
             throw new RuntimeException(message);
         }
 
-        final GraphCore core = graphPersistence.loadDBFrom(path, idFactory, graphLabelsFactory);
+        final GraphCore core = graphPersistence.loadDBFrom(path, idFactory);
         this.graphCore = core;
         this.transactionManager = new TransactionManager(core, idFactory, graphLabelsFactory);
     }

@@ -35,8 +35,8 @@ import static com.tramchester.graph.reference.TransportRelationshipTypes.TO_SERV
 import static com.tramchester.graph.reference.TransportRelationshipTypes.TRAM_GOES_TO;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Disabled("OOM issues with gradle")
-public class GraphSaveAndLoadTest {
+@Disabled("Implicitly covered elsewhere, also slow")
+public class GraphSaveAndLoadDetailedTest {
     private static final Path GRAPH_PATH = Path.of("testData/GraphSaveAndLoadTest/graph");
     private static GuiceContainerDependencies componentContainer;
     private static TramchesterConfig config;
@@ -101,8 +101,8 @@ public class GraphSaveAndLoadTest {
         NodesAndEdges expected = graph.getNodesAndEdges();
 
         GraphIdFactory idFactory = new GraphIdFactory();
-        GraphLabelsFactory graphLabelsFactory = new GraphLabelsFactory();
-        GraphCore loaded = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory, graphLabelsFactory);
+//        GraphLabelsFactory graphLabelsFactory = new GraphLabelsFactory();
+        GraphCore loaded = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory);
 
         assertEquals(expected, loaded.getNodesAndEdges());
     }
@@ -127,7 +127,7 @@ public class GraphSaveAndLoadTest {
 
         GraphDatabase graphDatabase = componentContainer.get(GraphDatabase.class);
         GraphIdFactory idFactory = componentContainer.get(GraphIdFactory.class);
-        GraphLabelsFactory graphLabelsFactory = componentContainer.get(GraphLabelsFactory.class);
+        //GraphLabelsFactory graphLabelsFactory = componentContainer.get(GraphLabelsFactory.class);
 
         GraphPersistence.SaveStatus savedOk = graphPersistence.save(GRAPH_PATH, serviceManager);
         assertEquals(GraphPersistence.SaveStatus.Saved, savedOk);
@@ -135,7 +135,7 @@ public class GraphSaveAndLoadTest {
         assertTrue(Files.exists(relationshipsFilename));
         assertTrue(Files.exists(nodesFilename));
 
-        GraphCore result = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory, graphLabelsFactory);
+        GraphCore result = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory);
 
         assertEquals(expected.getNodesAndEdges(), result.getNodesAndEdges());
 
@@ -192,8 +192,7 @@ public class GraphSaveAndLoadTest {
         GraphCore graphA = serviceManager.getGraphCore();
 
         GraphIdFactory idFactory = componentContainer.get(GraphIdFactory.class);
-        GraphLabelsFactory graphLabelsFactory = componentContainer.get(GraphLabelsFactory.class);
-        GraphCore graphB = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory, graphLabelsFactory);
+        GraphCore graphB = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory);
 
         GraphCore.same(graphA, graphB);
 
@@ -244,7 +243,6 @@ public class GraphSaveAndLoadTest {
 
             final Set<GraphRelationship> resultRelationships = result.
                     findRelationshipsImmutableFor(nodeId, direction, transportRelationshipType.singleton()).
-                    //filter(relat -> relat.isType(transportRelationshipType)).
                     collect(Collectors.toSet());
 
             Set<GraphRelationship> diff = SetUtils.disjunction(expectedRelationships, resultRelationships);

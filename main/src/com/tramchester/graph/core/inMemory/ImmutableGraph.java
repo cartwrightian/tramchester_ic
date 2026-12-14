@@ -20,10 +20,12 @@ public interface ImmutableGraph {
     GraphNode getNodeImmutable(NodeIdInMemory nodeId);
 
     Stream<GraphRelationship> findRelationships(TransportRelationshipTypes type);
+    Stream<GraphRelationship> findRelationships(ImmutableEnumSet<TransportRelationshipTypes> types);
     Stream<GraphRelationship> findRelationshipsImmutableFor(NodeIdInMemory id, GraphDirection direction);
     Stream<GraphRelationship> findRelationshipsImmutableFor(NodeIdInMemory id, GraphDirection direction,
                                                             ImmutableEnumSet<TransportRelationshipTypes> types);
     GraphRelationship getRelationship(RelationshipIdInMemory graphRelationshipId);
 
     long getNumberOf(TransportRelationshipTypes relationshipType);
+
 }

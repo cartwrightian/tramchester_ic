@@ -460,7 +460,13 @@ public class GraphCore implements Graph {
         return nodesAndEdges.getRelationships().stream().
                 filter(rel -> rel.isType(type)).
                 map(item -> item);
+    }
 
+    @Override
+    public Stream<GraphRelationship> findRelationships(final ImmutableEnumSet<TransportRelationshipTypes> types) {
+        return nodesAndEdges.getRelationships().stream().
+                filter(rel -> types.contains(rel.getType())).
+                map(item -> item);
     }
 
     @Override

@@ -19,17 +19,17 @@ public class TramDurationSerializer extends JsonSerializer<TramDuration> {
         serialize(tramDuration, generator);
     }
 
-
     @Override
-    public void serializeWithType(TramDuration tramDuration, JsonGenerator gen, SerializerProvider serializers, TypeSerializer typeSer) throws IOException {
-        WritableTypeId typeId = typeSer.typeId(tramDuration, JsonToken.VALUE_EMBEDDED_OBJECT);
+    public void serializeWithType(final TramDuration tramDuration, final JsonGenerator gen, final SerializerProvider serializers,
+                                  final TypeSerializer typeSer) throws IOException {
+        final WritableTypeId typeId = typeSer.typeId(tramDuration, JsonToken.VALUE_EMBEDDED_OBJECT);
 
         typeSer.writeTypePrefix(gen, typeId);
         serialize(tramDuration, gen);
         typeSer.writeTypeSuffix(gen, typeId);
     }
 
-    private static void serialize(TramDuration tramDuration, JsonGenerator generator) throws IOException {
+    private static void serialize(final TramDuration tramDuration, final JsonGenerator generator) throws IOException {
         generator.writeStartObject();
         generator.writeFieldName(FIELD_NAME_SECONDS);
         generator.writeNumber(tramDuration.toSeconds());

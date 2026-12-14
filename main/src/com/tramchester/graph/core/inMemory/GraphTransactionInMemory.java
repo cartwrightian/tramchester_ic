@@ -147,10 +147,14 @@ public class GraphTransactionInMemory implements MutableGraphTransaction {
     }
 
     @Override
+    public Stream<GraphRelationship> findRelationships(final ImmutableEnumSet<TransportRelationshipTypes> types) {
+        return graph.findRelationships(types);
+    }
+
+    @Override
     public long numberOf(final TransportRelationshipTypes relationshipType) {
         return graph.getNumberOf(relationshipType);
     }
-
 
     @Override
     public GraphNode getNodeById(final GraphNodeId nodeId) {

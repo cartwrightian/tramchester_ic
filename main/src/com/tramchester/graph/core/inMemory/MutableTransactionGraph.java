@@ -345,6 +345,13 @@ public class MutableTransactionGraph implements Graph {
     }
 
     @Override
+    public Stream<GraphRelationship> findRelationships(final ImmutableEnumSet<TransportRelationshipTypes> types) {
+        final List<GraphRelationship> local = localGraph.findRelationships(types).toList();
+        final Stream<GraphRelationship> fromParent = parent.findRelationships(types).filter(rel -> !local.contains(rel));
+        return Stream.concat(local.stream(), fromParent);
+    }
+
+    @Override
     public Stream<GraphRelationship> findRelationshipsImmutableFor(final NodeIdInMemory nodeId, final GraphDirection direction) {
         final List<GraphRelationship> local = localGraph.findRelationshipsImmutableFor(nodeId, direction).toList();
         final Stream<GraphRelationship> fromParent = parent.findRelationshipsImmutableFor(nodeId, direction).

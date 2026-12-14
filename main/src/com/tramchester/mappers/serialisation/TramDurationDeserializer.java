@@ -1,6 +1,5 @@
 package com.tramchester.mappers.serialisation;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.ObjectCodec;
@@ -14,21 +13,25 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 
 public class TramDurationDeserializer extends JsonDeserializer<TramDuration> {
+
+    public static final String NODE_NAME = "duration";
+
     @Override
-    public TramDuration deserialize(JsonParser jsonParser, DeserializationContext ctxt) throws IOException, JacksonException {
-        ObjectCodec oc = jsonParser.getCodec();
-        JsonNode node = oc.readTree(jsonParser);
+    public TramDuration deserialize(final JsonParser jsonParser, final DeserializationContext ctxt) throws IOException {
+        final ObjectCodec oc = jsonParser.getCodec();
+        final JsonNode node = oc.readTree(jsonParser);
 
         return deserialize(jsonParser, node);
     }
 
     @Override
-    public TramDuration deserializeWithType(JsonParser jsonParser, DeserializationContext ctxt, TypeDeserializer typeDeserializer) throws IOException, JacksonException {
-        ObjectCodec oc = jsonParser.getCodec();
-        JsonNode node = oc.readTree(jsonParser);
+    public TramDuration deserializeWithType(final JsonParser jsonParser, final DeserializationContext ctxt,
+                                            final TypeDeserializer typeDeserializer) throws IOException {
+        final ObjectCodec objectCodec = jsonParser.getCodec();
+        final JsonNode node = objectCodec.readTree(jsonParser);
 
         if (node.isObject()) {
-            JsonNode contained = node.get("duration");
+            final JsonNode contained = node.get(NODE_NAME);
             if (contained==null) {
                 throw new JsonParseException(jsonParser, "Expected an node with name duration but got " + node);
             }
@@ -38,13 +41,13 @@ public class TramDurationDeserializer extends JsonDeserializer<TramDuration> {
         }
     }
 
-    private static @NotNull TramDuration deserialize(JsonParser jsonParser, JsonNode node) throws JsonParseException {
-        JsonNode secondsNode = node.get(TramDurationSerializer.FIELD_NAME_SECONDS);
+    private static @NotNull TramDuration deserialize(final JsonParser jsonParser, final JsonNode node) throws JsonParseException {
+        final JsonNode secondsNode = node.get(TramDurationSerializer.FIELD_NAME_SECONDS);
         if (secondsNode.isInt()) {
             final Long seconds = secondsNode.asLong();
             return TramDuration.ofSeconds(seconds);
         } else {
-            throw new JsonParseException(jsonParser, "Could not extract duraction from " + node);
+            throw new JsonParseException(jsonParser, "Could not extract duration from " + node);
         }
     }
 }

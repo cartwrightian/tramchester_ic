@@ -134,6 +134,11 @@ public class ImmutableTransactionGraph implements Graph {
     }
 
     @Override
+    public Stream<GraphRelationship> findRelationships(ImmutableEnumSet<TransportRelationshipTypes> types) {
+        return cache.findRelationships(types);
+    }
+
+    @Override
     public Stream<GraphRelationship> findRelationshipsImmutableFor(final NodeIdInMemory id, final GraphDirection direction) {
         return cache.findRelationshipsImmutableFor(id, direction);
     }
@@ -202,6 +207,11 @@ public class ImmutableTransactionGraph implements Graph {
         @Override
         public Stream<GraphRelationship> findRelationships(final TransportRelationshipTypes type) {
             return underlying.findRelationships(type);
+        }
+
+        @Override
+        public Stream<GraphRelationship> findRelationships(final ImmutableEnumSet<TransportRelationshipTypes> types) {
+            return underlying.findRelationships(types);
         }
 
         @Override

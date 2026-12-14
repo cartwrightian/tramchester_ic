@@ -21,7 +21,6 @@ import com.tramchester.graph.core.inMemory.GraphNodeInMemory;
 import com.tramchester.graph.core.inMemory.GraphRelationshipInMemory;
 import com.tramchester.graph.core.inMemory.NodeIdInMemory;
 import com.tramchester.graph.core.inMemory.RelationshipIdInMemory;
-import com.tramchester.graph.core.inMemory.persist.GraphPersistence;
 import com.tramchester.graph.reference.GraphLabels;
 import com.tramchester.graph.reference.GraphLabelsFactory;
 import com.tramchester.graph.reference.TransportRelationshipTypes;
@@ -51,7 +50,8 @@ GraphSerializationTest {
 
     @BeforeEach
     void beforeEachTestRuns() {
-        mapper = GraphPersistence.createMapper(new GraphLabelsFactory());
+        GraphLabelsFactory graphLabelsFactory = new GraphLabelsFactory();
+        mapper = graphLabelsFactory.getConfiguredJsonMapper(); //GraphPersistence.createMapper(graphLabelsFactory);
     }
 
     @Disabled("old format, re-instate with new sample text")

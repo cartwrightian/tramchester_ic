@@ -19,10 +19,9 @@ public class TransportDataFromJSONFile<T> implements TransportDataFromFile<T> {
     private final ObjectReader reader;
 
     public TransportDataFromJSONFile(final Path filePath, final Class<T> type, final ObjectMapper mapper) {
-
         this.filePath = filePath.toAbsolutePath();
 
-        // set-up a reader ahead of time, helps with performance
+        // create a reader ahead of time, helps with performance
         this.reader = mapper.readerFor(type);
     }
 

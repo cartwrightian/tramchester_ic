@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GraphPersistenceTest extends EasyMockSupport {
     private static final Path GRAPH_PATH = Path.of("testData/GraphSaveAndLoadTest/graph");
-    private Path relationshipsFilename;
-    private Path nodesFilename;
+    private static Path relationshipsFilename;
+    private static Path nodesFilename;
     private GraphPersistence graphPersistence;
     private NodesAndEdges nodesAndEdges;
     private Platform buryPlatform;
@@ -43,6 +43,10 @@ public class GraphPersistenceTest extends EasyMockSupport {
 
     @BeforeAll
     public static void onceBeforeAnyTestRuns() throws IOException {
+        relationshipsFilename = GRAPH_PATH.resolve(GraphPersistence.RELATIONSHIPS_FILENAME);
+        nodesFilename = GRAPH_PATH.resolve(GraphPersistence.NODES_FILENAME);
+        Files.deleteIfExists(relationshipsFilename);
+        Files.deleteIfExists(nodesFilename);
         Files.deleteIfExists(GRAPH_PATH);
     }
 
@@ -53,8 +57,7 @@ public class GraphPersistenceTest extends EasyMockSupport {
 
     @BeforeEach
     public void onceBeforeEachTestRuns() throws IOException {
-        relationshipsFilename = GRAPH_PATH.resolve(GraphPersistence.RELATIONSHIPS_FILENAME);
-        nodesFilename = GRAPH_PATH.resolve(GraphPersistence.NODES_FILENAME);
+
 
         time = TramTime.of(13, 44);
         date = TramDate.of(2026, 12, 21);
@@ -182,11 +185,11 @@ public class GraphPersistenceTest extends EasyMockSupport {
         EasyMock.expect(graphCode.getNodesAndEdges()).andReturn(nodesAndEdges);
 
         GraphIdFactory idFactory = new GraphIdFactory();
-        GraphLabelsFactory graphLabelsFactory = new GraphLabelsFactory();
+        //GraphLabelsFactory graphLabelsFactory = new GraphLabelsFactory();
 
         replayAll();
         graphPersistence.save(GRAPH_PATH, serviceManager);
-        GraphCore result = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory, graphLabelsFactory);
+        GraphCore result = graphPersistence.loadDBFrom(GRAPH_PATH, idFactory);
         verifyAll();
 
         List<GraphNodeInMemory> stations = result.findNodesMutable(GraphLabel.STATION).toList();
