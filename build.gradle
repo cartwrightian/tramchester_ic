@@ -147,7 +147,7 @@ dependencies {
     testImplementation 'org.javassist:javassist:3.33.0-GA'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
     // Open Test Reporting SPI support
-    testImplementation 'org.opentest4j.reporting:open-test-reporting-tooling-spi:0.2.5',
+    testImplementation 'org.opentest4j.reporting:open-test-reporting-tooling-spi:0.3.0',
             'org.opentest4j.reporting:open-test-reporting-schema:0.3.0'
 
     // SOAP Darwin connection complains about missing conduit without this
