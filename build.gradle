@@ -59,7 +59,7 @@ ext {
     awsSdkVersion = '2.59.7'
 }
 
-def cxfVersion = "4.2.4"
+def cxfVersion = "4.2.5"
 
 repositories {
     maven {
