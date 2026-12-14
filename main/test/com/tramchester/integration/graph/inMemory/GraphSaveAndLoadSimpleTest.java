@@ -35,8 +35,8 @@ import static com.tramchester.graph.reference.TransportRelationshipTypes.TO_SERV
 import static com.tramchester.graph.reference.TransportRelationshipTypes.TRAM_GOES_TO;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Disabled("OOM issues with gradle")
-public class GraphSaveAndLoadTest {
+@Disabled("Implicitly covered elsewhere, also slow")
+public class GraphSaveAndLoadDetailedTest {
     private static final Path GRAPH_PATH = Path.of("testData/GraphSaveAndLoadTest/graph");
     private static GuiceContainerDependencies componentContainer;
     private static TramchesterConfig config;
@@ -92,7 +92,7 @@ public class GraphSaveAndLoadTest {
         GraphInMemoryServiceManager serviceManager = componentContainer.get(GraphInMemoryServiceManager.class);
 
         GraphPersistence.SaveStatus result = graphPersistence.save(GRAPH_PATH, serviceManager);
-        assertEquals(GraphPersistence.SaveStatus.NotNeeded, result);
+        assertEquals(GraphPersistence.SaveStatus.Saved, result);
 
         assertTrue(Files.exists(relationshipsFilename));
         assertTrue(Files.exists(nodesFilename));
@@ -130,7 +130,7 @@ public class GraphSaveAndLoadTest {
         GraphLabelsFactory graphLabelsFactory = componentContainer.get(GraphLabelsFactory.class);
 
         GraphPersistence.SaveStatus savedOk = graphPersistence.save(GRAPH_PATH, serviceManager);
-        assertEquals(GraphPersistence.SaveStatus.NotNeeded, savedOk);
+        assertEquals(GraphPersistence.SaveStatus.Saved, savedOk);
 
         assertTrue(Files.exists(relationshipsFilename));
         assertTrue(Files.exists(nodesFilename));
@@ -158,7 +158,7 @@ public class GraphSaveAndLoadTest {
     void shouldNotHaveMissingTripsOnAnyServiceRelations() {
 
         GraphPersistence.SaveStatus savedOk = graphPersistence.save(GRAPH_PATH, componentContainer.get(GraphInMemoryServiceManager.class));
-        assertEquals(GraphPersistence.SaveStatus.NotNeeded, savedOk);
+        assertEquals(GraphPersistence.SaveStatus.Saved, savedOk);
 
         @NotNull GraphInMemoryServiceManager serviceManager = CreateGraphDatabaseInMemory(componentContainer);
         DataSourceRepository dataSourceRepository = componentContainer.get(DataSourceRepository.class);
@@ -186,7 +186,7 @@ public class GraphSaveAndLoadTest {
     @Test
     void shouldLoadConsistently() {
         GraphPersistence.SaveStatus savedOk = graphPersistence.save(GRAPH_PATH, componentContainer.get(GraphInMemoryServiceManager.class));
-        assertEquals(GraphPersistence.SaveStatus.NotNeeded, savedOk);
+        assertEquals(GraphPersistence.SaveStatus.Saved, savedOk);
 
         GraphInMemoryServiceManager serviceManager = componentContainer.get(GraphInMemoryServiceManager.class);
         GraphCore graphA = serviceManager.getGraphCore();
