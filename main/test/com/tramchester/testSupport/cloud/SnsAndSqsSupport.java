@@ -1,8 +1,12 @@
 package com.tramchester.testSupport.cloud;
 
+import com.tramchester.metrics.Timing;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sns.model.CreateTopicRequest;
 import software.amazon.awssdk.services.sns.model.CreateTopicResponse;
+import software.amazon.awssdk.services.sns.model.PublishRequest;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.*;
 
@@ -11,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 public class SnsAndSqsSupport {
+    private static final Logger logger = LoggerFactory.getLogger(SnsAndSqsSupport.class);
 
     private final SnsClient snsClient;
     private final SqsClient sqsClient;
@@ -33,34 +38,38 @@ public class SnsAndSqsSupport {
 
         CreateTopicResponse topicResult = snsClient.createTopic(createTopicRequest);
 
-        String arn = topicResult.topicArn();
+        final String arn = topicResult.topicArn();
         nameToArn.put(topicName, arn);
+        logger.info("Got %s for topic %s".formatted(arn, topicName));
         return arn;
     }
     
     public QueueUrlAndArn createQueueIfNeeded(final String queueName) {
 
-        // idempotent if attributes the same
-        CreateQueueRequest createQueueRequest = CreateQueueRequest.builder().
-                queueName(queueName).
-                build();
+        try (Timing _ = new Timing(logger,"Create queue " + queueName)) {
 
-        CreateQueueResponse queueResult = sqsClient.createQueue(createQueueRequest);
-        String queueUrl = queueResult.queueUrl();
+            // idempotent if attributes the same
+            CreateQueueRequest createQueueRequest = CreateQueueRequest.builder().
+                    queueName(queueName).
+                    build();
 
-        GetQueueAttributesRequest getQueueAttributesRequest = GetQueueAttributesRequest.builder().queueUrl(queueUrl).
-                attributeNames(QueueAttributeName.QUEUE_ARN).build();
+            CreateQueueResponse queueResult = sqsClient.createQueue(createQueueRequest);
+            String queueUrl = queueResult.queueUrl();
 
-        GetQueueAttributesResponse attributesResult = sqsClient.getQueueAttributes(getQueueAttributesRequest);
+            GetQueueAttributesRequest getQueueAttributesRequest = GetQueueAttributesRequest.builder().queueUrl(queueUrl).
+                    attributeNames(QueueAttributeName.QUEUE_ARN).build();
 
-        String queueArn = attributesResult.attributes().get(QueueAttributeName.QUEUE_ARN);
-        
-        return new QueueUrlAndArn(queueUrl, queueArn);
+            GetQueueAttributesResponse attributesResult = sqsClient.getQueueAttributes(getQueueAttributesRequest);
+
+            String queueArn = attributesResult.attributes().get(QueueAttributeName.QUEUE_ARN);
+
+            return new QueueUrlAndArn(queueUrl, queueArn);
+        }
     }
 
-    public void addPolicyForSNS(QueueUrlAndArn urlAndArn, String topicArn) {
+    public void addPolicyForSNS(final QueueUrlAndArn urlAndArn, final String topicArn) {
         Map<QueueAttributeName, String> snsPublishAttributes = new HashMap<>();
-        String policy = createPolicyStatement(urlAndArn, topicArn);
+        final String policy = createPolicyStatement(urlAndArn, topicArn);
         snsPublishAttributes.put(QueueAttributeName.POLICY, policy);
         SetQueueAttributesRequest setQueueAttributesRequest = SetQueueAttributesRequest.builder().queueUrl(urlAndArn.queueUrl()).
                 attributes(snsPublishAttributes).build();
@@ -89,7 +98,7 @@ public class SnsAndSqsSupport {
                 "}", urlAndArn.queueArn(), topicArn);
     }
 
-    public void clearQueue(QueueUrlAndArn urlAndArn) {
+    public void clearQueue(final QueueUrlAndArn urlAndArn) {
         // NOTE: can't use purge since can only be done every 60 seconds
 //        PurgeQueueRequest purgeQueueRequest = PurgeQueueRequest.builder().queueUrl(urlAndArn.queueUrl).build();
 //        sqsClient.purgeQueue(purgeQueueRequest);
@@ -139,6 +148,31 @@ public class SnsAndSqsSupport {
 
             results = sqsClient.receiveMessage(receiveMsgRequest);
             msgs = results.messages();
+        }
+    }
+
+    public void publishSns(final String topicArn, final String text) {
+        PublishRequest publishRequest = PublishRequest.builder().
+                topicArn(topicArn).
+                message(text).build();
+        snsClient.publish(publishRequest);
+        logger.info("Published on %s : %s".formatted(topicArn, text));
+    }
+
+    /***
+     * Purge named queue
+     * WARNING AWS RATE limit on this call ~1 per minute
+     * @param queueName queue to purge
+     */
+    public void purgeQueue(final String queueName) {
+        PurgeQueueRequest purgeRequest = PurgeQueueRequest.builder().
+                queueUrl(queueName).
+                build();
+
+        try (Timing _ = new Timing(logger, "purge queue")) {
+            sqsClient.purgeQueue(purgeRequest);
+        } catch (PurgeQueueInProgressException ignored) {
+            // rate limited, failure will be in logs
         }
     }
 

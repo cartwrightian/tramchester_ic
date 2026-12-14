@@ -1,6 +1,7 @@
 package com.tramchester.cloud;
 
 import com.netflix.governator.guice.lazy.LazySingleton;
+import com.tramchester.metrics.Timing;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,18 +57,23 @@ public class SNSPublisherSubscriber {
 
     public void subscribeQueueTo(final String topicARN, final String queueARN) {
 
-        SubscribeRequest subscribeRequest = SubscribeRequest.builder().
-                topicArn(topicARN).
-                endpoint(queueARN).
-                returnSubscriptionArn(true).
-                protocol("sqs").
-                build();
+        final String msg = format("Subscribing to queue %s for sns topic %s", queueARN, topicARN);
+        try(Timing _ = new Timing(logger, msg)) {
+            SubscribeRequest subscribeRequest = SubscribeRequest.builder().
+                    topicArn(topicARN).
+                    endpoint(queueARN).
+                    returnSubscriptionArn(true).
+                    protocol("sqs").
+                    build();
 
-        SubscribeResponse result = snsClient.subscribe(subscribeRequest);
+            SubscribeResponse result = snsClient.subscribe(subscribeRequest);
 
-        final String subscriptionArn = result.subscriptionArn();
+            final String subscriptionArn = result.subscriptionArn();
+            logger.info(format("Subscribed with %s to queue %s topic %s", subscriptionArn, queueARN, topicARN));
+        }
 
-        logger.info(format("Subscribed queue %s to sns topic %s with subscription %s", queueARN, topicARN, subscriptionArn ));
+
+
 
     }
 

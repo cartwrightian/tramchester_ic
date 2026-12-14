@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.annotation.PostConstruct;
 import java.net.URI;
+import java.time.Duration;
 
 import static java.lang.String.format;
 
@@ -24,6 +25,7 @@ import static java.lang.String.format;
 public class LiveDataSQSFetcher extends LiveDataFetcher {
     private static final Logger logger = LoggerFactory.getLogger(LiveDataSQSFetcher.class);
     public static final String LIVEDATA_QUEUE_PREFIX = "tramchester_live_data_";
+    private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final SQSSubscriberFactory sqsSubscriberFactory;
     private final TramchesterConfig config;
@@ -73,7 +75,7 @@ public class LiveDataSQSFetcher extends LiveDataFetcher {
             return "";
         }
 
-        final String text = sqsSubscriber.receiveMessage();
+        final String text = sqsSubscriber.receiveMessage(TIMEOUT);
         logger.info("Received message of size " + text.length());
         return text;
     }

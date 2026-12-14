@@ -13,10 +13,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.sns.SnsClient;
-import software.amazon.awssdk.services.sns.model.PublishRequest;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.*;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,12 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @RequiresNetwork
 public class SQSSubscriberFactoryTest {
     private static ComponentContainer componentContainer;
-    private static SnsClient snsClient;
     private static IntegrationTramTestConfig config;
     private static SqsClient sqsClient;
     private static String queueName;
     private static SnsAndSqsSupport snsAndSqsSupport;
     private SQSSubscriberFactory factory;
+    private final Duration timeout = Duration.ofSeconds(1);
 
     @BeforeAll
     static void onceBeforeAnyTestsRun() {
@@ -38,15 +38,15 @@ public class SQSSubscriberFactoryTest {
         componentContainer = new ComponentsBuilder().create(config, TestEnv.NoopRegisterMetrics());
         componentContainer.initialise();
 
-        snsClient = SnsClient.create();
+        SnsClient snsClient = SnsClient.create();
         sqsClient = SqsClient.create();
 
         queueName = TestEnv.getTestQueueName();
 
         snsAndSqsSupport = new SnsAndSqsSupport(snsClient, sqsClient);
 
-        // rate limit on this call, once every 60 seconds
-        purgeQueue();
+        // WARNING rate limit on this call, once every 60 seconds
+        snsAndSqsSupport.purgeQueue(queueName);
     }
 
     @BeforeEach
@@ -65,18 +65,16 @@ public class SQSSubscriberFactoryTest {
     @Test
     void shouldCreateSubscriberAndReceiveMsg() {
         String text = "someTextForInsideTheMessage";
+        String topic = config.getLiveDataSNSPublishTopic();
 
         long retentionPeriodSeconds = 60;
-        SQSSubscriber subscriber = factory.getFor(queueName, config.getLiveDataSNSPublishTopic(), retentionPeriodSeconds);
+        SQSSubscriber subscriber = factory.getFor(queueName, topic, retentionPeriodSeconds);
 
-        String topicArn = snsAndSqsSupport.createOrGetTopic(config.getLiveDataSNSPublishTopic());
+        String topicArn = snsAndSqsSupport.createOrGetTopic(topic);
 
-        PublishRequest publishRequest = PublishRequest.builder().
-                topicArn(topicArn).
-                message(text).build();
-        snsClient.publish(publishRequest);
+        snsAndSqsSupport.publishSns(topicArn, text);
 
-        String result = subscriber.receiveMessage();
+        String result = subscriber.receiveMessage(timeout);
 
         assertEquals(text, result);
 
@@ -94,18 +92,6 @@ public class SQSSubscriberFactoryTest {
 
     }
 
-    private static void purgeQueue() {
-        PurgeQueueRequest purgeRequest = PurgeQueueRequest.builder().
-                queueUrl(queueName).
-                build();
-
-        try {
-            sqsClient.purgeQueue(purgeRequest);
-        } catch (PurgeQueueInProgressException ignored) {
-            // rate limited, failure will be in logs
-        }
-    }
-
     @Test
     void shouldCreateSubscriberAndReceiveNewestMessage() throws InterruptedException {
 
@@ -117,15 +103,11 @@ public class SQSSubscriberFactoryTest {
         // not batch because testing the timestamp ordering in the receiver here
         for (int i = 0; i < 10; i++) {
             String text = "messageNumber"+i;
-            PublishRequest publishRequest = PublishRequest.builder().
-                    topicArn(topicArn).
-                    message(text).build();
-            snsClient.publish(publishRequest);
-
+            snsAndSqsSupport.publishSns(topicArn, text);
             Thread.sleep(10);
         }
 
-        String result = subscriber.receiveMessage();
+        String result = subscriber.receiveMessage(timeout);
 
         assertEquals("messageNumber9", result);
 

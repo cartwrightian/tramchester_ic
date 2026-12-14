@@ -3,6 +3,7 @@ package com.tramchester.cloud;
 import com.github.cliftonlabs.json_simple.JsonObject;
 import com.github.cliftonlabs.json_simple.Jsoner;
 import com.netflix.governator.guice.lazy.LazySingleton;
+import com.tramchester.metrics.Timing;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ import java.util.Map;
 
 import static java.lang.String.format;
 import static java.time.format.DateTimeFormatter.ISO_INSTANT;
+import static org.slf4j.event.Level.DEBUG;
 
 @LazySingleton
 public class SQSSubscriberFactory {
@@ -50,7 +52,7 @@ public class SQSSubscriberFactory {
      * @return the subscriber
      */
     public SQSSubscriber getFor(final String queueName, final String topicName, final long retentionPeriodSeconds) {
-        logger.info(format("Get subscriber for queue %s and topic %s retention %s ", queueName, topicName, retentionPeriodSeconds));
+        logger.info(format("Get subscriber for queue %s and topic %s retention %s seconds", queueName, topicName, retentionPeriodSeconds));
 
         if (topicName==null) {
             throw new RuntimeException("Null topic");
@@ -91,20 +93,20 @@ public class SQSSubscriberFactory {
         }
     }
 
-    private String createQueueIfNeeded(String queueName, long retentionPeriodSeconds) {
+    private String createQueueIfNeeded(final String queueName, final long retentionPeriodSeconds) {
         // idempotent if request same each time
 
-        Map<QueueAttributeName, String> attributes = new HashMap<>();
+        final Map<QueueAttributeName, String> attributes = new HashMap<>();
         attributes.put(QueueAttributeName.MESSAGE_RETENTION_PERIOD, Long.toString(retentionPeriodSeconds));
 
-        try {
+        try (Timing _ = new Timing(logger, DEBUG, "Create queue " + queueName)) {
             CreateQueueRequest createQueueRequest = CreateQueueRequest.builder().queueName(queueName).
                     attributes(attributes).build();
 
-            CreateQueueResponse result = sqsClient.createQueue(createQueueRequest);
+            final CreateQueueResponse result = sqsClient.createQueue(createQueueRequest);
 
             String queueUrl = result.queueUrl();
-            logger.info(format("Got/Create queue %s url: %s retention %s seconds",queueName, queueUrl, retentionPeriodSeconds));
+            logger.info(format("Got/Create queue %s url: %s retention %s seconds", queueName, queueUrl, retentionPeriodSeconds));
             return queueUrl;
         }
         catch (SdkClientException | SqsException awsSdkException) {
@@ -136,7 +138,7 @@ public class SQSSubscriberFactory {
 
             int countDown = maxNumber;
             while(countDown>0 && LocalDateTime.now().isBefore(stopTime)) {
-                ReceiveMessageRequest receiveMsgReq = ReceiveMessageRequest.builder().
+                final ReceiveMessageRequest receiveMsgReq = ReceiveMessageRequest.builder().
                         queueUrl(queueUrl).
                         waitTimeSeconds(timeoutLong).
                         maxNumberOfMessages(10). // 10 is the max
@@ -155,11 +157,11 @@ public class SQSSubscriberFactory {
         }
 
         @Override
-        public String receiveMessage() {
+        public String receiveMessage(final Duration timeout) {
             final List<Message> msgs;
 
-            try {
-                msgs = receiveMessageBatch(100, Duration.ofSeconds(5));
+            try (Timing _ = new Timing(logger, DEBUG,"receive with timeout " + timeout.toSeconds() + " seconds")) {
+                msgs = receiveMessageBatch(100, timeout);
             }
             catch (SdkClientException | SqsException awsSdkException) {
                 logger.error("Unable to receive messages from queue " + queueUrl, awsSdkException);

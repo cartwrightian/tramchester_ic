@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -50,7 +51,8 @@ public class LiveDataSNSFetcherTest extends EasyMockSupport {
                 refreshPeriod)).andReturn(sqsSubscriber);
 
         String text = "someTextFromAMessage";
-        EasyMock.expect(sqsSubscriber.receiveMessage()).andReturn(text);
+        Duration timeout = Duration.ofSeconds(5);
+        EasyMock.expect(sqsSubscriber.receiveMessage(timeout)).andReturn(text);
 
         LiveDataFetcher.ReceivesRawData receiver = createMock(LiveDataFetcher.ReceivesRawData.class);
 

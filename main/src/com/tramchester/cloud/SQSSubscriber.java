@@ -1,5 +1,7 @@
 package com.tramchester.cloud;
 
+import java.time.Duration;
+
 public interface SQSSubscriber {
-    String receiveMessage();
+    String receiveMessage(Duration timeout);
 }
