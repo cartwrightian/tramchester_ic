@@ -7,8 +7,6 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.collect.Streams;
 import com.tramchester.domain.CoreDomain;
 import com.tramchester.domain.dates.TramDate;
@@ -28,7 +26,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -50,18 +47,12 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
     private final TramTimeJsonDeserializer tramTimeJsonDeserializer;
     private final TramDateJsonDeserializer tramDateJsonDeserializer ;
     private final TramDurationDeserializer tramDurationDeserializer;
-    private final Cache<JsonNode, TramDuration> durationCache;
 
     public PropertyDTODeserializer() {
         idSetDeserializer = new IdSetDeserializer();
         tramTimeJsonDeserializer = new TramTimeJsonDeserializer();
         tramDateJsonDeserializer = new TramDateJsonDeserializer();
         tramDurationDeserializer = new TramDurationDeserializer();
-
-        durationCache = Caffeine.newBuilder().
-                maximumSize(100).
-                expireAfterWrite(1, TimeUnit.MINUTES).
-                recordStats().build();
     }
 
     @Override
@@ -82,7 +73,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
 
         final Object value;
         if (valueNode.isObject()) {
-            // TODO feels like should be way to look these up from attributes etc but jackson seems to enforce these
+            // TODO feels like should be way to look these up from attributes etc but jackson seems to enforce that these
             // having to be subtypes of PropertyDTO.PropertyDTOValue which doesn't work for this use case
 
             if (valueNode.has(ENUM_SET)) {
@@ -145,15 +136,9 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
 
     private TramDuration deserializeTramDuration(final DeserializationContext context, final TypeDeserializer typeDeserializer,
                                                  final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
-        return durationCache.get(valueNode, jsonNode -> {
-            try {
-                final JsonParser parser = valueNode.traverse(objectCodec);
-                parser.nextToken();
-                return tramDurationDeserializer.deserializeWithType(parser, context, typeDeserializer);
-            } catch (IOException exception) {
-                throw new RuntimeException("Could not parse " + jsonNode, exception);
-            }
-        });
+        final JsonParser parser = valueNode.traverse(objectCodec);
+        parser.nextToken();
+        return tramDurationDeserializer.deserializeWithType(parser, context, typeDeserializer);
     }
 
     private TripIdSet deserializeTripIdSet(final JsonParser jsonParser, final JsonNode listNode) throws JsonParseException {

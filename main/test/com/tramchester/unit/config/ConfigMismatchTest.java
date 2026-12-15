@@ -5,14 +5,11 @@ import com.tramchester.config.*;
 import com.tramchester.domain.DataSourceID;
 import com.tramchester.domain.StationIdPair;
 import com.tramchester.domain.collections.ImmutableEnumSet;
-import com.tramchester.domain.dates.TramDate;
 import com.tramchester.domain.reference.TransportMode;
-import com.tramchester.domain.time.ProvidesLocalNow;
 import com.tramchester.integration.testSupport.bus.IntegrationBusTestConfig;
 import com.tramchester.integration.testSupport.config.RailAndTramGreaterManchesterConfig;
 import com.tramchester.integration.testSupport.rail.IntegrationRailTestConfig;
 import com.tramchester.integration.testSupport.tram.IntegrationTramTestConfig;
-import com.tramchester.testSupport.UpcomingDates;
 import io.dropwizard.configuration.ConfigurationException;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Disabled;
@@ -69,20 +66,20 @@ class ConfigMismatchTest {
         }
     }
 
-    @Disabled
-    @Test
-    void shouldHaveTempIncreaseInNumberOfChanges() throws IOException, ConfigurationException {
-        TramDate today = new ProvidesLocalNow().getTramDate();
-        int expected = UpcomingDates.MajorWorksAutumn2026.contains(today) ? 3 : 2;
-
-        Set<Path> configFiles = getConfigFiles();
-
-        for(Path pathToConfig : configFiles) {
-            AppConfiguration configuration = StandaloneConfigLoader.LoadConfigFromFile(pathToConfig);
-            assertEquals(expected, configuration.getMaxNumberChanges(),
-                    "Failed for " + pathToConfig.toAbsolutePath());
-        }
-    }
+//    @Disabled
+//    @Test
+//    void shouldHaveTempIncreaseInNumberOfChanges() throws IOException, ConfigurationException {
+//        TramDate today = new ProvidesLocalNow().getTramDate();
+//        int expected = UpcomingDates.MajorWorksAutumn2026.contains(today) ? 3 : 2;
+//
+//        Set<Path> configFiles = getConfigFiles();
+//
+//        for(Path pathToConfig : configFiles) {
+//            AppConfiguration configuration = StandaloneConfigLoader.LoadConfigFromFile(pathToConfig);
+//            assertEquals(expected, configuration.getMaxNumberChanges(),
+//                    "Failed for " + pathToConfig.toAbsolutePath());
+//        }
+//    }
 
     @Test
     void shouldHaveValidIdsForRemoteConfigSections() throws IOException, ConfigurationException {

@@ -108,11 +108,11 @@ public class RouteCalculatorTest {
         }
     }
 
-    @Test
-    void moreChangesDuringClosures() {
-        int expected  = UpcomingDates.MajorWorksAutumn2026.contains(when) ? 1 : 0;
-        assertEquals(expected, directChanges);
-    }
+//    @Test
+//    void moreChangesDuringClosures() {
+//        int expected  = UpcomingDates.MajorWorksAutumn2026.contains(when) ? 1 : 0;
+//        assertEquals(expected, directChanges);
+//    }
 
     @Test
     void shouldReproIssueWithChangesVeloToTraffordBar() {
@@ -1089,9 +1089,10 @@ public class RouteCalculatorTest {
 
     @NotNull
     private JourneyRequest standardJourneyRequest(TramDate date, TramTime time, long maxNumberJourneys, int maxNumberChanges) {
-        TramDate worksAutumn2026EndDate = UpcomingDates.MajorWorksAutumn2026.getEndDate();
-        boolean assertOnChange = worksAutumn2026EndDate.plusDays(14).isBefore(date);
+//        TramDate worksAutumn2026EndDate = UpcomingDates.MajorWorksAutumn2026.getEndDate();
+//        boolean assertOnChange = worksAutumn2026EndDate.plusDays(14).isBefore(date);
 
+        boolean assertOnChange = true;
         return new JourneyRequest(date, time, false, new JourneyRequest.MaxNumberOfChanges(maxNumberChanges),
                 maxJourneyDuration, maxNumberJourneys,
                 requestedModes, assertOnChange);

@@ -52,9 +52,6 @@ public class GraphPersistence {
     public GraphCore loadDBFrom(final Path graphFilename, final GraphIdFactory graphIdFactory) {
         logger.info("Load DB from folder " + graphFilename.toAbsolutePath());
 
-        // TODO Into graphLabelsFactory
-        //final JsonMapper jsonMapper = graphLabelsFactory.getConfiguredJsonMapper();
-
         final Path relationshipsFile = graphFilename.resolve(RELATIONSHIPS_FILENAME);
         final TransportDataFromJSONFile<GraphRelationshipInMemory> relationshipsLoader =
                 new TransportDataFromJSONFile<>(relationshipsFile, GraphRelationshipInMemory.class, jsonMapper);
@@ -138,7 +135,6 @@ public class GraphPersistence {
         logger.info("Saving relationships to " + relationshipsFile.toAbsolutePath());
         try (final FileWriter output = new FileWriter(relationshipsFile.toFile())) {
             nodesAndEdges.saveRelationships(jsonMapper, output);
-            //mapper.writeValue(output, nodesAndEdges.getRelationships());
             output.flush();
         } catch (IOException e) {
             logger.error("Unable to save relationships to " + relationshipsFile.toAbsolutePath(), e);
@@ -149,7 +145,6 @@ public class GraphPersistence {
         logger.info("Saving nodes to " + nodesFile.toAbsolutePath());
         try (final FileWriter output = new FileWriter(nodesFile.toFile())) {
             nodesAndEdges.saveNodes(jsonMapper, output);
-            //mapper.writeValue(output, nodesAndEdges.getNodes());
             output.flush();
         } catch (IOException e) {
             logger.error("Unable to save nodes to " + nodesFile.toAbsolutePath(), e);
@@ -169,12 +164,6 @@ public class GraphPersistence {
 
         return GraphDatabaseMetaInfo.getTimestampFor(versionNode);
     }
-
-//    public void correctFileModTime(final GraphCore graphCore, Path folder) {
-//        final ZonedDateTime fromDB = getTimestampFor(graphCore);
-//        logger.warn(format("Correcting file mod time for DB path %s to match DB time of %s",folder, fromDB));
-//        getsFileModTimeModTime.update(folder, fromDB);
-//    }
 
     public void removeFiles(final Path graphPath) {
         logger.warn("Deleting out of date files for " + graphPath.toAbsolutePath());

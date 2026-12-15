@@ -187,10 +187,14 @@ public class RunningRoutesAndServicesTest {
     @Test
     void shouldTakeAccountOfCrossingIntoNextDayForRunningServices() {
 
-        TramDate testDay = UpcomingDates.nextMonday();
-
-        final TramDate tuesdayDate = testDay.plusDays(1);
-        final TramDate fridayDate = getFridayAfter(tuesdayDate);
+        TramDate monday = UpcomingDates.nextMonday();
+        DateRange dateRange;
+        do {
+            dateRange = DateRange.of(monday.plusDays(1), monday.plusDays(4));
+            monday = monday.plusWeeks(1);
+        } while (UpcomingDates.christmasPeriod(dateRange));
+        final TramDate tuesdayDate = dateRange.getStartDate();
+        final TramDate fridayDate = dateRange.getEndDate();
 
         assertEquals(TUESDAY, tuesdayDate.getDayOfWeek(), "sanity check failed");
         assertEquals(FRIDAY, fridayDate.getDayOfWeek(), "sanity check failed");
@@ -233,7 +237,7 @@ public class RunningRoutesAndServicesTest {
                 .collect(Collectors.toSet());
 
         assertFalse(weekdayFiltered.isEmpty(), "Filter " + filterForNextFriday + " matched none of "
-                + HasId.asIds(tuesdayServices) + " testday: " + testDay);
+                + HasId.asIds(tuesdayServices) + " tuesday: " + tuesdayDate + " fridayDate: " + fridayDate);
 
         // services operating on a Saturday within this range
         List<Service> saturdayServices = transportData.getServices().stream().
@@ -260,8 +264,8 @@ public class RunningRoutesAndServicesTest {
         return dateRange.stream().anyMatch(date -> dayOfWeeks.contains(date.getDayOfWeek()));
     }
 
-    private TramDate getFridayAfter(final TramDate weekdayServicesBegin) {
-        TramDate result = weekdayServicesBegin;
+    private TramDate getFridayAfter(final TramDate tramDate) {
+        TramDate result = tramDate;
         while (result.getDayOfWeek()!=FRIDAY) {
             result = result.plusDays(1);
         }

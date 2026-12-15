@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.domain.collections.ImmutableEnumSet;
 import org.slf4j.Logger;
@@ -35,16 +34,17 @@ public class GraphLabelsFactory {
     }
 
     private JsonMapper createMapper() {
+        // pre-created for perf reasons
         final SimpleModule module = new SimpleModule();
         module.addDeserializer(GraphLabels.class, new GraphLabelsDeserializer(this));
 
         return JsonMapper.builder().
                 enable(StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION).
                 // we need to make sure flush called before close
-                        disable(SerializationFeature.CLOSE_CLOSEABLE).
+                disable(SerializationFeature.CLOSE_CLOSEABLE).
                 disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET).
                 addModule(module).
-                addModule(new JavaTimeModule()).
+//                addModule(new JavaTimeModule()).
                 build();
     }
 

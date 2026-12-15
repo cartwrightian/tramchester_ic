@@ -6,7 +6,6 @@ import com.tramchester.domain.dates.TramDate;
 import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.places.Station;
 import com.tramchester.domain.time.TimeRange;
-import com.tramchester.domain.time.TramTime;
 
 import java.time.DayOfWeek;
 import java.util.ArrayList;
@@ -39,12 +38,9 @@ public class UpcomingDates {
     public static DateRange MediaCityOffPeakWalksNeeded = DateRange.of(TramDate.of(2026, 12, 1),
             TramDate.of(2027, 1, 15));
 
-    public static DateRange MajorWorksAutumn2026 = DateRange.of(TramDate.of(2026, 10,19),
-            TramDate.of(2026, 11, 1));
-
-    public static TramDate victoriaWorksOctober2026 = TramDate.of(2026, 10, 11);
-    public static TimeRange victoriaWorksOctober2026TimeRange = TimeRange.of(TramTime.of(3,0),
-            TramTime.of(10,0));
+//    public static TramDate victoriaWorksOctober2026 = TramDate.of(2026, 10, 11);
+//    public static TimeRange victoriaWorksOctober2026TimeRange = TimeRange.of(TramTime.of(3,0),
+//            TramTime.of(10,0));
 
     public static boolean hasClosure(final IdFor<Station> stationId, final TramDate date) {
         // Add all closures to the TimeRange version
@@ -52,20 +48,15 @@ public class UpcomingDates {
     }
 
     public static boolean hasClosure(final IdFor<Station> stationId, final TramDate date, final TimeRange timeRange) {
-        if (victoriaWorksOctober2026.equals(date)) {
-            if (victoriaWorksOctober2026TimeRange.anyOverlap(timeRange)) {
-                return true;
-            }
-        }
-        if (MajorWorksAutumn2026.contains(date)) {
-
-        }
-
         return false;
     }
 
     public static boolean notChristmasPeriod(final TramDate date) {
         return !(date.isChristmasPeriod());
+    }
+
+    public static boolean christmasPeriod(final DateRange dateRange) {
+        return dateRange.stream().anyMatch(TramDate::isChristmasPeriod);
     }
 
     public static List<TramDate> daysAhead() {
@@ -87,35 +78,37 @@ public class UpcomingDates {
     }
 
     public static TramDate nextSunday() {
-        TramDate result = sunday;
-        while (result.isChristmasPeriod()) {
-            result = result.plusWeeks(1);
-        }
-        return result;
+        return sunday;
+//        TramDate result = sunday;
+//        while (result.isChristmasPeriod()) {
+//            result = result.plusWeeks(1);
+//        }
+//        return result;
     }
 
     public static TramDate nextSaturday() {
-        TramDate result = saturday;
-        while (result.isChristmasPeriod()) {
-            result = result.plusWeeks(1);
-        }
-        return result;
+        return saturday;
+//        TramDate result = saturday;
+//        while (result.isChristmasPeriod()) {
+//            result = result.plusWeeks(1);
+//        }
+//        return result;
     }
 
     public static TramDate nextMonday() {
         return monday;
     }
 
-
     static TramDate getNextDate(final DayOfWeek dayOfWeek, final TramDate date) {
         TramDate result = date;
         while (result.getDayOfWeek() != dayOfWeek) {
             result = result.plusDays(1);
         }
-        while (result.isChristmasPeriod()) {
-            result = result.plusWeeks(1);
-        }
-        return result;
+        return avoidChristmasDate(result);
+//        while (result.isChristmasPeriod()) {
+//            result = result.plusWeeks(1);
+//        }
+//        return result;
         //return avoidChristmasDate(result);
     }
 
@@ -138,6 +131,7 @@ public class UpcomingDates {
         final TramDate today = TramDate.from(TestEnv.LocalNow());
         return UpcomingDates.getNextDate(DayOfWeek.THURSDAY, today);
     }
+
 }
 
 
