@@ -70,7 +70,7 @@ public class TransportDataSource {
         return transportDataReader.getTrips();
     }
 
-    public Stream<StopTimeData> getStopTimes() {
+    public Stream<StopTimeDataRecord> getStopTimes() {
         return transportDataReader.getStopTimes();
     }
 
@@ -82,7 +82,7 @@ public class TransportDataSource {
         return transportDataReader.getCalendarDates();
     }
 
-    public Stream<StopTimeData> getStopTimesFiltered(final ChecksForTripId checksForTripId) {
+    public Stream<StopTimeDataRecord> getStopTimesFiltered(final ChecksForTripId checksForTripId) {
         final TransportDataFromCSVFile.ReaderFactory readerFactory = new StopTimeFilteredReader(checksForTripId);
 
         return transportDataReader.getStopTimes(readerFactory);
@@ -99,7 +99,7 @@ public class TransportDataSource {
         @Override
         public Reader getReaderFor(final Path filePath) throws IOException {
             final Reader reader = new FileReader(filePath.toString());
-            StringStreamReader filteredReader = createReaderFor(reader);
+            final StringStreamReader filteredReader = createReaderFor(reader);
             if (filteredReader==null) {
                 logger.warn("Not using filtered reader, revert to file reader for " + filePath);
                 return reader;

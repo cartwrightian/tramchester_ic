@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.domain.collections.ImmutableEnumSet;
 import org.slf4j.Logger;
@@ -44,7 +45,7 @@ public class GraphLabelsFactory {
                 disable(SerializationFeature.CLOSE_CLOSEABLE).
                 disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET).
                 addModule(module).
-//                addModule(new JavaTimeModule()).
+                addModule(new BlackbirdModule()).
                 build();
     }
 
@@ -81,7 +82,7 @@ public class GraphLabelsFactory {
         }
 
         @Override
-        public GraphLabels deserialize(JsonParser jsonParser, DeserializationContext context) throws IOException, JacksonException {
+        public GraphLabels deserialize(final JsonParser jsonParser, final DeserializationContext context) throws IOException {
             final EnumSet<GraphLabel> labels = EnumSet.noneOf(GraphLabel.class);
 
             final ObjectCodec oc = jsonParser.getCodec();

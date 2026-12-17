@@ -3,7 +3,7 @@ package com.tramchester.dataimport.loader;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.config.GTFSSourceConfig;
 import com.tramchester.config.TramchesterConfig;
-import com.tramchester.dataimport.data.StopTimeData;
+import com.tramchester.dataimport.data.StopTimeDataRecord;
 import com.tramchester.domain.*;
 import com.tramchester.domain.factory.TransportEntityFactory;
 import com.tramchester.domain.id.CompositeIdMap;
@@ -102,7 +102,7 @@ public class PopulateTransportDataFromSources implements TransportDataFactory {
         interimAgencies.clear();
 
         final PreloadTripAndServices interimTripsAndServices = tripLoader.load(dataSource.getTrips(), loadedRoutesCache);
-        final Stream<StopTimeData> stopTimes = dataSource.getStopTimesFiltered(interimTripsAndServices);
+        final Stream<StopTimeDataRecord> stopTimes = dataSource.getStopTimesFiltered(interimTripsAndServices);
         final IdMap<Service> interimServices = stopTimeLoader.load(stopTimes, interimStations, interimTripsAndServices);
 
         loadedRoutesCache.clear();

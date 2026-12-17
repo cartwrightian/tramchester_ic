@@ -17,7 +17,7 @@ public class TransportDataFromFileFactory {
     private final Path path;
     private final CsvMapper mapper;
 
-    public TransportDataFromFileFactory(Path path, CsvMapper mapper) {
+    public TransportDataFromFileFactory(final Path path, final CsvMapper mapper) {
         this.path = path;
         this.mapper = mapper;
     }

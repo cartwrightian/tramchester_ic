@@ -45,12 +45,12 @@ public class TransportDataReader {
         return factory.getLoaderFor(InputFiles.calendar_dates, CalendarDateData.class).load();
     }
 
-    public Stream<StopTimeData> getStopTimes() {
-        return factory.getLoaderFor(InputFiles.stop_times, StopTimeData.class).load();
+    public Stream<StopTimeDataRecord> getStopTimes() {
+        return factory.getLoaderFor(InputFiles.stop_times, StopTimeDataRecord.class).load();
     }
 
-    public Stream<StopTimeData> getStopTimes(TransportDataFromCSVFile.ReaderFactory readerFactory) {
-        return factory.getLoaderFor(InputFiles.stop_times, StopTimeData.class).load(readerFactory);
+    public Stream<StopTimeDataRecord> getStopTimes(TransportDataFromCSVFile.ReaderFactory readerFactory) {
+        return factory.getLoaderFor(InputFiles.stop_times, StopTimeDataRecord.class).load(readerFactory);
     }
 
     public Stream<TripData> getTrips() {

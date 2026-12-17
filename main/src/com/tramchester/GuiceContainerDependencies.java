@@ -12,6 +12,7 @@ import jakarta.ws.rs.Path;
 import org.reflections.Reflections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.bridge.SLF4JBridgeHandler;
 
 import java.util.HashSet;
 import java.util.List;
@@ -27,11 +28,23 @@ public class GuiceContainerDependencies implements ComponentContainer {
     private Injector injector;
 
     public GuiceContainerDependencies(final List<AbstractModule> moduleList) {
+
+        wireUpJUL();
+
         reflections = new Reflections(App.class.getPackageName());
         injector = LifecycleInjector.builder().
                 withModules(moduleList).build().
                 createInjector();
         closeCallbacks = new HashSet<>();
+    }
+
+    private static void wireUpJUL() {
+        // here for dependencies, and because this will be called for App and Integration Tests
+        SLF4JBridgeHandler.removeHandlersForRootLogger();
+        SLF4JBridgeHandler.install();
+
+        java.util.logging.Logger javaUtilsLogger = java.util.logging.Logger.getLogger("Java Utils Logger");
+        javaUtilsLogger.info("Check java.util.logging.Logger is wired up");
     }
 
     public void initialise() {

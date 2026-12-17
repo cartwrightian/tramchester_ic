@@ -1,6 +1,5 @@
 package com.tramchester.mappers.serialisation;
 
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.ObjectCodec;
@@ -14,11 +13,11 @@ import java.io.IOException;
 
 public class TramTimeJsonDeserializer extends JsonDeserializer<TramTime> {
     @Override
-    public TramTime deserialize(JsonParser jsonParser, DeserializationContext ctxt) throws IOException {
-        ObjectCodec oc = jsonParser.getCodec();
-        JsonNode node = oc.readTree(jsonParser);
+    public TramTime deserialize(final JsonParser jsonParser, final DeserializationContext ctxt) throws IOException {
+        final ObjectCodec oc = jsonParser.getCodec();
+        final JsonNode node = oc.readTree(jsonParser);
 
-        TramTime result = TramTime.parse(node.asText());
+        final TramTime result = TramTime.parse(node.asText());
         if (result.isValid()) {
             return result;
         }
@@ -26,13 +25,14 @@ public class TramTimeJsonDeserializer extends JsonDeserializer<TramTime> {
     }
 
     @Override
-    public TramTime deserializeWithType(JsonParser jsonParser, DeserializationContext context, TypeDeserializer typeDeserializer) throws IOException, JacksonException {
-        ObjectCodec oc = jsonParser.getCodec();
-        JsonNode node = oc.readTree(jsonParser);
+    public TramTime deserializeWithType(final JsonParser jsonParser, final DeserializationContext context,
+                                        final TypeDeserializer typeDeserializer) throws IOException {
+        final ObjectCodec oc = jsonParser.getCodec();
+        final JsonNode node = oc.readTree(jsonParser);
 
         if (node.isObject()) {
-            JsonNode contained = node.get("TramTime");
-            String txt = contained.asText();
+            final JsonNode contained = node.get("TramTime");
+            final String txt = contained.asText();
             return TramTime.parse(txt);
         } else {
             throw new JsonParseException(jsonParser, "Expected an object but got " + node);

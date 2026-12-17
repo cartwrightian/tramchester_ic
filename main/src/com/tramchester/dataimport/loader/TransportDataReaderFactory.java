@@ -1,7 +1,7 @@
 package com.tramchester.dataimport.loader;
 
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.module.afterburner.AfterburnerModule;
+import com.fasterxml.jackson.module.blackbird.BlackbirdModule;
 import com.netflix.governator.guice.lazy.LazySingleton;
 import com.tramchester.config.DownloadedConfig;
 import com.tramchester.config.RemoteDataSourceConfig;
@@ -30,10 +30,10 @@ public class TransportDataReaderFactory {
     private final CsvMapper mapper;
 
     @Inject
-    public TransportDataReaderFactory(TramchesterConfig tramchesterConfig, GetsFileModTime getsFileModTime) {
+    public TransportDataReaderFactory(final TramchesterConfig tramchesterConfig, final GetsFileModTime getsFileModTime) {
         this.getsFileModTime = getsFileModTime;
         this.mapper = CsvMapper.builder().
-                addModule(new AfterburnerModule()).
+                addModule(new BlackbirdModule()).
                 build();
         dataReaders = new ArrayList<>();
         this.tramchesterConfig = tramchesterConfig;

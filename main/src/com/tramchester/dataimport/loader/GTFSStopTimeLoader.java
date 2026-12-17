@@ -2,6 +2,7 @@ package com.tramchester.dataimport.loader;
 
 import com.tramchester.config.GTFSSourceConfig;
 import com.tramchester.dataimport.data.StopTimeData;
+import com.tramchester.dataimport.data.StopTimeDataRecord;
 import com.tramchester.domain.*;
 import com.tramchester.domain.collections.ImmutableEnumSet;
 import com.tramchester.domain.factory.TransportEntityFactory;
@@ -41,7 +42,7 @@ public class GTFSStopTimeLoader {
         debugEnabled = logger.isDebugEnabled();
     }
 
-    public IdMap<Service> load(final Stream<StopTimeData> stopTimes, final PreloadedStationsAndPlatforms preloadStations,
+    public IdMap<Service> load(final Stream<StopTimeDataRecord> stopTimes, final PreloadedStationsAndPlatforms preloadStations,
                                final PreloadTripAndServices tripAndServices) {
         final String sourceName = dataSourceConfig.getName();
         final AtomicInteger invalidTimeCount = new AtomicInteger(0);
@@ -56,7 +57,7 @@ public class GTFSStopTimeLoader {
         logger.info("Loading stop times for " + sourceName);
         stopTimes.
                 filter(stopTimeData -> isValid(stopTimeData, invalidTimeCount)).
-                filter(stopTimeData -> tripAndServices.hasId(stopTimeData.getTripId())).
+                filter(stopTimeData -> tripAndServices.hasId(stopTimeData.tripId())).
                 forEach(stopTimeDataLoader::loadStopTimeData);
 
         stopTimeDataLoader.close();
@@ -114,7 +115,7 @@ public class GTFSStopTimeLoader {
 
     }
 
-    private boolean isValid(final StopTimeData stopTimeData, final AtomicInteger invalidTimeCount) {
+    private boolean isValid(final StopTimeDataRecord stopTimeData, final AtomicInteger invalidTimeCount) {
         if (stopTimeData.isValid()) {
             return true;
         }
@@ -257,6 +258,10 @@ public class GTFSStopTimeLoader {
                     forEach(buildable::addPlatform);
         }
 
+        public void loadStopTimeData(StopTimeDataRecord stopTimeDataRecord) {
+            loadStopTimeData(new StopTimeData(stopTimeDataRecord));
+        }
+
         private StopCall createStopCall(final StopTimeData stopTimeData, final Route route, final Trip trip, final Station station) {
             final TransportMode transportMode = route.getTransportMode();
 
@@ -301,7 +306,6 @@ public class GTFSStopTimeLoader {
 
             logger.info("Loaded " + stopTimesLoaded.get() + " stop times for " + sourceName);
         }
-
 
         private static class MissingPlatforms {
             private final Map<IdFor<Station>, IdSet<Trip>> missingPlatforms;

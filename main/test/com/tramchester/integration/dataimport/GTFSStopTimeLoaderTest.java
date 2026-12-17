@@ -1,5 +1,7 @@
 package com.tramchester.integration.dataimport;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
 import com.tramchester.ComponentsBuilder;
 import com.tramchester.GuiceContainerDependencies;
 import com.tramchester.dataimport.UnzipFetchedData;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,6 +35,12 @@ public class GTFSStopTimeLoaderTest {
 
     @BeforeAll
     static void onceBeforeAnyTestsRun() {
+
+        // For the Skipped Optimisation logging from Blackbird module
+        // Also see LUJ wire-up in GuiceContainerDependencies
+        Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        root.setLevel(Level.DEBUG);
+
         config = new IntegrationTramTestConfig();
         componentContainer = new ComponentsBuilder().create(config, TestEnv.NoopRegisterMetrics());
         componentContainer.initialise();
@@ -95,8 +104,6 @@ public class GTFSStopTimeLoaderTest {
         dataSourceFactory.start();
         TransportDataSource dataSource = dataSourceFactory.getFor(DataSourceID.tfgm);
 
-        //TransportEntityFactory entityFactory = dataSource.getEntityFactory() ;
-
         AgencyDataLoader agencyDataLoader = new AgencyDataLoader(dataSource.getDataSourceInfo(), entityFactory);
         CompositeIdMap<Agency, MutableAgency> interimAgencies = agencyDataLoader.load(dataSource.getAgencies());
 
@@ -111,8 +118,8 @@ public class GTFSStopTimeLoaderTest {
         dataSourceFactory.stop();
 
         // stop times are the slowest by far
-        for (int i = 0; i < 50; i++) {
-            buildable.dispose();
+        for (int i = 0; i < 5; i++) {
+            //buildable.dispose();
             dataSourceFactory.start();
             dataSource = dataSourceFactory.getFor(DataSourceID.tfgm);
             //entityFactory = dataSource.getEntityFactory() ;

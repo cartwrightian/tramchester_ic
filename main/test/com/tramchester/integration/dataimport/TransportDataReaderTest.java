@@ -3,7 +3,7 @@ package com.tramchester.integration.dataimport;
 import com.tramchester.ComponentContainer;
 import com.tramchester.ComponentsBuilder;
 import com.tramchester.config.TramchesterConfig;
-import com.tramchester.dataimport.data.StopTimeData;
+import com.tramchester.dataimport.data.StopTimeDataRecord;
 import com.tramchester.dataimport.loader.ChecksForTripId;
 import com.tramchester.dataimport.loader.TransportDataReader;
 import com.tramchester.dataimport.loader.TransportDataReaderFactory;
@@ -60,16 +60,16 @@ public class TransportDataReaderTest {
 
     @Test
     void shouldHaveExpectedStopTimes() {
-        Stream<StopTimeData> stopTimesData = transportDataReader.getStopTimes();
+        Stream<StopTimeDataRecord> stopTimesData = transportDataReader.getStopTimes();
         TripRepository tripRepo = componentContainer.get(TripRepository.class);
 
         TripChecker tripChecker = new TripChecker(tripRepo);
 
         Instant start = Instant.now();
 
-        Set<StopTimeData> stopTimes = stopTimesData.
-                filter(StopTimeData::isValid).
-                filter(stopTimeData -> tripChecker.hasId(stopTimeData.getTripId())).
+        Set<StopTimeDataRecord> stopTimes = stopTimesData.
+                filter(StopTimeDataRecord::isValid).
+                filter(stopTimeData -> tripChecker.hasId(stopTimeData.tripId())).
                 collect(Collectors.toSet());
 
         Duration first = Duration.between(start, Instant.now());
@@ -78,8 +78,8 @@ public class TransportDataReaderTest {
 
         final TransportDataFromCSVFile.ReaderFactory readerFactory = new TransportDataSource.StopTimeFilteredReader(tripChecker);
 
-        Set<StopTimeData> fromSpike = transportDataReader.getStopTimes(readerFactory).
-                filter(StopTimeData::isValid).
+        Set<StopTimeDataRecord> fromSpike = transportDataReader.getStopTimes(readerFactory).
+                filter(StopTimeDataRecord::isValid).
                 collect(Collectors.toSet());
 
         Duration second = Duration.between(start, Instant.now());

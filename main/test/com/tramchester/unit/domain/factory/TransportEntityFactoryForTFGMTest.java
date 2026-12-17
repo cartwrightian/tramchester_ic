@@ -2,13 +2,13 @@ package com.tramchester.unit.domain.factory;
 
 import com.tramchester.dataimport.data.StopData;
 import com.tramchester.dataimport.data.StopTimeData;
+import com.tramchester.dataimport.data.StopTimeDataRecord;
 import com.tramchester.domain.MutablePlatform;
 import com.tramchester.domain.Platform;
 import com.tramchester.domain.factory.TransportEntityFactoryForTFGM;
 import com.tramchester.domain.id.IdFor;
 import com.tramchester.domain.id.PlatformId;
 import com.tramchester.domain.places.Station;
-import com.tramchester.domain.reference.GTFSPickupDropoffType;
 import com.tramchester.repository.naptan.NaptanRepository;
 import com.tramchester.testSupport.reference.TramStations;
 import org.easymock.EasyMock;
@@ -94,8 +94,11 @@ public class TransportEntityFactoryForTFGMTest extends EasyMockSupport {
         String underlyingId = "12345";
         StopData stopData = new StopData(underlyingId, sale.getRawId(), sale.getLatLong().getLat(),
                 sale.getLatLong().getLon(), sale.getName());
-        StopTimeData stopTimeData = new StopTimeData("tripXYZ", "09:31", "09:35",
-                underlyingId, 4, GTFSPickupDropoffType.Regular.name(), GTFSPickupDropoffType.Regular.name());
+//        StopTimeData stopTimeData = new StopTimeData("tripXYZ", "09:31", "09:35",
+//                underlyingId, 4, GTFSPickupDropoffType.Regular.name(), GTFSPickupDropoffType.Regular.name());
+        StopTimeDataRecord record = new StopTimeDataRecord("tripXYZ", "09:31", "09:35",
+                underlyingId, 4, "1","1");
+        StopTimeData stopTimeData = new StopTimeData(record);
 
         replayAll();
         final IdFor<Station> createdId = entityFactory.formStationId(stopData);

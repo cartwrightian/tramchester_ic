@@ -85,7 +85,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
             } else if (valueNode.has(ID_SET)) {
                 value = deserializeIdSet(context, valueNode.get(ID_SET), objectCodec);
             } else if (valueNode.has(DURATION_FIELD_NAME)) {
-                value = deserializeTramDuration(context, typeDeserializer, valueNode, objectCodec);
+                value = deserializeTramDuration(valueNode, objectCodec);
             } else if (valueNode.has(TRANSPORT_MODE_FIELD_NAME)) {
                 final JsonNode textNode = valueNode.get(TRANSPORT_MODE_FIELD_NAME);
                 final String txt = textNode.asText();
@@ -134,8 +134,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
         return tramDateJsonDeserializer.deserializeWithType(parser, context, typeDeserializer);
     }
 
-    private TramDuration deserializeTramDuration(final DeserializationContext context, final TypeDeserializer typeDeserializer,
-                                                 final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
+    private TramDuration deserializeTramDuration(final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
         final JsonParser parser = valueNode.traverse(objectCodec);
         parser.nextToken();
         return tramDurationDeserializer.deserializeJsonNode(valueNode);
