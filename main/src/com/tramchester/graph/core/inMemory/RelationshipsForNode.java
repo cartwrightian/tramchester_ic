@@ -71,10 +71,14 @@ class RelationshipsForNode {
      */
     public boolean putOutbound(final RelationshipIdInMemory relationshipId, final TransportRelationshipTypes relationshipType) {
         synchronized (outboundIds) {
-            if (!outboundIds.containsKey(relationshipType)) {
-                outboundIds.put(relationshipType, new HashSet<>());
+            if (outboundIds.containsKey(relationshipType)) {
+                return outboundIds.get(relationshipType).add(relationshipId);
+            } else {
+                final HashSet<RelationshipIdInMemory> hashSet = new HashSet<>();
+                hashSet.add(relationshipId);
+                outboundIds.put(relationshipType, hashSet);
+                return true;
             }
-            return outboundIds.get(relationshipType).add(relationshipId);
         }
     }
 
@@ -85,10 +89,14 @@ class RelationshipsForNode {
      */
     public boolean putInbound(final RelationshipIdInMemory relationshipId, final TransportRelationshipTypes relationshipType) {
         synchronized (inboundIds) {
-            if (!inboundIds.containsKey(relationshipType)) {
-                inboundIds.put(relationshipType, new HashSet<>());
+            if (inboundIds.containsKey(relationshipType)) {
+                return inboundIds.get(relationshipType).add(relationshipId);
+            } else {
+                final HashSet<RelationshipIdInMemory> hashSet = new HashSet<>();
+                hashSet.add(relationshipId);
+                inboundIds.put(relationshipType, hashSet);
+                return true;
             }
-            return inboundIds.get(relationshipType).add(relationshipId);
         }
     }
 

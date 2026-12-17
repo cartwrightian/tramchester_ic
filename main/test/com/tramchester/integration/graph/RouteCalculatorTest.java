@@ -732,7 +732,7 @@ public class RouteCalculatorTest {
     @Test
     void shouldProvideASpreadOfDepartureTimes() {
         JourneyRequest journeyRequest = standardJourneyRequest(when, TramTime.of(14, 50),
-                3, 2);
+                3, 1);
 
         List<Journey> journeys = calculator.calculateRouteAsList(Altrincham, ManAirport, journeyRequest);
 

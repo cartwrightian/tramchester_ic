@@ -58,7 +58,6 @@ public class GraphPersistenceTest extends EasyMockSupport {
     @BeforeEach
     public void onceBeforeEachTestRuns() throws IOException {
 
-
         time = TramTime.of(13, 44);
         date = TramDate.of(2026, 12, 21);
 

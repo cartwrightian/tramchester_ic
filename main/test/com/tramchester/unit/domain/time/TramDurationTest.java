@@ -1,5 +1,7 @@
 package com.tramchester.unit.domain.time;
 
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tramchester.domain.time.TramDuration;
@@ -139,7 +141,7 @@ public class TramDurationTest {
     }
 
     @Test
-    void shouldSerializeRoundTrip() throws JsonProcessingException {
+    void shouldSerializeRoundTripUntyped() throws JsonProcessingException {
         ObjectMapper mapper = new ObjectMapper();
 
         TramDuration duration= TramDuration.ofSeconds(65L);
@@ -149,6 +151,25 @@ public class TramDurationTest {
         TramDuration result = mapper.readValue(text, TramDuration.class);
 
         assertEquals(duration, result);
+    }
+
+    @Disabled("WIP")
+    @Test
+    void shouldSerializeRoundTripTyped() throws JsonProcessingException {
+        ObjectMapper mapper = new ObjectMapper().enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
+        mapper.enable(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION);
+
+        TramDuration duration = TramDuration.ofSeconds(65L);
+
+        String text = mapper.writeValueAsString(duration);
+
+        try {
+            TramDuration result = mapper.readValue(text, TramDuration.class);
+            assertEquals(duration, result);
+        } catch (JsonParseException exception) {
+            fail("for '" + text + "'", exception);
+        }
+
     }
 
     @Test

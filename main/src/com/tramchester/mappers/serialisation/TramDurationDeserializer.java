@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
 import com.tramchester.domain.time.TramDuration;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 
@@ -30,6 +31,10 @@ public class TramDurationDeserializer extends JsonDeserializer<TramDuration> {
         final ObjectCodec objectCodec = jsonParser.getCodec();
         final JsonNode node = objectCodec.readTree(jsonParser);
 
+        return deserializeJsonNode(jsonParser, node);
+    }
+
+    public @NonNull TramDuration deserializeJsonNode(JsonParser jsonParser, JsonNode node) throws JsonParseException {
         if (node.isObject()) {
             final JsonNode contained = node.get(NODE_NAME);
             if (contained==null) {
