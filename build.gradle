@@ -56,7 +56,7 @@ version = buildNumber
 ext {
     dropwizardVersion = '5.0.2'
     jacksonVersion = '2.23.0'
-    awsSdkVersion = '2.59.7'
+    awsSdkVersion = '2.61.0'
 }
 
 def cxfVersion = "4.2.4"
