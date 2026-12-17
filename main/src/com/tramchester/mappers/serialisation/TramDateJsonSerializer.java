@@ -11,6 +11,7 @@ import com.tramchester.domain.dates.TramDate;
 import java.io.IOException;
 
 public class TramDateJsonSerializer extends JsonSerializer<TramDate> {
+
     @Override
     public void serialize(TramDate date, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         gen.writeString(date.serialize());

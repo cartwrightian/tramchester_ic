@@ -1,5 +1,6 @@
 package com.tramchester.unit.domain.time;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -153,10 +154,11 @@ public class TramDurationTest {
         assertEquals(duration, result);
     }
 
-    @Disabled("WIP")
     @Test
     void shouldSerializeRoundTripTyped() throws JsonProcessingException {
-        ObjectMapper mapper = new ObjectMapper().enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
+        ObjectMapper mapper = new ObjectMapper().enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL,
+                JsonTypeInfo.As.WRAPPER_OBJECT);
+
         mapper.enable(JsonParser.Feature.INCLUDE_SOURCE_IN_LOCATION);
 
         TramDuration duration = TramDuration.ofSeconds(65L);

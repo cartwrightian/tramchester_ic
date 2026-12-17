@@ -1,9 +1,6 @@
 package com.tramchester.domain.time;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.tramchester.mappers.serialisation.TramDurationDeserializer;
-import com.tramchester.mappers.serialisation.TramDurationSerializer;
+import com.fasterxml.jackson.annotation.*;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -11,8 +8,8 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-@JsonSerialize(using = TramDurationSerializer.class)
-@JsonDeserialize(using = TramDurationDeserializer.class)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.WRAPPER_OBJECT)
+@JsonTypeName("duration")
 public class TramDuration implements Comparable<TramDuration> {
 
     private static final Factory factory;
@@ -26,9 +23,11 @@ public class TramDuration implements Comparable<TramDuration> {
         MAX_VALUE = factory.fromSeconds(Long.MAX_VALUE);
     }
 
+    @JsonProperty("seconds")
     private final Long duration;
 
-    private TramDuration(final Long duration) {
+    @JsonCreator
+    private TramDuration(@JsonProperty("seconds") final Long duration) {
         this.duration = duration;
     }
 
@@ -44,6 +43,7 @@ public class TramDuration implements Comparable<TramDuration> {
         return factory.fromSeconds(hours*60L*60L);
     }
 
+    @JsonIgnore
     public static TramDuration getInvalid() {
         return factory.getInvalid();
     }
@@ -60,6 +60,7 @@ public class TramDuration implements Comparable<TramDuration> {
         return Duration.ofSeconds(duration);
     }
 
+    @JsonIgnore
     public int getMinutesSafe() {
         final int mod = Math.floorMod(duration, 60);
         if (mod!=0) {
@@ -68,10 +69,12 @@ public class TramDuration implements Comparable<TramDuration> {
         return (int) Math.floorDiv(duration, 60);
     }
 
+    @JsonIgnore
     public boolean isZero() {
         return this==ZERO;
     }
 
+    @JsonIgnore
     public boolean isValid() {
         return duration>=0L;
     }
@@ -134,6 +137,7 @@ public class TramDuration implements Comparable<TramDuration> {
         return factory.fromSeconds(duration+other.duration);
     }
 
+    @JsonIgnore
     public boolean isMax() {
         return this==MAX_VALUE;
     }

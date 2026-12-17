@@ -138,7 +138,7 @@ public class PropertyDTODeserializer extends JsonDeserializer<PropertyDTO.Proper
                                                  final JsonNode valueNode, final ObjectCodec objectCodec) throws IOException {
         final JsonParser parser = valueNode.traverse(objectCodec);
         parser.nextToken();
-        return tramDurationDeserializer.deserializeJsonNode(parser, valueNode);
+        return tramDurationDeserializer.deserializeJsonNode(valueNode);
     }
 
     private TripIdSet deserializeTripIdSet(final JsonParser jsonParser, final JsonNode listNode) throws JsonParseException {
