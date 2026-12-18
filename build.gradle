@@ -109,7 +109,7 @@ dependencies {
 //        exclude group: 'org.glassfish.jersey.core', module: 'jersey-common'
 //    }
 
-    implementation("io.swagger.core.v3:swagger-annotations:3.0.0")
+    implementation('io.swagger.core.v3:swagger-annotations:3.0.0')
 
     implementation 'org.reflections:reflections:0.10.2'
     implementation('com.google.auto.service:auto-service:1.1.1')

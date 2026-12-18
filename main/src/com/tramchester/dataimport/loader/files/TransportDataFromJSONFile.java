@@ -16,13 +16,13 @@ public class TransportDataFromJSONFile<T> implements TransportDataFromFile<T> {
     private static final Logger logger = LoggerFactory.getLogger(TransportDataFromJSONFile.class);
 
     private final Path filePath;
-    private final ObjectReader reader;
+    private final ObjectReader objectReader;
 
     public TransportDataFromJSONFile(final Path filePath, final Class<T> type, final ObjectMapper mapper) {
         this.filePath = filePath.toAbsolutePath();
 
         // create a reader ahead of time, helps with performance
-        this.reader = mapper.readerFor(type);
+        this.objectReader = mapper.readerFor(type);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class TransportDataFromJSONFile<T> implements TransportDataFromFile<T> {
             // TODO buffered reader or not? Performance test....
             final BufferedReader bufferedReader = new BufferedReader(in);
 
-            final MappingIterator<T> readerIter = reader.readValues(bufferedReader);
+            final MappingIterator<T> readerIter = objectReader.readValues(bufferedReader);
 
             final Iterable<T> iterable = () -> readerIter;
             return StreamSupport.stream(iterable.spliterator(), false);

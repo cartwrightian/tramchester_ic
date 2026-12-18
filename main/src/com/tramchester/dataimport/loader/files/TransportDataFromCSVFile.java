@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +15,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -26,35 +26,54 @@ public class TransportDataFromCSVFile<T,R extends T> implements TransportDataFro
     protected final Path filePath;
     private final ObjectReader objectReader;
 
+    /***
+     * For files that have a header line, names of columns must match fields for provided readerType
+     * @param filePath file to read from
+     * @param readerType target class to populate from the file
+     * @param mapper csv mapper
+     */
     public TransportDataFromCSVFile(final Path filePath, final Class<R> readerType, final CsvMapper mapper) {
-        this(filePath, readerType, Collections.emptyList(), mapper);
-    }
-
-    public TransportDataFromCSVFile(final Path filePath, final Class<R> readerType, final String cvsHeader, final CsvMapper mapper) {
-        this(filePath, readerType, Arrays.asList(cvsHeader.split(",")), mapper);
-    }
-
-    private TransportDataFromCSVFile(final Path filePath, final Class<R> readerType, final List<String> columns,
-                                     final CsvMapper mapper) {
-
         // TODO Set file encoding explicitly here?
-
         this.filePath = filePath.toAbsolutePath();
 
-        final CsvSchema schema;
-        if (columns.isEmpty()) {
-            schema = CsvSchema.emptySchema().withHeader();
-        } else {
-            final CsvSchema.Builder builder = CsvSchema.builder();
-            columns.forEach(builder::addColumn);
-            schema = builder.build();
-        }
+        // withHeader here means the file has a header
+        final CsvSchema schema = mapper.typedSchemaFor(readerType).withColumnReordering(true).withHeader();
+        objectReader = createReaderWithSchema(readerType, mapper, schema);
+    }
 
+    /***
+     * For files that have NO heder line, names of columns in cvsHeader must match fields for provided readerType
+     * @param filePath file to read from
+     * @param readerType target class to populate from the file
+     * @param cvsHeader the header line for the file to be loaded, the file should not have a reader row
+     * @param mapper csv mapper
+     */
+    public TransportDataFromCSVFile(final Path filePath, final Class<R> readerType, final String cvsHeader, final CsvMapper mapper) {
+        final List<String> columns = Arrays.asList(cvsHeader.split(","));
+
+        // TODO Set file encoding explicitly here?
+        this.filePath = filePath.toAbsolutePath();
+
+        if (columns.isEmpty()) {
+            throw new RuntimeException("Requires csvHeader, to load file %s (that does not have a header line) for type %s".
+                    formatted(filePath.toAbsolutePath(), readerType.getSimpleName()));
+        }
+        final CsvSchema.Builder builder = CsvSchema.builder();
+        columns.forEach(builder::addColumn);
+        final CsvSchema schema = builder.build();
+
+        // create a reader ahead of time, helps with performance
+        createReaderWithSchema(readerType, mapper, schema);
+    }
+
+    private ObjectReader createReaderWithSchema(final Class<R> readerType, final CsvMapper mapper, final CsvSchema schema) {
+        final ObjectReader objectReader;
         // create a reader ahead of time, helps with performance
         objectReader = mapper.readerFor(readerType).
                 with(schema).
-                //without(CsvParser.Feature.TRIM_SPACES). // default
+                with(CsvParser.Feature.IGNORE_TRAILING_UNMAPPABLE).
                 without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        return objectReader;
     }
 
     public Stream<T> load(final ReaderFactory readerFactory) {

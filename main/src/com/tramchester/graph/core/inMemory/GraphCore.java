@@ -637,7 +637,7 @@ public class GraphCore implements Graph {
     }
 
     public ImmutableEnumSet<TransportRelationshipTypes> getTypesBetween(final GraphNodeId idA, final GraphNodeId idB) {
-        final NodeIdPair key = NodeIdPair.of((NodeIdInMemory) idA, (NodeIdInMemory) idB);
+        final NodeIdPair key = NodeIdPair.of(idA, idB);
         return relationshipTypesBetweenNodes.getOrDefault(key, TransportRelationshipTypes.NoneOf);
     }
 

@@ -1,5 +1,7 @@
 package com.tramchester.dataimport.postcodes;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.geo.GridPosition;
 import com.tramchester.geo.HasGridPosition;
@@ -12,8 +14,8 @@ public class PostcodeData implements HasGridPosition {
     public static final String CVS_HEADER = "Postcode,Positional_quality_indicator,Eastings,Northings,Country_code,NHS_regional_HA_code," +
             "NHS_HA_code,Admin_county_code,Admin_district_code,Admin_ward_code";
 
+    @JsonProperty("Postcode")
     private String postcode;
-
     @JsonProperty("Eastings")
     private int eastings;
     @JsonProperty("Northings")
@@ -26,19 +28,20 @@ public class PostcodeData implements HasGridPosition {
         this.northings = northings;
     }
 
-    @SuppressWarnings("unused")
+    @JsonCreator
     public PostcodeData() {
         // deserialization
     }
 
-    @SuppressWarnings("unused")
-    @JsonProperty("Postcode")
-    private void setPostcode(String text) {
-        this.postcode = text.replaceAll(" ","");
-    }
+//    @SuppressWarnings("unused")
+//    @JsonProperty("Postcode")
+//    private void setPostcode(String text) {
+//        this.postcode = text.replaceAll(" ","");
+//    }
 
+    @JsonIgnore
     public String getId() {
-        return postcode;
+        return postcode.replace(" ","");
     }
 
     @Override
@@ -63,6 +66,7 @@ public class PostcodeData implements HasGridPosition {
         return Objects.hash(postcode);
     }
 
+    @JsonIgnore
     @Override
     public GridPosition getGridPosition() {
         // strictly speaking 0 is a valid position, but many postcodes seem to be to 0,0 in the input file

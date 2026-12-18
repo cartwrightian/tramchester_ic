@@ -14,12 +14,13 @@ public class RouteData {
 
     @JsonProperty("route_id")
     private String id;
+    @JsonProperty("agency_id")
+    private String agencyid;
     @JsonProperty("route_short_name")
     private String shortName;
     @JsonProperty("route_long_name")
     private String longName;
-    @JsonProperty("agency_id")
-    private String agencyid;
+
     @JsonProperty("route_type")
     private String routeType;
 
