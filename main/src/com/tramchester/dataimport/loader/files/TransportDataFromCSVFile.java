@@ -57,7 +57,7 @@ public class TransportDataFromCSVFile<T,R extends T> implements TransportDataFro
                 without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
-    public Stream<T> load(ReaderFactory readerFactory) {
+    public Stream<T> load(final ReaderFactory readerFactory) {
         try {
             final Reader reader = readerFactory.getReaderFor(filePath);
             return load(reader);
@@ -82,12 +82,10 @@ public class TransportDataFromCSVFile<T,R extends T> implements TransportDataFro
 
     @Override
     public Stream<T> load(final Reader in) {
-
         try {
             // there is a text buffer inside CsvDecoder
 
             final MappingIterator<T> readerIter = objectReader.readValues(in);
-
             final Iterable<T> iterable = () -> readerIter;
             return StreamSupport.stream(iterable.spliterator(), false);
 

@@ -85,10 +85,10 @@ public abstract class StopCall {
     public String toString() {
         return "StopCall{" +
                 "station=" + HasId.asId(station) +
-                ", arrivalTime=" + arrivalTime +
+                ", arrival_time=" + arrivalTime +
                 ", dwellTime=" + dwellTime +
                 ", sequenceNumber=" + sequenceNumber +
-                ", pickupType=" + pickupType +
+                ", pickup_type=" + pickupType +
                 ", dropoffType=" + dropoffType +
                 ", trip=" + HasId.asId(trip) +
                 '}';

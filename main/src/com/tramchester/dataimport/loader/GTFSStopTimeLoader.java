@@ -57,7 +57,7 @@ public class GTFSStopTimeLoader {
         logger.info("Loading stop times for " + sourceName);
         stopTimes.
                 filter(stopTimeData -> isValid(stopTimeData, invalidTimeCount)).
-                filter(stopTimeData -> tripAndServices.hasId(stopTimeData.tripId())).
+                filter(stopTimeData -> tripAndServices.hasId(stopTimeData.trip_id())).
                 forEach(stopTimeDataLoader::loadStopTimeData);
 
         stopTimeDataLoader.close();

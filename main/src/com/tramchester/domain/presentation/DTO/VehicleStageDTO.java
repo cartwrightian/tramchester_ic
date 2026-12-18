@@ -66,7 +66,7 @@ public class VehicleStageDTO extends SimpleStageDTO {
         return "VehicleStageDTO{" +
                 "hasPlatform=" + hasPlatform +
                 ", platform=" + platformText +
-                ", tripId=" + tripId +
+                ", trip_id=" + tripId +
                 "} " + super.toString();
     }
 }

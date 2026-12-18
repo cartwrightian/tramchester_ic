@@ -43,10 +43,10 @@ public class ServiceTime implements Comparable<ServiceTime> {
     @Override
     public String toString() {
         return "ServiceTime{" +
-                "(leaves start) departureTime=" + leaveBegin.toPattern() +
-                ",(arrives end) arrivalTime=" + arrivesEnd.toPattern() +
+                "(leaves start) departure_time=" + leaveBegin.toPattern() +
+                ",(arrives end) arrival_time=" + arrivesEnd.toPattern() +
                 ", serviceId='" + serviceId + '\'' +
-                ", tripId='" + tripId + '\'' +
+                ", trip_id='" + tripId + '\'' +
                 ", headSign='" + headSign + '\'' +
                 '}';
     }

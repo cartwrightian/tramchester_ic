@@ -334,7 +334,7 @@ public class RailTimetableMapper {
             stopSequence = stopSequence + 1;
             for (final IntermediateLocation intermediateLocation : intermediateLocations) {
                 populateForLocationIfWithinBounds(intermediateLocation, route, trip, stopSequence, originTime);
-                // if ....  stopSequence = stopSequence + 1; - keep sequence same as source even if skipping
+                // if ....  stop_sequence = stop_sequence + 1; - keep sequence same as source even if skipping
                 stopSequence = stopSequence + 1;
             }
             populateForLocationIfWithinBounds(terminatingLocation, route, trip, stopSequence, originTime);
@@ -521,7 +521,7 @@ public class RailTimetableMapper {
             final MutableTrip trip;
             final IdFor<Trip> tripId = createTripIdFor(service);
             if (container.hasTripId(tripId)) {
-                logger.info("Had existing tripId: " + tripId + " for " + schedule);
+                logger.info("Had existing trip_id: " + tripId + " for " + schedule);
                 trip = container.getMutableTrip(tripId);
             } else {
                 trip = new MutableTrip(tripId, schedule.getTrainIdentity(), service, route, mode);

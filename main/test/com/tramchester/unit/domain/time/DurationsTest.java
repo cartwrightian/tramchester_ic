@@ -17,7 +17,7 @@ public class DurationsTest {
 
     @Test
     void shouldHaveGreaterThan() {
-        // TramTime.difference(arrivalTime, departureTime).compareTo(Duration.ofMinutes(60))>0
+        // TramTime.difference(arrival_time, departure_time).compareTo(Duration.ofMinutes(60))>0
         assertFalse(greaterThan(ofMinutes(1), ofMinutes(2)));
         assertFalse(greaterThan(ofMinutes(2), ofMinutes(2)));
         assertTrue(greaterThan(ofMinutes(3), ofMinutes(2)));

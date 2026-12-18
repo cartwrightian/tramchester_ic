@@ -121,7 +121,7 @@ public class RouteStationStateOnTrip extends RouteStationState implements NodeId
     public String toString() {
         return "RouteStationStateOnTrip{" +
                 "routeStationNodeId=" + routeStationNode.getId() +
-                ", tripId=" + tripId +
+                ", trip_id=" + tripId +
                 ", transportMode=" + transportMode +
                 "} " + super.toString();
     }

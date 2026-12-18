@@ -552,7 +552,7 @@ class JourneyToDTOMapperTest extends EasyMockSupport {
                                                   LocationRefWithPosition actionStation, TramTime firstDeparture, TramDate queryDate) {
         TramDuration duration = TramDuration.ofMinutes(12);
         RouteRefDTO routeRef = new RouteRefDTO(TestEnv.getTramTestRoute());
-        IdForDTO tripId = IdForDTO.createFor(Trip.createId("tripId"));
+        IdForDTO tripId = IdForDTO.createFor(Trip.createId("trip_id"));
         return new VehicleStageDTO(begin, lastStation, actionStation,
                 firstDeparture.toDate(queryDate), firstDeparture.plus(duration).toDate(queryDate),
                 duration, "headSign", Tram, 2,

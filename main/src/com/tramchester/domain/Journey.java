@@ -59,7 +59,7 @@ public class Journey implements Iterable<TransportStage<?,?>> {
     public String toString() {
         return "Journey{" +
                 "queryTime=" + queryTime +
-                ", arrivalTime=" + arrivalTime +
+                ", arrival_time=" + arrivalTime +
                 ", departTime=" + departTime +
                 ", requestedNumberChanges=" + requestedNumberChanges +
                 ", stages=" + stages +

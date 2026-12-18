@@ -22,13 +22,13 @@ class StopTimeDataRecordParseTest extends ParserTestCSVHelper<StopTimeDataRecord
 
         StopTimeDataRecord stopTimeData = parse(stop);
 
-        assertEquals("1679_1", stopTimeData.tripId());
-        assertEquals("06:41:00", stopTimeData.arrivalTime());
-        assertEquals("06:42:00", stopTimeData.departureTime());
-        assertEquals("103701", stopTimeData.stopId());
-        assertEquals(1, stopTimeData.stopSequence());
-        assertEquals("0", stopTimeData.pickupType());
-        assertEquals("1", stopTimeData.dropOffType());
+        assertEquals("1679_1", stopTimeData.trip_id());
+        assertEquals("06:41:00", stopTimeData.arrival_time());
+        assertEquals("06:42:00", stopTimeData.departure_time());
+        assertEquals("103701", stopTimeData.stop_id());
+        assertEquals(1, stopTimeData.stop_sequence());
+        assertEquals("0", stopTimeData.pickup_type());
+        assertEquals("1", stopTimeData.drop_off_type());
 
         assertTrue(stopTimeData.isValid());
     }

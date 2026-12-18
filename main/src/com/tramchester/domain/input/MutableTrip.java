@@ -82,7 +82,7 @@ public class MutableTrip implements Trip {
     @Override
     public String toString() {
         return "MutableTrip{" +
-                "tripId=" + tripId +
+                "trip_id=" + tripId +
                 ", headSign='" + headSign + '\'' +
                 ", service=" + HasId.asId(service) +
                 ", route=" + HasId.asId(route) +

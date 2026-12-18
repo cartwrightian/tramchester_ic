@@ -51,7 +51,7 @@ public class MinuteState extends TraversalState implements HasTowardsStationId {
                 final Stream<GraphRelationship> filterBySingleTripId = filterBySingleTripId(allOutboundForMode, existingTripId);
                 return new MinuteState(hourState, filterBySingleTripId, minuteNode, journeyState, towardsStationId, cost, this);
             } else {
-                // since at minute/trip node now have specific tripId to use
+                // since at minute/trip node now have specific trip_id to use
                 final IdFor<Trip> newTripId = getTrip(minuteNode);
                 journeyState.beginTrip(newTripId);
                 return new MinuteState(hourState, allOutboundForMode, minuteNode, journeyState, towardsStationId, cost, this);

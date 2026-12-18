@@ -650,7 +650,7 @@ class TramGraphBuilderTest {
                 assertFalse(toServices.isEmpty(), "to service links");
 
 //                List<ImmutableGraphRelationship> toServicesForTrip = toServices.stream().
-//                        filter(toService -> toService.hasTripIdInList(tripId)).toList();
+//                        filter(toService -> toService.hasTripIdInList(trip_id)).toList();
 
                 List<GraphRelationship> toServicesForTrip = routeStationNode.getOutgoingServiceMatching(txn, tripId).toList();
 

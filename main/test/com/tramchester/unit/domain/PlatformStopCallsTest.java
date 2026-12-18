@@ -49,7 +49,7 @@ class PlatformStopCallsTest {
                 stationD.getLatLong(), DataSourceID.unknown, NPTGLocality.InvalidId());
 
         Service service = MutableService.build(Service.createId("svc1"), DataSourceID.tfgm);
-        trip = MutableTrip.build(Trip.createId("tripId"), "headSign", service,
+        trip = MutableTrip.build(Trip.createId("trip_id"), "headSign", service,
                 TestEnv.getTramTestRoute());
 
         stopA = TestEnv.createTramStopCall(trip, "statA1", stationA, 3, of(10, 10), of(10, 11), route);

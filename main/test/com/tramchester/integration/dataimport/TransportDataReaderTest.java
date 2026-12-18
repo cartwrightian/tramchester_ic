@@ -69,7 +69,7 @@ public class TransportDataReaderTest {
 
         Set<StopTimeDataRecord> stopTimes = stopTimesData.
                 filter(StopTimeDataRecord::isValid).
-                filter(stopTimeData -> tripChecker.hasId(stopTimeData.tripId())).
+                filter(stopTimeData -> tripChecker.hasId(stopTimeData.trip_id())).
                 collect(Collectors.toSet());
 
         Duration first = Duration.between(start, Instant.now());

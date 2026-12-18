@@ -122,7 +122,6 @@ public class GTFSStopTimeLoaderTest {
             //buildable.dispose();
             dataSourceFactory.start();
             dataSource = dataSourceFactory.getFor(DataSourceID.tfgm);
-            //entityFactory = dataSource.getEntityFactory() ;
 
             GTFSStopTimeLoader loader = new GTFSStopTimeLoader(buildable, entityFactory, dataSource.getConfig());
             loader.load(dataSource.getStopTimes(), preloaded, tripsAndServices);

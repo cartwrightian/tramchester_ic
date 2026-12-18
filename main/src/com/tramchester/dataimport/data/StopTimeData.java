@@ -4,25 +4,24 @@ import com.tramchester.domain.reference.GTFSPickupDropoffType;
 import com.tramchester.domain.time.TramTime;
 
 public class StopTimeData {
-
+    private final StopTimeDataRecord stopTimeDataRecord;
 
     private final TramTime arrivalTime;
     private final TramTime departureTime;
-    private final StopTimeDataRecord stopTimeDataRecord;
     private final GTFSPickupDropoffType pickupType;
     private final GTFSPickupDropoffType dropOffType;
 
     public StopTimeData(final StopTimeDataRecord stopTimeDataRecord) {
         this.stopTimeDataRecord = stopTimeDataRecord;
-        this.arrivalTime = TramTime.parse(padIfNeeded(stopTimeDataRecord.arrivalTime()));
-        this.departureTime = TramTime.parse(padIfNeeded(stopTimeDataRecord.departureTime()));
-        this.pickupType = getPickUpDropoffType(stopTimeDataRecord.pickupType());
-        this.dropOffType = getPickUpDropoffType(stopTimeDataRecord.dropOffType());
+        this.arrivalTime = TramTime.parse(padIfNeeded(stopTimeDataRecord.arrival_time()));
+        this.departureTime = TramTime.parse(padIfNeeded(stopTimeDataRecord.departure_time()));
+        this.pickupType = getPickUpDropoffType(stopTimeDataRecord.pickup_type());
+        this.dropOffType = getPickUpDropoffType(stopTimeDataRecord.drop_off_type());
     }
 
     private static GTFSPickupDropoffType getPickUpDropoffType(final String text) {
         if (text==null) {
-            return GTFSPickupDropoffType.None;
+            return GTFSPickupDropoffType.Regular;
         } else {
             return GTFSPickupDropoffType.fromString(text);
         }
@@ -40,7 +39,7 @@ public class StopTimeData {
     }
 
     public String getTripId() {
-        return stopTimeDataRecord.tripId();
+        return stopTimeDataRecord.trip_id();
     }
 
     public TramTime getArrivalTime() {
@@ -52,11 +51,11 @@ public class StopTimeData {
     }
 
     public String getStopId() {
-        return stopTimeDataRecord.stopId();
+        return stopTimeDataRecord.stop_id();
     }
 
     public int getStopSequence() {
-        return stopTimeDataRecord.stopSequence();
+        return stopTimeDataRecord.stop_sequence();
     }
 
     public GTFSPickupDropoffType getPickupType() {

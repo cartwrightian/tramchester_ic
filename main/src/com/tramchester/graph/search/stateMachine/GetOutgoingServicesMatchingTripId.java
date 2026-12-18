@@ -19,6 +19,6 @@ public class GetOutgoingServicesMatchingTripId {
     public Stream<GraphRelationship> apply(final GraphTransaction txn, final GraphNode node) {
         return node.getOutgoingServiceMatching(txn, tripId);
 //        return node.getRelationships(txn, OUTGOING, TO_SERVICE).
-//                filter(relationship -> relationship.hasTripIdInList(tripId));
+//                filter(relationship -> relationship.hasTripIdInList(trip_id));
     }
 }

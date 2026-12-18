@@ -52,7 +52,7 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     private final TramDuration minChangeDuration = TramDuration.ofMinutes(MutableStation.DEFAULT_MIN_CHANGE_TIME);
 
     private final Map<String, IdFor<Station>> stopIdToStationId;
-    private final Map<String, String> originalCodeForStop; // stopId -> full stopCode with platform suffix
+    private final Map<String, String> originalCodeForStop; // stop_id -> full stopCode with platform suffix
 
     private final IdSet<Station> missingFromNaptan;
     private final IdSet<Station> missingAPlatform;

@@ -48,7 +48,7 @@ public class TripData {
         return "TripData{" +
                 "routeId='" + routeId + '\'' +
                 ", serviceId='" + serviceId + '\'' +
-                ", tripId='" + tripId + '\'' +
+                ", trip_id='" + tripId + '\'' +
                 ", tripHeadsign='" + headsign + '\'' +
                 '}';
     }

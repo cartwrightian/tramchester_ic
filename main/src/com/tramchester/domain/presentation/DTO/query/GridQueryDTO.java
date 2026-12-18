@@ -88,7 +88,7 @@ public class GridQueryDTO {
                 "destType=" + destType +
                 ", destId=" + destId +
                 ", departureDate=" + departureDate +
-                ", departureTime=" + departureTime +
+                ", departure_time=" + departureTime +
                 ", maxDuration=" + maxDuration +
                 ", maxChanges=" + maxChanges +
                 ", gridSize=" + gridSize +

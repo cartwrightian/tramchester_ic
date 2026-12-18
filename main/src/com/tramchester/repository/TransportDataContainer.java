@@ -459,7 +459,7 @@ public class TransportDataContainer implements TransportData, WriteableTransport
         if (tripId.isValid()) {
             return trips.get(tripId);
         } else {
-            throw new RuntimeException("Cannot get trip for invalid tripId " + tripId);
+            throw new RuntimeException("Cannot get trip for invalid trip_id " + tripId);
         }
     }
 

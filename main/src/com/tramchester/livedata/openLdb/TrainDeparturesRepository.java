@@ -281,9 +281,9 @@ public class TrainDeparturesRepository implements UpcomingDeparturesSource {
 //        private Duration getWait(final LocalDateTime generated, final ServiceItem serviceItem) {
 //            final String std = serviceItem.getStd();
 //            logger.info("Get wait from " + std);
-//            LocalTime departureTime = LocalTime.parse(std);
+//            LocalTime departure_time = LocalTime.parse(std);
 //
-//            final Duration duration = Duration.between(generated.toLocalTime(), departureTime);
+//            final Duration duration = Duration.between(generated.toLocalTime(), departure_time);
 //            // TODO
 //            // Right now don't store seconds in TramTime so need to round
 //            long minutes = duration.toMinutes();

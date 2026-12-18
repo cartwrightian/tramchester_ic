@@ -130,7 +130,7 @@ class StageDTOFactoryTest extends EasyMockSupport {
     void shouldCreateStageDTOCorrectlyForTransportStage() {
         Route testRoute = TestEnv.getTramTestRoute();
         Service service = MutableService.build(Service.createId("svcId"), DataSourceID.tfgm);
-        Trip trip = MutableTrip.build(Trip.createId("tripId"), "headSign", service, testRoute);
+        Trip trip = MutableTrip.build(Trip.createId("trip_id"), "headSign", service, testRoute);
 
         List<Integer> stopCallIndexes = Arrays.asList(1,2,3,4);
 
@@ -172,7 +172,7 @@ class StageDTOFactoryTest extends EasyMockSupport {
                 "train route A");
 
         Service service = MutableService.build(Service.createId("svcId"), DataSourceID.openRailData);
-        Trip trip = MutableTrip.build(Trip.createId("tripId"), "headSign", service, testRoute);
+        Trip trip = MutableTrip.build(Trip.createId("trip_id"), "headSign", service, testRoute);
 
         List<Integer> stopCallIndexes = Arrays.asList(1,2,3,4);
 
@@ -213,7 +213,7 @@ class StageDTOFactoryTest extends EasyMockSupport {
         Route testRoute = TestEnv.getTramTestRoute();
 
         Service service = MutableService.build(Service.createId("svcId"), DataSourceID.tfgm);
-        Trip trip = MutableTrip.build(Trip.createId("tripId"), "headSign", service, testRoute);
+        Trip trip = MutableTrip.build(Trip.createId("trip_id"), "headSign", service, testRoute);
 
         List<Integer> stopCallIndexes = Arrays.asList(1,2,3,4);
 

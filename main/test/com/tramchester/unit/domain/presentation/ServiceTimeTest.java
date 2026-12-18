@@ -16,9 +16,9 @@ class ServiceTimeTest {
 
     @BeforeEach
     void beforeEachTestRuns() {
-        timeA = new ServiceTime(TramTime.of(11, 0), TramTime.of(11,10), "svcId", "headSign", "tripId");
-        timeC = new ServiceTime(TramTime.of(11, 0), TramTime.of(11,10), "svcId", "headSign", "tripId");
-        timeB = new ServiceTime(TramTime.of(11, 1), TramTime.of(11,9), "svcId", "headSign", "tripId");
+        timeA = new ServiceTime(TramTime.of(11, 0), TramTime.of(11,10), "svcId", "headSign", "trip_id");
+        timeC = new ServiceTime(TramTime.of(11, 0), TramTime.of(11,10), "svcId", "headSign", "trip_id");
+        timeB = new ServiceTime(TramTime.of(11, 1), TramTime.of(11,9), "svcId", "headSign", "trip_id");
     }
 
     @Test
@@ -57,8 +57,8 @@ class ServiceTimeTest {
     @Test
     void correctOrderingInSortedSetAccrossMidnight() {
         SortedSet<ServiceTime> set = new TreeSet<>();
-        ServiceTime timeBeforeMid = new ServiceTime(TramTime.of(23, 50), TramTime.of(23, 55), "svcId", "headSign", "tripId");
-        ServiceTime timeAfterMid = new ServiceTime(TramTime.nextDay(0, 10), TramTime.nextDay(0, 15), "svcId", "headSign", "tripId");
+        ServiceTime timeBeforeMid = new ServiceTime(TramTime.of(23, 50), TramTime.of(23, 55), "svcId", "headSign", "trip_id");
+        ServiceTime timeAfterMid = new ServiceTime(TramTime.nextDay(0, 10), TramTime.nextDay(0, 15), "svcId", "headSign", "trip_id");
 
         set.add(timeAfterMid);
         set.add(timeBeforeMid);

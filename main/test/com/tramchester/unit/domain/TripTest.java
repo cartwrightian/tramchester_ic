@@ -33,7 +33,7 @@ class TripTest {
     void beforeEachTestRuns() {
         Service service = MutableService.build(Service.createId("svcId"), DataSourceID.tfgm);
 
-        trip = new MutableTrip(Trip.createId("tripId"),"headSign", service, TestEnv.getTramTestRoute(), Tram);
+        trip = new MutableTrip(Trip.createId("trip_id"),"headSign", service, TestEnv.getTramTestRoute(), Tram);
 
         stationA = TramStations.Ashton;
         stationB = TramStations.Broadway;
@@ -178,12 +178,12 @@ class TripTest {
     void shouldKnowIfTramTrip() {
         Service service = MutableService.build(Service.createId("svcId"), DataSourceID.tfgm);
 
-        Trip tripA = MutableTrip.build(Trip.createId("tripId"), "headSign", service, TestEnv.getTramTestRoute());
+        Trip tripA = MutableTrip.build(Trip.createId("trip_id"), "headSign", service, TestEnv.getTramTestRoute());
         assertTrue(TransportMode.isTram(tripA));
         final Agency agency = MutableAgency.build(DataSourceID.tfgm, Agency.createId("BUS"), "agencyName");
         Route busRoute = MutableRoute.getRoute(Route.createBasicRouteId("busRouteId"), "busRouteCode", "busRouteName",
                 agency, TransportMode.Bus);
-        Trip tripB = MutableTrip.build(Trip.createId("tripId"), "headSign", service, busRoute);
+        Trip tripB = MutableTrip.build(Trip.createId("trip_id"), "headSign", service, busRoute);
         assertFalse(TransportMode.isTram(tripB));
     }
 
