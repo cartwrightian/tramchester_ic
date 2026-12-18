@@ -57,7 +57,9 @@ public class StopCalls {
                 logger.error(format("Different stop already present for trip %s, already had %s inserting %s ",
                         parentTripId, orderedStopCalls.get(sequenceNumber), stopCall));
             } else {
-                logger.debug("Duplicated stopcall " + stopCall);
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Duplicated stopcall " + stopCall);
+                }
             }
         }
         orderedStopCalls.put(sequenceNumber, stopCall);

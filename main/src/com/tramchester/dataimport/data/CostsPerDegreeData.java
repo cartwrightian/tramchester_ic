@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.tramchester.caching.CachableData;
 
 import java.util.List;
@@ -10,8 +11,8 @@ public class CostsPerDegreeData implements CachableData {
     private int routeIndex;
     private List<Short> setBits;
 
+    @JsonCreator
     public CostsPerDegreeData() {
-        // deserialisation
     }
 
     public CostsPerDegreeData(int index, int routeIndex, List<Short> setBits) {

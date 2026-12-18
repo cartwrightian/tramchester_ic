@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.tramchester.caching.CachableData;
 import com.tramchester.domain.Route;
 import com.tramchester.domain.id.IdFor;
@@ -10,8 +11,8 @@ public class RouteIndexData implements CachableData {
     private short index;
     private IdFor<Route> routeId;
 
+    @JsonCreator
     private RouteIndexData() {
-        // deserialization
     }
 
     public RouteIndexData(short index, IdFor<Route> routeId) {

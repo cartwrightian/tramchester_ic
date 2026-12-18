@@ -23,10 +23,11 @@ public class AgencyDataLoader {
         this.factory = factory;
     }
 
-    public CompositeIdMap<Agency, MutableAgency> load(Stream<AgencyData> agencyDataStream) {
+    public CompositeIdMap<Agency, MutableAgency> load(final Stream<AgencyData> agencyDataStream) {
         logger.info("Loading all agencies for " + dataSourceID);
         CompositeIdMap<Agency, MutableAgency> agencies = new CompositeIdMap<>();
         agencyDataStream.forEach(agencyData -> agencies.add(factory.createAgency(dataSourceID, agencyData)));
+        agencyDataStream.close();
         logger.info("Loaded " + agencies.size() + " agencies for " + dataSourceID);
         return agencies;
     }

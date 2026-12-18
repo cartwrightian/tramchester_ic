@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.domain.Agency;
@@ -13,12 +14,11 @@ public class AgencyData {
 
     @JsonProperty("agency_id")
     private String id;
-
     @JsonProperty("agency_name")
     private String name;
 
+    @JsonCreator
     public AgencyData() {
-        // deserialisation
     }
 
     public String getName() {

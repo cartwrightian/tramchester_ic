@@ -61,6 +61,8 @@ public class CalendarDateLoader {
                 missingCalendarDates.add(serviceId);
             }
         });
+        calendarsDates.close();
+
         if (!missingCalendarDates.isEmpty()) {
             logger.info("calendar_dates: Failed to find service id " + missingCalendarDates);
         }

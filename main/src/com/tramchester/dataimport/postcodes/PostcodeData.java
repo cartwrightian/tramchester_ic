@@ -30,14 +30,7 @@ public class PostcodeData implements HasGridPosition {
 
     @JsonCreator
     public PostcodeData() {
-        // deserialization
     }
-
-//    @SuppressWarnings("unused")
-//    @JsonProperty("Postcode")
-//    private void setPostcode(String text) {
-//        this.postcode = text.replaceAll(" ","");
-//    }
 
     @JsonIgnore
     public String getId() {

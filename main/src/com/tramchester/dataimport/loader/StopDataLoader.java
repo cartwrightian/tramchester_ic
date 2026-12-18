@@ -50,6 +50,7 @@ public class StopDataLoader {
                 preLoadStation(allStations, stopData, factory);
             }
         });
+        stops.close();
         logger.info("Pre Loaded " + allStations.size() + " stations ");
         final int countExcluded = excluded.get();
         if (countExcluded>0) {

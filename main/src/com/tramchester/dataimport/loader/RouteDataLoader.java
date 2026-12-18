@@ -71,6 +71,7 @@ public class RouteDataLoader {
                 loadedRoutesCache.excludeRoute(rawRouteId);
             }
         });
+        routeDataStream.close();
         loadedRoutesCache.recordInLog(transportModes);
         logger.info("Loaded " + count.get() + " routes of transport types " + transportModes + " excluded "+ loadedRoutesCache.numOfExcluded());
 

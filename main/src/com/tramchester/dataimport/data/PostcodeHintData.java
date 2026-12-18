@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.tramchester.caching.CachableData;
 import com.tramchester.geo.BoundingBox;
 
@@ -12,8 +13,8 @@ public class PostcodeHintData implements CachableData {
     private int maxEasting;
     private int maxNorthing;
 
+    @JsonCreator
     public PostcodeHintData() {
-        // for deserialization
     }
 
     public PostcodeHintData(String code, BoundingBox boundingBox)

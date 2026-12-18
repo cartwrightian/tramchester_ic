@@ -45,10 +45,21 @@ public class TransportDataFromJSONFile<T> implements TransportDataFromFile<T> {
             // TODO buffered reader or not? Performance test....
             final BufferedReader bufferedReader = new BufferedReader(in);
 
+            // need to close, resource leak
             final MappingIterator<T> readerIter = objectReader.readValues(bufferedReader);
 
             final Iterable<T> iterable = () -> readerIter;
-            return StreamSupport.stream(iterable.spliterator(), false);
+            Stream<T> result = StreamSupport.stream(iterable.spliterator(), false);
+            result.onClose(() -> {
+                try {
+                    logger.info("Closing for " + filePath.toAbsolutePath());
+                    readerIter.close();
+                } catch (IOException e) {
+                    logger.error("Problem closing the underlying iterable", e);
+                }
+            });
+
+            return result;
 
         } catch (FileNotFoundException e) {
             String msg = "Unable to load from file " + filePath;

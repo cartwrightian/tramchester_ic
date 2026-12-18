@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.domain.Agency;
@@ -20,21 +21,16 @@ public class RouteData {
     private String shortName;
     @JsonProperty("route_long_name")
     private String longName;
-
     @JsonProperty("route_type")
     private String routeType;
 
+    @JsonCreator
     public RouteData () {
-        // for deserialisation
     }
 
     private String removeSpaces(String text) {
-        return text.replaceAll(" ", "");
+        return text.replace(" ", "");
     }
-
-//    public IdFor<Route> getId() {
-//        return Route.createId(removeSpaces(id));
-//    }
 
     public String getId() {
         return removeSpaces(id);

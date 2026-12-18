@@ -11,23 +11,18 @@ import java.util.Objects;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class StopData {
 
-    //@JsonProperty("stop_id")
-    private final String id;
-    //@JsonProperty("stop_code")
-    private final String code;
-    //@JsonProperty("stop_lat")
-    private final double latitude;
-    //@JsonProperty("stop_lon")
-    private final double longitude;
-    //@JsonProperty("stop_name")
-    private final String name;
+    @JsonProperty("stop_id")
+    private String id;
+    @JsonProperty("stop_code")
+    private String code;
+    @JsonProperty("stop_lat")
+    private double latitude;
+    @JsonProperty("stop_lon")
+    private double longitude;
+    @JsonProperty("stop_name")
+    private String name;
 
-    @JsonCreator
-    public StopData(@JsonProperty("stop_id") String id,
-            @JsonProperty("stop_code") String code,
-            @JsonProperty("stop_lat") double latitude,
-            @JsonProperty("stop_lon") double longitude,
-            @JsonProperty("stop_name") String name) {
+    public StopData(String id, String code, double latitude, double longitude, String name) {
         this.id = id;
         this.code = code;
         this.latitude = latitude;
@@ -35,9 +30,9 @@ public class StopData {
         this.name = name;
     }
 
-//    // deserialization
-//    public StopData() {
-//    }
+    @JsonCreator
+    public StopData() {
+    }
 
     public String getId() {
         return id;

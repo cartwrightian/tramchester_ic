@@ -57,6 +57,7 @@ public class TripLoader {
                 }
             }
         });
+        tripDataStream.close();
         logger.info("Loaded " + count.get() + " trips");
         if (!missingRoutes.isEmpty()) {
             missingRoutes.forEach((routeId, tripIds) -> logger.warn(format("Route '%s' missing for trips '%s", routeId, tripIds)));

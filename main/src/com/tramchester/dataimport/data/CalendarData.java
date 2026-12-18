@@ -1,6 +1,7 @@
 package com.tramchester.dataimport.data;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.domain.Service;
@@ -15,6 +16,7 @@ public class CalendarData extends ParsesDate {
 
     @JsonProperty("service_id")
     private String serviceId;
+
     private String monday;
     private String tuesday;
     private String wednesday;
@@ -26,6 +28,7 @@ public class CalendarData extends ParsesDate {
     private TramDate start;
     private TramDate end;
 
+    @JsonCreator
     public CalendarData() {
         // CSV deserialization
     }

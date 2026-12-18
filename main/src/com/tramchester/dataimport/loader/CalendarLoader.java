@@ -26,25 +26,26 @@ public class CalendarLoader {
         this.factory = factory;
     }
 
-    public void load(Stream<CalendarData> calendars, IdMap<Service> services) {
-        AtomicInteger countCalendars = new AtomicInteger(0);
+    public void load(final Stream<CalendarData> calendars, final IdMap<Service> services) {
+        final AtomicInteger countCalendars = new AtomicInteger(0);
         logger.info("Loading calendars for " + services.size() +" services ");
 
-        IdSet<Service> missingCalendar = services.getIds();
+        final IdSet<Service> missingCalendar = services.getIds();
         calendars.forEach(calendarData -> {
-            IdFor<Service> serviceId = calendarData.getServiceId();
-            MutableService service = buildable.getMutableService(serviceId);
+            final IdFor<Service> serviceId = calendarData.getServiceId();
+            final MutableService service = buildable.getMutableService(serviceId);
 
             if (service != null) {
                 countCalendars.getAndIncrement();
                 missingCalendar.remove(serviceId);
-                MutableNormalServiceCalendar serviceCalendar = factory.createServiceCalendar(calendarData);
+                final MutableNormalServiceCalendar serviceCalendar = factory.createServiceCalendar(calendarData);
                 service.setCalendar(serviceCalendar);
             } else {
                 // legit, we filter services based on the route transport mode
                 logger.debug("Unable to find service " + serviceId + " while populating Calendar");
             }
         });
+        calendars.close();
 
         if (!missingCalendar.isEmpty()) {
             logger.warn("Failed to match service id " + missingCalendar + " for calendar");

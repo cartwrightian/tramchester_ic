@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.domain.Service;
@@ -19,12 +20,12 @@ public class TripData {
     @JsonProperty("trip_headsign")
     private String headsign;
 
+    @JsonCreator
     public TripData() {
-        // deserialization
     }
 
     private String removeSpaces(String text) {
-        return text.replaceAll(" ","");
+        return text.replace(" ","");
     }
 
     public String getRouteId() {

@@ -61,6 +61,7 @@ public class GTFSStopTimeLoader {
                 forEach(stopTimeDataLoader::loadStopTimeData);
 
         stopTimeDataLoader.close();
+        stopTimes.close();
 
         addClosedStations(preloadStations);
 

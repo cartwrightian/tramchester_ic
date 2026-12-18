@@ -62,18 +62,15 @@ public class TransportDataFromCSVFile<T,R extends T> implements TransportDataFro
         columns.forEach(builder::addColumn);
         final CsvSchema schema = builder.build();
 
-        // create a reader ahead of time, helps with performance
-        createReaderWithSchema(readerType, mapper, schema);
+        objectReader = createReaderWithSchema(readerType, mapper, schema);
     }
 
     private ObjectReader createReaderWithSchema(final Class<R> readerType, final CsvMapper mapper, final CsvSchema schema) {
-        final ObjectReader objectReader;
         // create a reader ahead of time, helps with performance
-        objectReader = mapper.readerFor(readerType).
+        return mapper.readerFor(readerType).
                 with(schema).
                 with(CsvParser.Feature.IGNORE_TRAILING_UNMAPPABLE).
                 without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        return objectReader;
     }
 
     public Stream<T> load(final ReaderFactory readerFactory) {
@@ -106,7 +103,16 @@ public class TransportDataFromCSVFile<T,R extends T> implements TransportDataFro
 
             final MappingIterator<T> readerIter = objectReader.readValues(in);
             final Iterable<T> iterable = () -> readerIter;
-            return StreamSupport.stream(iterable.spliterator(), false);
+            Stream<T> result = StreamSupport.stream(iterable.spliterator(), false);
+            result.onClose(() -> {
+                try {
+                    logger.info("Closing underlying iter for " + filePath.toAbsolutePath());
+                    readerIter.close();
+                } catch (IOException e) {
+                    logger.error("Problem closing the underlying iterable", e);
+                }
+            });
+            return result;
 
         } catch (FileNotFoundException e) {
             String msg = "Unable to load from file " + filePath;

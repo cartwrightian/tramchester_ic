@@ -1,5 +1,6 @@
 package com.tramchester.dataimport.data;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.tramchester.domain.Service;
@@ -23,6 +24,7 @@ public class CalendarDateData extends ParsesDate {
     @JsonProperty("exception_type")
     private int exceptionType;
 
+    @JsonCreator
     public CalendarDateData() {
         // deserialization
     }
