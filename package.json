@@ -29,15 +29,15 @@
     "oboe": "^2.1.7",
     "picomatch": "^4.0.7",
     "postcss": "^8.5.35",
-    "serialize-javascript": "^7.1.1",
+    "serialize-javascript": "^7.1.5",
     "terser": "^5.51.4",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-cookies": "^1.8.6",
     "vuetify": "^4.4.1"
   },
   "devDependencies": {
     "@mdi/font": "^7.4.47",
-    "@vue/compiler-sfc": "^3.5.47",
+    "@vue/compiler-sfc": "^3.5.48",
     "css-loader": "^7.1.5",
     "file-loader": "^6.2.0",
     "sass": "^1.109.0",
