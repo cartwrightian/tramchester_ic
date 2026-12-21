@@ -31,7 +31,7 @@
     "postcss": "^8.5.35",
     "serialize-javascript": "^7.1.1",
     "terser": "^5.51.4",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-cookies": "^1.8.6",
     "vuetify": "^4.4.1"
   },
