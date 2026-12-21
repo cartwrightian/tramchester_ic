@@ -62,15 +62,7 @@ module.exports = (env) => {
               use: [
                 'vue-style-loader',
                 'css-loader',
-                {
-                  loader: 'sass-loader',
-                  options: {
-                    implementation: require('sass'),
-                    sassOptions: {
-                      indentedSyntax: true // optional
-                    },
-                  },
-                },
+                'sass-loader'
               ],
         },
     ]
