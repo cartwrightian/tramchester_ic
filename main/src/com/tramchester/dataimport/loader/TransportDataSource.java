@@ -88,6 +88,9 @@ public class TransportDataSource {
         return transportDataReader.getStopTimes(readerFactory);
     }
 
+    /***
+     * Pre emptive filtering out of unwanted trip ids - performance
+     */
     public static class StopTimeFilteredReader implements TransportDataFromCSVFile.ReaderFactory {
 
         private final ChecksForTripId checksForTripId;
