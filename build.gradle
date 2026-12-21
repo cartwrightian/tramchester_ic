@@ -55,11 +55,11 @@ version = buildNumber
 
 ext {
     dropwizardVersion = '5.0.2'
-    jacksonVersion = '2.23.0'
-    awsSdkVersion = '2.59.7'
+    jacksonVersion = '2.23.1'
+    awsSdkVersion = '2.61.0'
 }
 
-def cxfVersion = "4.2.4"
+def cxfVersion = "4.2.5"
 
 repositories {
     maven {
@@ -111,7 +111,9 @@ dependencies {
 
     implementation('io.swagger.core.v3:swagger-annotations:3.0.0')
 
-    implementation 'org.reflections:reflections:0.10.2'
+    implementation ('org.reflections:reflections:0.10.2') {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
     implementation('com.google.auto.service:auto-service:1.1.1')
 
     annotationProcessor('com.google.auto.service:auto-service:1.1.1')
@@ -132,11 +134,11 @@ dependencies {
     // note multiple incompatible forks of geotools see repo specified above and
     // https://repo.osgeo.org/#browse/browse:release:org%2Fgeotools%2Fgt-main
     // gt-epsg-hsql: hsql backed slow, gt-epsg-wkt property file backed faster (well ought to be...)
-    implementation('org.geotools:gt-main:35.2', 'org.geotools:gt-epsg-wkt:35.2')
+    implementation('org.geotools:gt-main:35.3', 'org.geotools:gt-epsg-wkt:35.3')
 
     implementation('javax.measure:unit-api:2.2')
 
-    implementation('org.roaringbitmap:RoaringBitmap:1.6.30')
+    implementation('org.roaringbitmap:RoaringBitmap:1.6.32')
 
     testImplementation("io.dropwizard:dropwizard-testing:$dropwizardVersion")
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3',
@@ -147,28 +149,25 @@ dependencies {
     testImplementation 'org.javassist:javassist:3.33.0-GA'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
     // Open Test Reporting SPI support
-    testImplementation 'org.opentest4j.reporting:open-test-reporting-tooling-spi:0.2.5',
-            'org.opentest4j.reporting:open-test-reporting-schema:0.3.0'
-
-    // SOAP Darwin connection complains about missing conduit without this
-    runtimeOnly "org.apache.cxf:cxf-rt-transports-http:$cxfVersion" //,
-//            'org.apache.cxf:cxf-rt-transports-http-jetty:4.2.4'
+    testImplementation ('org.opentest4j.reporting:open-test-reporting-tooling-spi:0.3.0')
+    testImplementation('org.opentest4j.reporting:open-test-reporting-schema:0.3.0')
 
     // needed for cxf gen'ed code, missing from cxfCodegen dependencies?
     implementation 'jakarta.xml.ws:jakarta.xml.ws-api:4.0.3'
     // for running the cxf generated code,  provide implementation of the SPI jakarta.xml.ws.spi.Provider
-    //implementation 'com.sun.xml.ws:jaxws-rt:4.0.5'
+    // implementation of 'com.sun.xml.ws:jaxws-rt:4.0.5'
     implementation "org.apache.cxf:cxf-rt-frontend-jaxws:$cxfVersion"
-
-    // No longer needed - workaround for issues running tests in intellij and glassfish DI, does not occur with running via gradle
-    //testRuntimeOnly 'javax.servlet:javax.servlet-api:3.0.1'
+    // SOAP Darwin connection complains about missing conduit without this
+    runtimeOnly ("org.apache.cxf:cxf-rt-transports-http:$cxfVersion") {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-reporting:6.1.3'
 
     // for open test reporting and include junit SPI for adding extra data to the report
-    testReporting 'org.opentest4j.reporting:open-test-reporting-cli:0.3.0:standalone' ,
-            'org.junit.platform:junit-platform-reporting:6.1.3'
+    testReporting ('org.opentest4j.reporting:open-test-reporting-cli:0.3.0:standalone')
+    testReporting ('org.junit.platform:junit-platform-reporting:6.1.3')
 }
 
 sourceSets {
