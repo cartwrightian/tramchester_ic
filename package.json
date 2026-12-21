@@ -20,8 +20,8 @@
   "dependencies": {
     "@vue/devtools-api": "^8.2.1",
     "ajv": "^8.17.1",
-    "axios": "^1.21.1",
-    "fast-uri": "^4.2.3",
+    "axios": "^1.22.0",
+    "fast-uri": "^4.2.4",
     "follow-redirects": "^1.16.3",
     "leaflet": "^1.9.1",
     "leaflet-arrowheads": "^1.4.0",
@@ -30,9 +30,10 @@
     "picomatch": "^4.0.7",
     "postcss": "^8.5.35",
     "serialize-javascript": "^7.1.1",
+    "terser": "^5.51.4",
     "vue": "^3.5.47",
     "vue-cookies": "^1.8.6",
-    "vuetify": "^4.4.0"
+    "vuetify": "^4.4.1"
   },
   "devDependencies": {
     "@mdi/font": "^7.4.47",
