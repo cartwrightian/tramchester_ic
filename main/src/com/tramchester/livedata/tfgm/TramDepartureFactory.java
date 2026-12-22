@@ -31,6 +31,7 @@ import java.util.Optional;
 @LazySingleton
 public class TramDepartureFactory {
     private static final Logger logger = LoggerFactory.getLogger(TramDepartureFactory.class);
+
     public static final String TRAFFORD_CENTER_PLATFORM1 = "9400ZZMATRC1";
     public static final String TRAFFORD_CENTER_PLATFORM2 = "9400ZZMATRC2";
 
@@ -55,9 +56,19 @@ public class TramDepartureFactory {
     }
 
     public TramStationDepartureInfo createStationDeparture(BigDecimal displayId, OverheadDisplayLines line, LineDirection direction,
-                                                           String atcoCode, String message, LocalDateTime updateTime) {
+                                                           String originalAtcoCode, String message, LocalDateTime updateTime) {
+
+        final String atcoCode = workaroundGTFSAndLivedataMismatch(originalAtcoCode);
+
         final Optional<Station> maybeStation = getStationByAtcoCode(atcoCode);
         return maybeStation.map(station -> createDepartureInfo(displayId, line, direction, message, updateTime, station, atcoCode)).orElse(null);
+    }
+
+    private String workaroundGTFSAndLivedataMismatch(final String atcoCode) {
+        if (atcoCode.equals(TRAFFORD_CENTER_PLATFORM1)) {
+            return TRAFFORD_CENTER_PLATFORM2;
+        }
+        return atcoCode;
     }
 
     private TramStationDepartureInfo createDepartureInfo(BigDecimal displayId, OverheadDisplayLines line, LineDirection direction,
@@ -83,7 +94,7 @@ public class TramDepartureFactory {
     }
 
     private Optional<Station> getStationByAtcoCode(final String atcoCodeIncludingPlatformNumber) {
-        final IdFor<Station> stationId = transportEntityFactoryForTFGM.getStationIdByFullActo(atcoCodeIncludingPlatformNumber);
+        final IdFor<Station> stationId = transportEntityFactoryForTFGM.getStationIdFromPlatformAction(atcoCodeIncludingPlatformNumber);
         if (stationRepository.hasStationId(stationId)) {
             return Optional.of(stationRepository.getStationById(stationId));
         } else {
@@ -92,30 +103,6 @@ public class TramDepartureFactory {
         }
     }
 
-//    /***
-//     *
-//     * @param atcoCode the acto code, usually of form 9400ZZMAxxx1 for metrolink platforms
-//     * @return the platformId if found, InvalidId otherwise
-//     */
-//    private IdFor<Platform> getPlatformIdFor(final String atcoCode) {
-//        // TODO Log if this workaround is in use
-//
-//        final String lookupCode = TRAFFORD_CENTER_PLATFORM1.equals(atcoCode) ? TRAFFORD_CENTER_PLATFORM2 : atcoCode;
-//
-//        IdFor<Platform> possiblePlatformId = Platform.createId(atcoCode);
-//        if (platformRepository.has(lookupCode)) {
-//            return platformRepository.getPlatformByActo(lookupCode);
-//        } else {
-//            return Platform.InvalidId();
-//        }
-//
-////        if (TRAFFORD_CENTER_PLATFORM1.equals(atcoCode)) {
-////            // trafford park platform workaround
-////            //return transportEntityFactoryForTFGM.getPlatformIdFrom(TRAFFORD_CENTER_PLATFORM2, station.getId());
-////            return transportEntityFactoryForTFGM.getPlatformIdFrom(TRAFFORD_CENTER_PLATFORM2);
-////        }
-////        return transportEntityFactoryForTFGM.getPlatformIdFrom(atcoCode);
-//    }
 
     public UpcomingDeparture createDueTram(TramStationDepartureInfo departureInfo, TravelStatus status, Station station,
                                            int waitInMinutes, Carriages carriages) {

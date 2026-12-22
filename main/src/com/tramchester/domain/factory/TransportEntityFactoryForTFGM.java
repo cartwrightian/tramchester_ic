@@ -44,7 +44,6 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     private static final String METROLINK_NAME_POSTFIX = "(Manchester Metrolink)";
 
     private static final Logger logger = LoggerFactory.getLogger(TransportEntityFactoryForTFGM.class);
-//    public static final String UNKNOWN_PLATFORM = "unknown";
 
     private final NaptanRepository naptanRepository;
     private boolean naptanEnabled;
@@ -53,7 +52,7 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
 
     private final Map<String, IdFor<Station>> stopIdToStationId; // stop_id -> stationId
     private final Map<String, PlatformId> platformIds; // stop_id -> platformId
-    private final Map<String, String> actoToStopId; // full acto (inc platform suffix) -> stop id
+    private final Map<String, String> tramPlatformActoToStopId; // full acto (inc platform suffix) -> stop id
 
     private final IdSet<Station> missingFromNaptan;
     private final IdSet<Station> missingAPlatform;
@@ -66,7 +65,7 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
 
         this.stopIdToStationId = new HashMap<>();
         this.platformIds = new HashMap<>();
-        this.actoToStopId = new HashMap<>();
+        this.tramPlatformActoToStopId = new HashMap<>();
         this.missingFromNaptan = new IdSet<>();
         this.missingAPlatform = new IdSet<>();
         this.usedNames = EnumSet.noneOf(TFGMRouteNames.class);
@@ -79,7 +78,7 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
         usedNames.clear();
         stopIdToStationId.clear();
         platformIds.clear();
-        actoToStopId.clear();
+        tramPlatformActoToStopId.clear();
     }
 
     @PostConstruct
@@ -255,11 +254,11 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
      * @param tramStopActo full acto code for Tram Platform
      * @return stationId or InvalidId if not found or valid
      */
-    public IdFor<Station> getStationIdByFullActo(final String tramStopActo) {
-        if (!actoToStopId.containsKey(tramStopActo)) {
+    public IdFor<Station> getStationIdFromPlatformAction(final String tramStopActo) {
+        if (!tramPlatformActoToStopId.containsKey(tramStopActo)) {
             return Station.InvalidId();
         }
-        final String stopId = actoToStopId.get(tramStopActo);
+        final String stopId = tramPlatformActoToStopId.get(tramStopActo);
         return stopIdToStationId.get(stopId);
     }
 
@@ -312,10 +311,9 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
         final String stopid = stopData.getId(); // numeric GTFS id
         final String acto = stopData.getCode(); // textual, for TFGM corresponds to ACTO i.e. 9400ZZMAALT1
 
-        actoToStopId.put(acto, stopid);
-
         final IdFor<Station> result;
         if (isMetrolinkTram(stopData)) {
+            tramPlatformActoToStopId.put(acto, stopid);
             // metrolink platform ids include platform as final digit, remove to give id of station itself
             final int index = acto.length()-1;
             char platformDigit = acto.charAt(index);
