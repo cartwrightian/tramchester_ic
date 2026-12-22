@@ -159,7 +159,7 @@ public class GTFSStopTimeLoader {
         }
 
         public void loadStopTimeData(final StopTimeData stopTimeData) {
-            final IdFor<Station> stationId = factory.formStationId(stopTimeData);
+            final IdFor<Station> stationId = factory.createFrom(stopTimeData);
             final IdFor<Trip> stopTripId = Trip.createId(stopTimeData.getTripId());
 
             if (preloadStations.hasId(stationId)) {
@@ -173,7 +173,7 @@ public class GTFSStopTimeLoader {
                     missingPlatforms.record(stationId, stopTripId);
                 } else if (stationPlatforms && !routePlatforms) {
                     logger.error(format("Platform mismatch, Skipping. Station %s has platforms but route %s does not for stop time %s",
-                            station.getId(), route.getId(), stopTimeData));
+                            stationId, route.getId(), stopTimeData));
                 } else {
                     final Service added = addStopTimeData(stopTimeData, trip, station, route);
                     addedServices.add(added);
@@ -269,7 +269,7 @@ public class GTFSStopTimeLoader {
             // this is currently tfgm specific
             if (modesWithPlatforms.contains(transportMode)) {
 
-                final IdFor<Platform> platformId = factory.getPlatformId(stopTimeData, station);
+                final IdFor<Platform> platformId = factory.getPlatformId(stopTimeData);
 
                 if (buildable.hasPlatformId(platformId)) {
                     final MutablePlatform platform = buildable.getMutablePlatform(platformId);

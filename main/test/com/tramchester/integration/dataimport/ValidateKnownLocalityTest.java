@@ -100,8 +100,14 @@ public class ValidateKnownLocalityTest {
 
     @Test
     void shouldBeInBounds() {
-        Set<StationLocalityGroup> outOfBounds = GreaterManchester.stream().
+        Set<StationLocalityGroup> knownLocations = GreaterManchester.stream().
                 map(place -> place.from(stationGroupsRepository)).
+                filter(Objects::nonNull).
+                collect(Collectors.toSet());
+
+        assertEquals(GreaterManchester.size(), knownLocations.size());
+
+        Set<StationLocalityGroup> outOfBounds = knownLocations.stream().
                 filter(place -> !boundingBox.contained(place.getLatLong())).
                 collect(Collectors.toSet());
 
@@ -113,6 +119,8 @@ public class ValidateKnownLocalityTest {
         Map<KnownLocality, ImmutableIdSet<Station>> outOfBounds = new HashMap<>();
         for(KnownLocality knownLocality : KnownLocality.GreaterManchester) {
             StationLocalityGroup stationGroup = knownLocality.from(stationGroupsRepository);
+
+            assertNotNull(stationGroup,"Did not find " + knownLocality);
 
             LocationSet<Station> contained = stationGroup.getAllContained();
             ImmutableIdSet<Station> outside = contained.stream().
@@ -163,6 +171,9 @@ public class ValidateKnownLocalityTest {
         Map<KnownLocality, ImmutableIdSet<Station>> results = new HashMap<>();
         GreaterManchester.forEach(knowLocality -> {
             StationLocalityGroup group = knowLocality.from(stationGroupsRepository);
+
+            assertNotNull(group, "did from find " + knowLocality);
+
             Set<NaptanRecord> records = naptanRepository.getRecordsForLocality(group.getLocalityId());
 
             final IdSet<Station> fromGroup = group.getAllContained().stream().collect(IdSet.collector());

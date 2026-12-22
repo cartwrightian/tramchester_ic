@@ -42,13 +42,13 @@ public interface TransportEntityFactory {
 
     GTFSTransportationType getRouteType(RouteData routeData, IdFor<Agency> agencyId);
 
-    IdFor<Station> formStationId(StopData stopData);
+    IdFor<Station> createFrom(StopData stopData);
 
-    IdFor<Station> formStationId(StopTimeData stopTimeData);
+    IdFor<Station> createFrom(StopTimeData stopTimeData);
 
     Optional<MutablePlatform> maybeCreatePlatform(StopData stopData, Station station) ;
 
-    IdFor<Platform> getPlatformId(StopTimeData stopTimeData, Station station);
+    IdFor<Platform> getPlatformId(StopTimeData stopTimeData);
 
     void logDiagnostics(WriteableTransportData writeableTransportData);
 

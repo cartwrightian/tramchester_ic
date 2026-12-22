@@ -20,6 +20,10 @@ public class PlatformId extends ContainsId<Platform> {
         return new PlatformId(stationId, platformNumber);
     }
 
+    public static PlatformId createId(IdFor<Station> stationId, char platformNumber) {
+        return new PlatformId(stationId, String.valueOf(platformNumber));
+    }
+
     public static <FROM extends CoreDomain,TO extends CoreDomain> IdFor<TO> convert(IdFor<FROM> original, Class<TO> domainType) {
         guardForType(original);
         PlatformId originalPlatformId = (PlatformId) original;

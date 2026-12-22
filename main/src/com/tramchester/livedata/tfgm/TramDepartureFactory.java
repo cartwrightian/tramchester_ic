@@ -63,7 +63,7 @@ public class TramDepartureFactory {
     private TramStationDepartureInfo createDepartureInfo(BigDecimal displayId, OverheadDisplayLines line, LineDirection direction,
                                                          final String message, LocalDateTime updateTime, Station station,
                                                          final String atcoCode) {
-        final Platform platform = getPlatform(station, atcoCode);
+        final Platform platform = getPlatform(atcoCode);
         if (platform == null) {
             return new TramStationDepartureInfo(displayId.toString(), line, direction, station, message, updateTime);
         } else {
@@ -71,35 +71,51 @@ public class TramDepartureFactory {
         }
     }
 
-    private Platform getPlatform(final Station station, final String atcoCode) {
+    private Platform getPlatform(final String atcoCode) {
 
-        final IdFor<Platform> platformId = getPlatformIdFor(station, atcoCode);
+        final IdFor<Platform> platformId = Platform.createId(atcoCode);
         if (platformRepository.hasPlatformId(platformId)) {
             return platformRepository.getPlatformById(platformId);
         } else {
-            logger.debug("Could not find platform for " + atcoCode);
+            logger.debug("Could not find platform for " + atcoCode + " and id " + platformId);
             return null;
         }
     }
 
-    private Optional<Station> getStationByAtcoCode(final String atcoCode) {
-        final IdFor<Station> stationId = TransportEntityFactoryForTFGM.getStationIdFor(atcoCode);
+    private Optional<Station> getStationByAtcoCode(final String atcoCodeIncludingPlatformNumber) {
+        final IdFor<Station> stationId = transportEntityFactoryForTFGM.getStationIdByFullActo(atcoCodeIncludingPlatformNumber);
         if (stationRepository.hasStationId(stationId)) {
             return Optional.of(stationRepository.getStationById(stationId));
         } else {
-            logger.warn("Could not find station for " + atcoCode);
+            logger.warn("Could not find station for acto (missing platform?) " + atcoCodeIncludingPlatformNumber);
             return Optional.empty();
         }
     }
 
-    private IdFor<Platform> getPlatformIdFor(final Station station, final String atcoCode) {
-        // TODO Log if this workaround is in use
-        if (TRAFFORD_CENTER_PLATFORM1.equals(atcoCode)) {
-            // trafford park platform workaround
-            return transportEntityFactoryForTFGM.getPlatformIdFrom(TRAFFORD_CENTER_PLATFORM2, station.getId());
-        }
-        return transportEntityFactoryForTFGM.getPlatformIdFrom(atcoCode, station.getId());
-    }
+//    /***
+//     *
+//     * @param atcoCode the acto code, usually of form 9400ZZMAxxx1 for metrolink platforms
+//     * @return the platformId if found, InvalidId otherwise
+//     */
+//    private IdFor<Platform> getPlatformIdFor(final String atcoCode) {
+//        // TODO Log if this workaround is in use
+//
+//        final String lookupCode = TRAFFORD_CENTER_PLATFORM1.equals(atcoCode) ? TRAFFORD_CENTER_PLATFORM2 : atcoCode;
+//
+//        IdFor<Platform> possiblePlatformId = Platform.createId(atcoCode);
+//        if (platformRepository.has(lookupCode)) {
+//            return platformRepository.getPlatformByActo(lookupCode);
+//        } else {
+//            return Platform.InvalidId();
+//        }
+//
+////        if (TRAFFORD_CENTER_PLATFORM1.equals(atcoCode)) {
+////            // trafford park platform workaround
+////            //return transportEntityFactoryForTFGM.getPlatformIdFrom(TRAFFORD_CENTER_PLATFORM2, station.getId());
+////            return transportEntityFactoryForTFGM.getPlatformIdFrom(TRAFFORD_CENTER_PLATFORM2);
+////        }
+////        return transportEntityFactoryForTFGM.getPlatformIdFrom(atcoCode);
+//    }
 
     public UpcomingDeparture createDueTram(TramStationDepartureInfo departureInfo, TravelStatus status, Station station,
                                            int waitInMinutes, Carriages carriages) {

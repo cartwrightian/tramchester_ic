@@ -44,15 +44,16 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     private static final String METROLINK_NAME_POSTFIX = "(Manchester Metrolink)";
 
     private static final Logger logger = LoggerFactory.getLogger(TransportEntityFactoryForTFGM.class);
-    public static final String UNKNOWN_PLATFORM = "unknown";
+//    public static final String UNKNOWN_PLATFORM = "unknown";
 
     private final NaptanRepository naptanRepository;
     private boolean naptanEnabled;
 
     private final TramDuration minChangeDuration = TramDuration.ofMinutes(MutableStation.DEFAULT_MIN_CHANGE_TIME);
 
-    private final Map<String, IdFor<Station>> stopIdToStationId;
-    private final Map<String, String> originalCodeForStop; // stop_id -> full stopCode with platform suffix
+    private final Map<String, IdFor<Station>> stopIdToStationId; // stop_id -> stationId
+    private final Map<String, PlatformId> platformIds; // stop_id -> platformId
+    private final Map<String, String> actoToStopId; // full acto (inc platform suffix) -> stop id
 
     private final IdSet<Station> missingFromNaptan;
     private final IdSet<Station> missingAPlatform;
@@ -62,8 +63,10 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     public TransportEntityFactoryForTFGM(final NaptanRepository naptanRepository) {
         super();
         this.naptanRepository = naptanRepository;
+
         this.stopIdToStationId = new HashMap<>();
-        this.originalCodeForStop = new HashMap<>();
+        this.platformIds = new HashMap<>();
+        this.actoToStopId = new HashMap<>();
         this.missingFromNaptan = new IdSet<>();
         this.missingAPlatform = new IdSet<>();
         this.usedNames = EnumSet.noneOf(TFGMRouteNames.class);
@@ -75,7 +78,8 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
         missingAPlatform.clear();
         usedNames.clear();
         stopIdToStationId.clear();
-        originalCodeForStop.clear();
+        platformIds.clear();
+        actoToStopId.clear();
     }
 
     @PostConstruct
@@ -92,18 +96,12 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     }
 
     @Override
-    public IdFor<Station> formStationId(final StopData stopData) {
-        final String stopId = stopData.getId();
-        final String stopCode = stopData.getCode();
-
-        final IdFor<Station> stationId = getStationIdFor(stopCode);
-        stopIdToStationId.put(stopId, stationId);
-        originalCodeForStop.put(stopId, stopCode);
-        return stationId;
+    public IdFor<Station> createFrom(final StopData stopData) {
+        return createStationIdAndPlatformId(stopData);
     }
 
     @Override
-    public IdFor<Station> formStationId(final StopTimeData stopTimeData) {
+    public IdFor<Station> createFrom(final StopTimeData stopTimeData) {
         return stopIdToStationId.get(stopTimeData.getStopId());
     }
 
@@ -206,7 +204,6 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
 
     @Override
     public Optional<MutablePlatform> maybeCreatePlatform(final StopData stopData, final Station station) {
-        // TODO better way to do this
         if (!isMetrolinkTram(stopData)) {
             if (logger.isDebugEnabled()) {
                 logger.debug("maybeCreatePlatform called for a non tfgm platform? " + stopData);
@@ -214,12 +211,12 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
             return Optional.empty();
         }
 
-        final String actoCode = stopData.getCode();
+        if (!platformIds.containsKey(stopData.getId())) {
+            logger.error("Could not find platformId for %s and %s".formatted(stopData,station));
+            return Optional.empty();
+        }
 
-        final IdFor<Station> stationId = stopIdToStationId.get(stopData.getId());
-
-        final PlatformId platformId = getPlatformIdFrom(actoCode, stationId);
-
+        final PlatformId platformId = platformIds.get(stopData.getId());
         final String platformNumber = platformId.getNumber();
 
         IdFor<NPTGLocality> areaId = NPTGLocality.InvalidId();
@@ -235,7 +232,8 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
             }
         }
 
-        final String platformName = removeMetrolinkPostfix(cleanStationName(stopData));
+//        final String platformName = removeMetrolinkPostfix(cleanStationName(stopData));
+        final String platformName = station.getName();
 
         final MutablePlatform platform = new MutablePlatform(platformId, station, platformName,
                 getDataSourceId(), platformNumber, areaId, latLong, gridPosition, station.isMarkedInterchange());
@@ -244,27 +242,25 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
     }
 
     @Override
-    public PlatformId getPlatformId(final StopTimeData stopTimeData, final Station station) {
-        final String acto = originalCodeForStop.get(stopTimeData.getStopId()); // contains the platform suffix
-        return getPlatformIdFrom(acto, station.getId());
+    public PlatformId getPlatformId(final StopTimeData stopTimeData) {
+        if (platformIds.containsKey(stopTimeData.getStopId())) {
+            return platformIds.get(stopTimeData.getStopId());
+        } else {
+            throw new RuntimeException("Did not find a platform id for " + stopTimeData);
+        }
     }
 
     /***
-     * create a platform ID from actocode (9400ZZabcdef) and Station Id
-     * @param actoCode the textual acto code
-     * @param stationId station where the platform is
-     * @return create PlatformId
+     * find the TRAM station id from the full platform acto, this should include the platform number suffix
+     * @param tramStopActo full acto code for Tram Platform
+     * @return stationId or InvalidId if not found or valid
      */
-    public PlatformId getPlatformIdFrom(final String actoCode, final IdFor<Station> stationId) {
-        final int index = actoCode.length()-1;
-        final PlatformId platformId;
-        if (!Character.isDigit(actoCode.charAt(index))) {
-            missingAPlatform.add(stationId);
-            platformId = createPlatformId(stationId, actoCode + UNKNOWN_PLATFORM);
-        } else {
-            platformId = createPlatformId(stationId, actoCode);
+    public IdFor<Station> getStationIdByFullActo(final String tramStopActo) {
+        if (!actoToStopId.containsKey(tramStopActo)) {
+            return Station.InvalidId();
         }
-        return platformId;
+        final String stopId = actoToStopId.get(tramStopActo);
+        return stopIdToStationId.get(stopId);
     }
 
     @Override
@@ -296,16 +292,6 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
 
     }
 
-    private static PlatformId createPlatformId(final IdFor<Station> stationId, final String fullCodeWithPlatformSuffix) {
-
-        final String remaining = StringIdFor.removeIdFrom(fullCodeWithPlatformSuffix, stationId);
-        if (remaining.isEmpty()) {
-            throw new RuntimeException("Resulting platform number is empty for " + stationId + " and " + fullCodeWithPlatformSuffix);
-        }
-
-        return PlatformId.createId(stationId, remaining);
-    }
-
     private String cleanStationName(final StopData stopData) {
         String text = stopData.getName();
         text = text.replace("\"", "").trim();
@@ -321,18 +307,36 @@ public class TransportEntityFactoryForTFGM extends TransportEntityDefaultFactory
         }
     }
 
-    public static IdFor<Station> getStationIdFor(final String stationCode) {
-        if (stationCode.startsWith(METROLINK_ID_PREFIX)) {
-            // metrolink platform ids MIGHT include platform as final digit, remove to give id of station itself
-            final int index = stationCode.length()-1;
-            if (Character.isDigit(stationCode.charAt(index))) {
-                return Station.createId(stationCode.substring(0, index));
+    public IdFor<Station> createStationIdAndPlatformId(final StopData stopData) {
+
+        final String stopid = stopData.getId(); // numeric GTFS id
+        final String acto = stopData.getCode(); // textual, for TFGM corresponds to ACTO i.e. 9400ZZMAALT1
+
+        actoToStopId.put(acto, stopid);
+
+        final IdFor<Station> result;
+        if (isMetrolinkTram(stopData)) {
+            // metrolink platform ids include platform as final digit, remove to give id of station itself
+            final int index = acto.length()-1;
+            char platformDigit = acto.charAt(index);
+            if (Character.isDigit(platformDigit)) {
+                // tfgm tram platform acto
+                result = Station.createId(acto.substring(0, index));
+                final PlatformId platformId = PlatformId.createId(result, platformDigit);
+                platformIds.put(stopid, platformId);
             } else {
-                logger.warn("Did not see numeric platform number for " + stationCode);
-                return Station.createId(stationCode);
+                // tfgm tram platform, but missing platform suffix
+                logger.warn("Did not see numeric platform suffix for " + stopData);
+                result = Station.createId(acto);
             }
+        } else {
+            // non tram, so just a plain station/stop acto
+            result = Station.createId(acto);
         }
-        return Station.createId(stationCode);
+
+        stopIdToStationId.put(stopid, result);
+
+        return result;
     }
 
     private boolean isMetrolinkTram(final StopData stopData) {

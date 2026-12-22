@@ -61,7 +61,7 @@ public class StopDataLoader {
 
     private void preLoadStation(final PreloadedStationsAndPlatforms allStations, final StopData stopData, final TransportEntityFactory factory) {
 
-        final IdFor<Station> stationId = factory.formStationId(stopData);
+        final IdFor<Station> stationId = factory.createFrom(stopData);
 
         if (allStations.hasId(stationId)) {
             allStations.updateStation(stationId, stopData);

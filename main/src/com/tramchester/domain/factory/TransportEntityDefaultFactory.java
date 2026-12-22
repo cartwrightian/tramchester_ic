@@ -62,16 +62,16 @@ public abstract class TransportEntityDefaultFactory  implements TransportEntityF
     public abstract GTFSTransportationType getRouteType(RouteData routeData, IdFor<Agency> agencyId);
 
     @Override
-    public abstract IdFor<Station> formStationId(StopData stopData);
+    public abstract IdFor<Station> createFrom(StopData stopData);
 
     @Override
-    public abstract IdFor<Station> formStationId(StopTimeData stopTimeData);
+    public abstract IdFor<Station> createFrom(StopTimeData stopTimeData);
 
     @Override
     public abstract Optional<MutablePlatform> maybeCreatePlatform(StopData stopData, Station station);
 
     @Override
-    public abstract IdFor<Platform> getPlatformId(StopTimeData stopTimeData, Station station);
+    public abstract IdFor<Platform> getPlatformId(StopTimeData stopTimeData);
 
     @Override
     public abstract MutableTrip createTrip(TripData tripData, MutableService service, Route route, TransportMode transportMode);

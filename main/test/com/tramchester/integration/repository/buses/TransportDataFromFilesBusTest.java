@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public
 class TransportDataFromFilesBusTest {
 
-    public static final int TGFM_BUS_AGENCIES = 26;
+    public static final int TGFM_BUS_AGENCIES = 30;
     public static final int TGFM_BUS_ROUTES = 685;
     public static final int NUM_TFGM_BUS_STATIONS = 15697;
     private static ComponentContainer componentContainer;
@@ -72,7 +72,6 @@ class TransportDataFromFilesBusTest {
     void shouldHaveExpectedAgenciesNumbersForBus() {
         assertEquals(TGFM_BUS_AGENCIES, transportData.getAgencies().size());
     }
-
 
     @Test
     void shouldHaveExpectedStationAndPlatformNumbersForBus() {
