@@ -138,7 +138,7 @@ dependencies {
 
     implementation('javax.measure:unit-api:2.2')
 
-    implementation('org.roaringbitmap:RoaringBitmap:1.6.32')
+    implementation('org.roaringbitmap:RoaringBitmap:1.7.0')
 
     testImplementation("io.dropwizard:dropwizard-testing:$dropwizardVersion")
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3',
