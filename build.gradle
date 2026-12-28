@@ -54,7 +54,7 @@ s3 {
 version = buildNumber
 
 ext {
-    dropwizardVersion = '5.0.2'
+    dropwizardVersion = '5.0.3'
     jacksonVersion = '2.23.1'
     awsSdkVersion = '2.61.0'
 }
